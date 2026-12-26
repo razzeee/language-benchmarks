@@ -1,4 +1,4 @@
-import { visible, parity, next_sort } from "data:text/javascript;base64,POLICY_DATA";
+import { visible, render_receipt, render_sort } from "data:text/javascript;base64,POLICY_DATA";
 
 const $ = (id) => document.getElementById(id);
 const [local, log, agents, published, scale] = JSON.parse(
@@ -106,7 +106,7 @@ for (const [suite, prefix] of [["search", "Search"], ["stream", "JSON"]]) {
       rows: group.rows,
       note: suite === "stream"
         ? `${local.stream.iterations} passes per run. Counts, decoded string hashes and number bits checked against Python.`
-        : `gilt uses one worker with PCRE2 or literal search. ${task.includes("_mt") ? "Rivals choose their worker count." : "All tools use one worker."} Compiler files come from Blood 0.0.21.`,
+        : `${task.includes("_mt") ? "gilt requests eight workers. Rivals choose their worker count." : "All tools use one worker."} gilt uses PCRE2 or literal search. Compiler files come from Blood 0.0.21.`,
     };
   }
 }
@@ -163,7 +163,7 @@ for (const [version, docs] of entries(local.catalog?.versions ?? {}).reverse()) 
     targets.push({
       name: `${version} / ${doc.file.split("/").pop().replace(".json", "")} / ${doc.path.join(" / ")}`,
       rows: Object.fromEntries(doc.arms.map((a, i) => [`${i + 1}. ${a.name}${a.noisy ? " (noisy)" : ""}${a.disqualified ? " (disqualified)" : ""}`, a.ms])),
-      note: `Imported Blood receipt. Whole invocation. Output parity: ${["unchecked", "passed", "failed"][parity(!!doc.checked, !!doc.parity)]}.`,
+      receipt: [!!doc.checked, !!doc.parity],
       unit: "ms",
       invocation: true,
     });
@@ -290,9 +290,10 @@ function switchMetric() {
     `${excluded.length} without this measure`;
   $("excluded").querySelector("p").textContent = excluded.join("; ");
   $("measure").textContent = $("metric").selectedOptions[0].text;
-  $("description").textContent =
-    current.note ??
-    `${current.name}. Totals include repairs. Missing token receipts are excluded. Defects are seeded regressions.`;
+  if (current.receipt) render_receipt($("description"), ...current.receipt);
+  else $("description").textContent =
+      current.note ??
+      `${current.name}. Totals include repairs. Missing token receipts are excluded. Defects are seeded regressions.`;
   asc = !["first_pass", "final_pass"].includes(metric);
   selected =
     rows.find((r) => r.id === selected)?.id ??
@@ -533,13 +534,14 @@ function compare(targets) {
     button.onclick = () => {
       const header = button.closest("th");
       const states = [null, "ascending", "descending"];
-      const direction = states[next_sort(BigInt(states.indexOf(header.ariaSort ?? null)))];
+      const state = BigInt(states.indexOf(header.ariaSort ?? null));
       table.querySelector("[aria-sort]")?.removeAttribute("aria-sort");
+      render_sort(header, state);
+      const direction = header.getAttribute("aria-sort");
       if (!direction) {
         body.replaceChildren(...original);
         return;
       }
-      header.ariaSort = direction;
       const values = sortKeys.get(header.cellIndex);
       const order = original
         .map((_, i) => i)

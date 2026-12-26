@@ -31,3 +31,21 @@ function f_next_sort(v_state) {
   return v_result;
 }
 export { f_next_sort as next_sort };
+function render_render_sort(node, ...args) {
+  if (args.length !== 1) throw new TypeError('view argument count');
+  const result = f_next_sort(...args);
+  const value = ["","ascending","descending"][Number(result)];
+  if (value === undefined) throw new RangeError('missing view label');
+  if (value) node.setAttribute('aria-sort', value); else node.removeAttribute('aria-sort');
+  return result;
+}
+export { render_render_sort as render_sort };
+function render_render_receipt(node, ...args) {
+  if (args.length !== 2) throw new TypeError('view argument count');
+  const result = f_parity(...args);
+  const value = ["Imported Blood receipt. Whole invocation. Output parity: unchecked.","Imported Blood receipt. Whole invocation. Output parity: passed.","Imported Blood receipt. Whole invocation. Output parity: failed."][Number(result)];
+  if (value === undefined) throw new RangeError('missing view label');
+  node.textContent = value;
+  return result;
+}
+export { render_render_receipt as render_receipt };

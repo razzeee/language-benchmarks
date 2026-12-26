@@ -1,7 +1,7 @@
 program {
     let count = arg_is(1, "-c");
     let numbered = arg_is(1, "-n");
-    files(3) {
+    files(3, arg(4)) {
         let hits = 0;
         matching(2) {
             if count {

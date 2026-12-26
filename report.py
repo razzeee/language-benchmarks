@@ -262,7 +262,7 @@ def report(local, grep, agent, published, scale):
         (
             "search",
             "General search",
-            "gilt uses one worker and PCRE2 or literal search. In mt cases rivals choose their worker count. Compiler inputs use Blood 0.0.21.",
+            "gilt uses PCRE2 or literal search. In mt cases gilt requests eight workers and rivals choose their worker count. All tools use one worker in 1t cases. Compiler inputs use Blood 0.0.21.",
         ),
         (
             "stream",

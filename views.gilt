@@ -1,0 +1,2 @@
+view render_sort = next_sort aria_sort ["", "ascending", "descending"];
+view render_receipt = parity text ["Imported Blood receipt. Whole invocation. Output parity: unchecked.", "Imported Blood receipt. Whole invocation. Output parity: passed.", "Imported Blood receipt. Whole invocation. Output parity: failed."];

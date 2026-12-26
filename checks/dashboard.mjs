@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { visible, parity, next_sort } from "../dashboard.mjs";
+import { visible, parity, next_sort, render_sort, render_receipt } from "../dashboard.mjs";
 
 const flags = [false, true];
 for (const grouped of flags)
@@ -16,3 +16,20 @@ assert.equal(parity(true, true), 1n);
 assert.equal(parity(true, false), 2n);
 for (let state = 0n; state < 256n; state++)
   assert.equal(next_sort(state), [1n, 2n][state] ?? 0n);
+
+const attrs = new Map();
+const header = {
+  setAttribute: (key, value) => attrs.set(key, value),
+  removeAttribute: (key) => attrs.delete(key),
+};
+for (let state = 0n; state < 256n; state++) {
+  render_sort(header, state);
+  assert.equal(attrs.get("aria-sort"), ["ascending", "descending"][state]);
+}
+for (const checked of flags)
+  for (const matched of flags) {
+    const node = {};
+    render_receipt(node, checked, matched);
+    const label = !checked ? "unchecked" : matched ? "passed" : "failed";
+    assert.equal(node.textContent, `Imported Blood receipt. Whole invocation. Output parity: ${label}.`);
+  }

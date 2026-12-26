@@ -43,6 +43,8 @@ class Benchmarks(unittest.TestCase):
                     "web",
                     "--out",
                     str(out),
+                    "--view",
+                    "views.gilt",
                 ],
             )
             self.assertEqual(

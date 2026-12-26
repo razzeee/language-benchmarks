@@ -6,14 +6,14 @@ Open [Split](results/index.html) in a browser to compare all measured targets fo
 
 ## Dashboard code
 
-[gilt](dashboard.gilt) decides which targets to show, classifies output parity and advances the table sort order. The [JavaScript host](dashboard.js) renders the page. The offline build embeds the [compiled module](dashboard.mjs), so viewing results needs no compiler or network.
+[gilt](dashboard.gilt) decides which targets to show, classifies output parity and advances the table sort order. The [views](views.gilt) write the receipt description and accessibility attributes. The [JavaScript host](dashboard.js) supplies the elements and draws the charts. The offline build embeds the [compiled module](dashboard.mjs), so viewing results needs no compiler or network.
 
 After editing the gilt source, use a fresh output directory:
 
 ```sh
-gilt build dashboard.gilt --baseline dashboard.contracts.json --target web --out run/web
+gilt build dashboard.gilt --baseline dashboard.contracts.json --target web --out run/web --view views.gilt
 cp run/web/program.mjs dashboard.mjs
-sha256sum dashboard.gilt dashboard.contracts.json dashboard.mjs > checks/dashboard.sha256
+sha256sum dashboard.gilt views.gilt dashboard.contracts.json dashboard.mjs > checks/dashboard.sha256
 python3 dashboard.py results
 python3 -m unittest -v
 ```
@@ -80,7 +80,7 @@ python3 verification.py run/verification.json
 python3 json_stream.py "$JSON_DIR" run/stream.json
 ```
 
-The catalog imports published observations. Local general search needs `bgrep`, `rg` and PCRE2 development files. It checks every output line and ignores traversal order for directories. The `mt` workloads allow rivals to choose their worker count. gilt uses one worker. The compiler source snapshot differs from the original 0.0.17 run.
+The catalog imports published observations. Local general search needs `bgrep`, `rg`, GCC with OpenMP and PCRE2 development files. It checks every output line and ignores traversal order for directories. On `mt` workloads gilt requests eight workers and rivals choose their worker count. All tools use one worker on `1t` workloads. The compiler source snapshot differs from the original 0.0.17 run.
 
 For JSON, follow the [upstream setup](https://github.com/anomalyco/blood-benchmarks/blob/0e90979cd3e180ba52350dc0aea21c9154237f90/benches/json/run.sh). Put the four pinned corpora and the `blood-json-rel` executable renamed to `blood-json`, `go-json` and `simdjson-bench` in `JSON_DIR`. The runner checks corpus hashes and compares three traversals against a Python oracle. It measures event traversal only. gilt loads the whole input, then parses events in C. The results exclude DOM construction and typed decoding.
 

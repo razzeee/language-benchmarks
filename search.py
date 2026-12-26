@@ -67,7 +67,13 @@ def search(root, source, rounds=10):
     def run(name, flag, pattern, path, expected, single=False):
         opts = (["-j1"] if single else []) + ([flag] if flag else [])
         commands = {
-            "gilt-pcre2": ["out/program", flag or "-p", pattern, path],
+            "gilt-pcre2": [
+                "out/program",
+                flag or "-p",
+                pattern,
+                path,
+                "1" if single else "8",
+            ],
             **{tool: [tool, *opts, pattern, path] for tool in ("bgrep", "rg")},
         }
         groups[name] = timed(
