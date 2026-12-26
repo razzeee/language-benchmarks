@@ -109,8 +109,8 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False, zon
     for step in command.split(";") if isinstance(command,str) else [command]:
         with tempfile.NamedTemporaryFile() as rss:
             if zones is not None:
-                usage = resource.getrusage(resource.RUSAGE_CHILDREN)
                 before = counters(zones)
+                usage = resource.getrusage(resource.RUSAGE_CHILDREN)
             start = time.perf_counter_ns()
             child = subprocess.Popen(
                 ["/usr/bin/time", "-f", "%M", "-o", rss.name, *(step.split() if isinstance(step,str) else step)],
@@ -128,8 +128,8 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False, zon
                 raise
             elapsed += time.perf_counter_ns() - start
             if zones is not None:
-                energy += joules(zones, before, counters(zones))
                 end = resource.getrusage(resource.RUSAGE_CHILDREN)
+                energy += joules(zones, before, counters(zones))
                 cpu += end.ru_utime - usage.ru_utime + end.ru_stime - usage.ru_stime
             if child.returncode:
                 raise RuntimeError(

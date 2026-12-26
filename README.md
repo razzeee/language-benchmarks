@@ -108,6 +108,22 @@ nested domains to avoid counting the same energy twice. Missing or unreadable
 counters and stagnant readings stop the run. Leave the option unset on
 unsupported machines. Older receipts have neither measurement.
 
+The default reader opens each counter directly. On a dedicated host where
+an administrator has independently authorized passwordless `/usr/bin/cat`
+for the exact package `energy_uj` paths, set `SPLIT_ENERGY_READER=sudo-cat`
+alongside `SPLIT_ENERGY=1`. The reader uses noninteractive sudo only for
+those files. Keep the runner unprivileged. Avoid wildcard permissions or
+general access to `cat`. The reader stops on denial. Check access first:
+
+```sh
+SPLIT_ENERGY=1 SPLIT_ENERGY_READER=sudo-cat python3 -c 'from efficiency import counters, packages; print(counters(packages()))'
+```
+
+Receipts identify the reader. Its child CPU time and elapsed time are
+excluded from the command measurements. Package energy includes overhead
+between counter reads. Compare runs using the same reader and avoid the
+subprocess reader for short samples.
+
 Measure on an idle, dedicated host. Package readings include other processes
 and exclude some system components. They allow one counter wrap per sample.
 Use enough work to span several counter updates and keep the interval well

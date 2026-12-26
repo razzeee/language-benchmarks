@@ -96,7 +96,24 @@ class Benchmarks(unittest.TestCase):
         with self.assertRaises(ValueError):
             paired_times(group, "a", "b")
 
-    @patch.dict(os.environ, {"SPLIT_ENERGY": "1"})
+    @patch.dict(os.environ, {"SPLIT_ENERGY_READER": "sudo-cat"})
+    @patch("efficiency.subprocess.run")
+    def test_read_only_energy(self, run):
+        path = Path("/sys/class/powercap/intel-rapl:0/energy_uj")
+        for invalid in [Path("/tmp/energy_uj"), path.with_name("name"),
+                        Path("/sys/class/powercap/intel-rapl:0:1/energy_uj")]:
+            with self.assertRaises(ValueError):
+                counters({"package-0": (invalid, 100)})
+        run.assert_not_called()
+        zones = {"package-0": (path, 100)}
+        run.return_value = Mock(returncode=1)
+        with self.assertRaises(PermissionError):
+            counters(zones)
+        run.return_value = Mock(returncode=0, stdout=b"42\n")
+        self.assertEqual(counters(zones), {"package-0": 42})
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/sudo", "-n", "--", "/usr/bin/cat", str(path)])
+
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "1", "SPLIT_ENERGY_READER": "direct"})
     def test_package_energy(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

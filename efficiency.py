@@ -1,6 +1,7 @@
 import math
 import os
 import statistics
+import subprocess
 from pathlib import Path
 
 
@@ -9,9 +10,11 @@ def packages(root=Path("/sys/class/powercap")):
         return {}
     if os.getenv("SPLIT_ENERGY") != "1":
         raise ValueError("SPLIT_ENERGY must be 0 or 1")
+    if os.getenv("SPLIT_ENERGY_READER", "direct") not in ("direct", "sudo-cat"):
+        raise ValueError("SPLIT_ENERGY_READER must be direct or sudo-cat")
     zones = {}
     for zone in sorted(root.glob("intel-rapl:*")):
-        if zone.name.count(":") != 1:
+        if not zone.name.removeprefix("intel-rapl:").isdecimal():
             continue
         name = (zone / "name").read_text().strip()
         if name.startswith("package-"):
@@ -27,7 +30,21 @@ def packages(root=Path("/sys/class/powercap")):
 def counters(zones):
     readings = {}
     for name, (path, maximum) in zones.items():
-        value = int(path.read_text())
+        if os.getenv("SPLIT_ENERGY_READER") == "sudo-cat":
+            if (path.parent.parent != Path("/sys/class/powercap")
+                    or not path.parent.name.startswith("intel-rapl:")
+                    or not path.parent.name.removeprefix("intel-rapl:").isdecimal()
+                    or path.name != "energy_uj"):
+                raise ValueError("expected a Linux package energy counter")
+            result = subprocess.run(
+                ["/usr/bin/sudo", "-n", "--", "/usr/bin/cat", str(path)],
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=5,
+            )
+            if result.returncode:
+                raise PermissionError(f"administrator approval required to read {path}")
+            value = int(result.stdout)
+        else:
+            value = int(path.read_text())
         if not 0 <= value <= maximum:
             raise ValueError(f"invalid energy reading: {name}")
         readings[name] = value

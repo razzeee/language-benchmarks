@@ -49,6 +49,7 @@ def timed(root, commands, expected, unordered, rng, rounds):
         "rows": rows,
         "order": order,
         "package_ranges_uj": {name: limit for name, (_, limit) in zones.items()},
+        **({"energy_reader": os.getenv("SPLIT_ENERGY_READER", "direct")} if zones else {}),
         "rounds": rounds,
         "warmups": 1,
         "sorted": unordered,
