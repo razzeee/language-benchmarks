@@ -4,6 +4,22 @@
 
 Open [Split](results/index.html) in a browser to compare all measured targets for a workload. Scroll across the table for more measures. Choose Native or Web to narrow the publication policy results. Choose two targets at the top or select a chart row to set the baseline. The JSON download includes the current measure, filter and baseline. Split runs offline with embedded [IBM Plex Mono](Plex-OFL.txt) and [Barlow Condensed](Barlow-OFL.txt). The [tables](results/report.md) cover local compiler and runtime tests, archived agent trials and the targets published on [Blood's website](https://blood-lang.org/). The runner calls compiler executables and checks their output independently.
 
+## Dashboard code
+
+[gilt](dashboard.gilt) decides which targets to show, classifies output parity and advances the table sort order. The [JavaScript host](dashboard.js) renders the page. The offline build embeds the [compiled module](dashboard.mjs), so viewing results needs no compiler or network.
+
+After editing the gilt source, use a fresh output directory:
+
+```sh
+gilt build dashboard.gilt --baseline dashboard.contracts.json --target web --out run/web
+cp run/web/program.mjs dashboard.mjs
+sha256sum dashboard.gilt dashboard.contracts.json dashboard.mjs > checks/dashboard.sha256
+python3 dashboard.py results
+python3 -m unittest -v
+```
+
+The public CI job checks the recorded source, contract and module hashes. It tests all 276 inputs of the compiled module in Node and checks that the report and dashboard regenerate without changes. With gilt and Z3 available, the tests also rebuild the module against its trusted contracts and compare the emitted bytes.
+
 ## Reproduce a run
 
 Use Linux x86-64 with Python 3.11 or newer and GNU time at `/usr/bin/time`. The C Fannkuch build requires x86-64-v3. Put the compilers you want to test on `PATH`. See [the recorded tools and commands](results/local.json) for versions and flags. The Python scripts use the standard library. The first run downloads pinned files from GitHub and verifies their SHA-256 digests before use. Review upstream sources before executing them. Temporary directories isolate builds but provide no sandbox.
@@ -73,6 +89,8 @@ The workspace test creates 90 chains of 50 files each. It measures one cold type
 `verification.py` compares exhaustive evaluation and Z3 on the same byte predicate with up to eight boolean gates. Both must identify the unique input that violates a mutated upper bound. Each timed command starts a new process and verifies the valid implementation. Domain size and expression size grow together. The results apply to this predicate and solver setup. The [earlier run](results/verification-before.json) used a compiler that copied the input map for every case. The [later run](results/verification.json) reused the map. The two compiler versions ran separately on a shared machine.
 
 ## Agent evidence
+
+The test suite uses [gilt](checks/sequence.gilt) to check sequence ordering in the clearing replay when `gilt` and Z3 are available. Python supplies the expected result with modular arithmetic and checks 36 boundary combinations plus the recorded input. The test also requires a faulty implementation to fail on the recorded input. This check runs outside the timing and grading commands.
 
 The [clearing study](results/clearing-protocol.json) asks for simultaneous settlement with fees, frozen accounts and a sequence number that wraps. Each model had two trials per language. Each submission faced 736 hidden transitions after it passed its own checks. The grader also ran those checks against a correct reference. Only solutions passing both gates enter the 15-defect audit.
 

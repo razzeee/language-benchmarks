@@ -2,6 +2,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,36 @@ from workloads import corpus, policy
 
 
 class Benchmarks(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "requires Node")
+    def test_dashboard_javascript(self):
+        subprocess.run(["node", ROOT / "checks/dashboard.mjs"], check=True, timeout=30)
+
+    @unittest.skipUnless(
+        shutil.which("gilt") and shutil.which(os.getenv("GILT_Z3", "z3")),
+        "requires gilt and Z3",
+    )
+    def test_dashboard_compilation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "web"
+            measure(
+                ROOT,
+                [
+                    "gilt",
+                    "build",
+                    "dashboard.gilt",
+                    "--baseline",
+                    "dashboard.contracts.json",
+                    "--target",
+                    "web",
+                    "--out",
+                    str(out),
+                ],
+            )
+            self.assertEqual(
+                (out / "program.mjs").read_bytes(),
+                (ROOT / "dashboard.mjs").read_bytes(),
+            )
+
     def test_json_event_oracle(self):
         result = oracle(b'{"x":-0,"x":"\\ud83d\\ude00"}', 1)
         self.assertIn(b"keys=2 strs=1 nums=1", result)
@@ -32,6 +63,7 @@ class Benchmarks(unittest.TestCase):
             "RESULT_DATA",
             "FONT_DATA",
             "APP_DATA",
+            "POLICY_DATA",
             "FONT_LICENSE",
             "MONO_DATA",
             "WATCH_DATA",
@@ -176,6 +208,46 @@ def trial(*states):
 
 
 class Agents(unittest.TestCase):
+    @unittest.skipUnless(
+        shutil.which("gilt") and shutil.which(os.getenv("GILT_Z3", "z3")),
+        "requires gilt and Z3",
+    )
+    def test_clearing_sequence(self):
+        replay = json.loads((ROOT / "results/clearing-replay.json").read_text())
+        last, seq = replay["input"][2:4]
+        half = 1 << 63
+        cases = [(last, seq)]
+        for start in [0, 1, half - 1, half, half + 1, 2 * half - 1]:
+            for distance in [0, 1, half - 1, half, half + 1, 2 * half - 1]:
+                cases.append((start, (start + distance) % (2 * half)))
+        source = (ROOT / "checks/sequence.gilt").read_text()
+        for i, (start, end) in enumerate(cases):
+            expected = 0 < (end - start) % (2 * half) < half
+            if i == 0:
+                self.assertEqual(expected, replay["expected"][0])
+            source += f"\ntest case_{i} {{ newer({start}, {end}) == {str(expected).lower()} }}\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sequence.gilt"
+            path.write_text(source)
+            measure(path.parent, "gilt prove sequence.gilt")
+            path.write_text(
+                source.replace(">= 9223372036854775809", ">= 9223372036854775808")
+            )
+            failure = subprocess.run(
+                ["gilt", "samples", str(path), "--json"],
+                check=False,
+                capture_output=True,
+                timeout=30,
+            )
+            self.assertEqual(failure.returncode, 1)
+            diagnostics = json.loads(failure.stdout)["diagnostics"]
+            self.assertTrue(
+                any(
+                    d["code"] == "postcondition" and "`case_0`" in d["message"]
+                    for d in diagnostics
+                )
+            )
+
     def test_clearing_replay(self):
         root = ROOT / "results"
         data = json.loads((root / "agents.json").read_text())

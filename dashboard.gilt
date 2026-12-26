@@ -1,0 +1,29 @@
+fn visible(grouped: bool, all: bool, web: bool, want_web: bool) -> bool
+    ensures (result == ((!(grouped) || all) || (web == want_web)));
+{
+    if (grouped && !(all)) { (web == want_web) } else { true }
+}
+
+fn parity(checked: bool, matched: bool) -> u8
+    ensures ((result == 0) == !(checked));
+    ensures ((result == 1) == (checked && matched));
+    ensures ((result == 2) == (checked && !(matched)));
+{
+    if !(checked) { 0 } else { if matched { 1 } else { 2 } }
+}
+
+fn next_sort(state: u8) -> u8
+    ensures (result <= 2);
+    ensures ((result == 1) == (state == 0));
+    ensures ((result == 2) == (state == 1));
+{
+    if (state < 2) { (state + 1) } else { 0 }
+}
+
+test unchecked {
+    (parity(false, true) == 0)
+}
+
+test reset {
+    (next_sort(next_sort(next_sort(0))) == 0)
+}

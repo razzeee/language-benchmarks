@@ -27,6 +27,7 @@ def build(directory):
         .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
         .replace("APP_DATA", (ROOT / "dashboard.js").read_text())
+        .replace("POLICY_DATA", embed("dashboard.mjs"))
         .replace("RESULT_DATA", data)
     )
 

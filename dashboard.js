@@ -1,3 +1,5 @@
+import { visible, parity, next_sort } from "data:text/javascript;base64,POLICY_DATA";
+
 const $ = (id) => document.getElementById(id);
 const [local, log, agents, published, scale] = JSON.parse(
   $("data").textContent,
@@ -161,7 +163,7 @@ for (const [version, docs] of entries(local.catalog?.versions ?? {}).reverse()) 
     targets.push({
       name: `${version} / ${doc.file.split("/").pop().replace(".json", "")} / ${doc.path.join(" / ")}`,
       rows: Object.fromEntries(doc.arms.map((a, i) => [`${i + 1}. ${a.name}${a.noisy ? " (noisy)" : ""}${a.disqualified ? " (disqualified)" : ""}`, a.ms])),
-      note: `Imported Blood receipt. Whole invocation. Output parity: ${!doc.checked ? "unchecked" : doc.parity ? "passed" : "failed"}.`,
+      note: `Imported Blood receipt. Whole invocation. Output parity: ${["unchecked", "passed", "failed"][parity(!!doc.checked, !!doc.parity)]}.`,
       unit: "ms",
       invocation: true,
     });
@@ -253,10 +255,7 @@ function switchMetric() {
   const excluded = [];
   rows = [];
   const targets = entries(current.rows).filter(
-    ([id]) =>
-      !grouped ||
-      platform === "all" ||
-      webTargets.has(id) === (platform === "web"),
+    ([id]) => visible(grouped, platform === "all", webTargets.has(id), platform === "web"),
   );
   compare(targets);
   for (const [id, r] of targets) {
@@ -533,12 +532,8 @@ function compare(targets) {
   for (const button of table.querySelectorAll("thead button")) {
     button.onclick = () => {
       const header = button.closest("th");
-      const direction =
-        header.ariaSort === "ascending"
-          ? "descending"
-          : header.ariaSort === "descending"
-            ? null
-            : "ascending";
+      const states = [null, "ascending", "descending"];
+      const direction = states[next_sort(BigInt(states.indexOf(header.ariaSort ?? null)))];
       table.querySelector("[aria-sort]")?.removeAttribute("aria-sort");
       if (!direction) {
         body.replaceChildren(...original);

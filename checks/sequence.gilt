@@ -1,0 +1,13 @@
+fn newer(last: u64, seq: u64) -> bool
+    ensures (result == (((seq > last) && ((seq - last) < 9223372036854775808)) || ((seq < last) && ((last - seq) > 9223372036854775808))));
+{
+    if (seq > last) { ((seq - last) <= 9223372036854775807) } else { ((last - seq) >= 9223372036854775809) }
+}
+
+test rollover {
+    newer(18446744073709551615, 0)
+}
+
+test half_cycle {
+    (!(newer(9223372036854775808, 0)) && !(newer(0, 9223372036854775808)))
+}

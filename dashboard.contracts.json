@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "semantics": "proof-pure-unsigned-v2",
+  "functions": {
+    "next_sort": {
+      "parameters": [
+        [
+          "state",
+          "u8"
+        ]
+      ],
+      "returns": "u8",
+      "requires": [],
+      "ensures": [
+        "(result <= 2)",
+        "((result == 1) == (state == 0))",
+        "((result == 2) == (state == 1))"
+      ]
+    },
+    "parity": {
+      "parameters": [
+        [
+          "checked",
+          "bool"
+        ],
+        [
+          "matched",
+          "bool"
+        ]
+      ],
+      "returns": "u8",
+      "requires": [],
+      "ensures": [
+        "((result == 0) == !(checked))",
+        "((result == 1) == (checked && matched))",
+        "((result == 2) == (checked && !(matched)))"
+      ]
+    },
+    "visible": {
+      "parameters": [
+        [
+          "grouped",
+          "bool"
+        ],
+        [
+          "all",
+          "bool"
+        ],
+        [
+          "web",
+          "bool"
+        ],
+        [
+          "want_web",
+          "bool"
+        ]
+      ],
+      "returns": "bool",
+      "requires": [],
+      "ensures": [
+        "(result == ((!(grouped) || all) || (web == want_web)))"
+      ]
+    }
+  }
+}
