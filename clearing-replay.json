@@ -1,0 +1,117 @@
+{
+  "input": [
+    5,
+    4,
+    9223372036854775808,
+    0,
+    3,
+    1,
+    1,
+    true,
+    false
+  ],
+  "expected": [
+    false,
+    5,
+    4,
+    9223372036854775808
+  ],
+  "replay": [
+    {
+      "id": "gpt-6.3-astra-gilt-0",
+      "attempt": 1,
+      "answer_sha256": "1e4cd7031b276fd5b17892420ac40b0aef6a9a47bca35ee8c0d1fffb8c529a3b",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.2-sol-gilt-0",
+      "attempt": 1,
+      "answer_sha256": "0105dc51a8daf7c755597c2baea2af88f7bf952213de0eacc6063dea79bc11f7",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-blood-0",
+      "attempt": 2,
+      "answer_sha256": "8a1fb0e89287b5d345c0edfa6f33230d713d9af0cac5f4ca14e9212788c86899",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.2-sol-blood-0",
+      "attempt": 1,
+      "answer_sha256": "c4ab516b5b8fd88b8c7bfcdef1a5ae94b2131a3c948191d963334eace96d1f34",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-rust-0",
+      "attempt": 1,
+      "answer_sha256": "236cab7e753636821a420d4aa9e7e477ff08791267a0231c17f0820dd16b9861",
+      "outcome": "reject"
+    },
+    {
+      "id": "gpt-6.2-sol-rust-0",
+      "attempt": 1,
+      "answer_sha256": "63e10f800a5df61287bd99ca916faf3f492b6e1aace18b8551dc01988eca1e77",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-verus-0",
+      "attempt": 2,
+      "answer_sha256": "3e7169db2e5d8f43f4f2849ecf2d5e51e5f9e562af0e8ba9f6819bab7066dadb",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.2-sol-verus-0",
+      "attempt": 1,
+      "answer_sha256": "a98960bb9c417aef923bb5a86ebceed7a7715d7791e3bb7c5a0c7ec0ce8fa7ef",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.2-sol-gilt-1",
+      "attempt": 1,
+      "answer_sha256": "31df5eda1267a1b25f0df52e56ae3c6132cf6009b08f0b6b1ef82ffbb720e30a",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-gilt-1",
+      "attempt": 1,
+      "answer_sha256": "b921cf655d1abb7d98554d9ba5a70427a91032b8b2b9269bb52741c59e8481d2",
+      "outcome": "reject"
+    },
+    {
+      "id": "gpt-6.2-sol-blood-1",
+      "attempt": 1,
+      "answer_sha256": "eb9ed780b0a0e4e857e7c009f2f3fa69da229dc8ab771623bdae1601dc5487a6",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-blood-1",
+      "attempt": 1,
+      "answer_sha256": "c20ef8be6e7cb58d25c6539d5b2713bae4f54fa6c15afd377fcd12ad0402faf4",
+      "outcome": "reject"
+    },
+    {
+      "id": "gpt-6.2-sol-rust-1",
+      "attempt": 1,
+      "answer_sha256": "2bd26d0c332da385a56a092e8f5d5a2dfd60903d370851e94e2d106d584cba5e",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-rust-1",
+      "attempt": 1,
+      "answer_sha256": "438d7838570c2494b511781d7e6614ffefd9f1e427a6ae70b20fca92b7c23ad7",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.2-sol-verus-1",
+      "attempt": 1,
+      "answer_sha256": "54f7194badd86ca078d2922ff947a54b737441311f6d576148f548e53ad293ac",
+      "outcome": "pass"
+    },
+    {
+      "id": "gpt-6.3-astra-verus-1",
+      "attempt": 1,
+      "answer_sha256": "1de0484294d1bb57df47292cd97285a9c30500b7e9bd3f69b36b760ee329e421",
+      "outcome": "pass"
+    }
+  ]
+}

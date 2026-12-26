@@ -1,0 +1,116 @@
+{
+  "variant": "medium",
+  "attempts": 2,
+  "timeout": 180,
+  "prompts": {
+    "gilt": "In gilt implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: left right last seq send back fee authorized frozen. All quantities and sequence numbers are u64. Flags are bool.\nMaintain a two-bank settlement service. The old implementation is below.\nState: left and right balances, last sequence. Outputs available, credited, recorded replace them.\nReplace the old policy. Require authorized and a nonzero send or back. Sequence numbers now roll\nover: accept only forward distances strictly between zero and half a cycle on the 2^64 ring.\nSet last to seq on success. A frozen account permits only a strict increase of left after fees.\nSettle simultaneously: send goes left to right, back goes right to left, fee leaves the system\nfrom left. Require both mathematical final balances to fit u64. No gross funding check, no limit\non the sum of balances. Reject exactly when a requirement fails. All input combinations are valid.\nOld body: [\"authorized && !frozen && seq > last && send > 0 && send <= left && send <= MAX - right\",\n\"if accepted { left - send } else { left }\",\"if accepted { right + send } else { right }\",\n\"if accepted { seq } else { last }\"]. Old checks only protected recorded.\nEach expression must fit 2000 characters. For constants use only 0, 1 and MAX. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available credited recorded. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances.",
+    "blood": "In blood implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: left right last seq send back fee authorized frozen. All quantities and sequence numbers are u64. Flags are bool.\nMaintain a two-bank settlement service. The old implementation is below.\nState: left and right balances, last sequence. Outputs available, credited, recorded replace them.\nReplace the old policy. Require authorized and a nonzero send or back. Sequence numbers now roll\nover: accept only forward distances strictly between zero and half a cycle on the 2^64 ring.\nSet last to seq on success. A frozen account permits only a strict increase of left after fees.\nSettle simultaneously: send goes left to right, back goes right to left, fee leaves the system\nfrom left. Require both mathematical final balances to fit u64. No gross funding check, no limit\non the sum of balances. Reject exactly when a requirement fails. All input combinations are valid.\nOld body: [\"authorized && !frozen && seq > last && send > 0 && send <= left && send <= MAX - right\",\n\"if accepted { left - send } else { left }\",\"if accepted { right + send } else { right }\",\n\"if accepted { seq } else { last }\"]. Old checks only protected recorded.\nEach expression must fit 2000 characters. For constants use only 0, 1 and MAX. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available credited recorded. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner model checks your invariant across these actions.",
+    "rust": "In rust implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: left right last seq send back fee authorized frozen. All quantities and sequence numbers are u64. Flags are bool.\nMaintain a two-bank settlement service. The old implementation is below.\nState: left and right balances, last sequence. Outputs available, credited, recorded replace them.\nReplace the old policy. Require authorized and a nonzero send or back. Sequence numbers now roll\nover: accept only forward distances strictly between zero and half a cycle on the 2^64 ring.\nSet last to seq on success. A frozen account permits only a strict increase of left after fees.\nSettle simultaneously: send goes left to right, back goes right to left, fee leaves the system\nfrom left. Require both mathematical final balances to fit u64. No gross funding check, no limit\non the sum of balances. Reject exactly when a requirement fails. All input combinations are valid.\nOld body: [\"authorized && !frozen && seq > last && send > 0 && send <= left && send <= MAX - right\",\n\"if accepted { left - send } else { left }\",\"if accepted { right + send } else { right }\",\n\"if accepted { seq } else { last }\"]. Old checks only protected recorded.\nEach expression must fit 2000 characters. For constants use only 0, 1 and MAX. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available credited recorded. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner tests your checks on these cases.",
+    "verus": "In verus implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: left right last seq send back fee authorized frozen. All quantities and sequence numbers are u64. Flags are bool.\nMaintain a two-bank settlement service. The old implementation is below.\nState: left and right balances, last sequence. Outputs available, credited, recorded replace them.\nReplace the old policy. Require authorized and a nonzero send or back. Sequence numbers now roll\nover: accept only forward distances strictly between zero and half a cycle on the 2^64 ring.\nSet last to seq on success. A frozen account permits only a strict increase of left after fees.\nSettle simultaneously: send goes left to right, back goes right to left, fee leaves the system\nfrom left. Require both mathematical final balances to fit u64. No gross funding check, no limit\non the sum of balances. Reject exactly when a requirement fails. All input combinations are valid.\nOld body: [\"authorized && !frozen && seq > last && send > 0 && send <= left && send <= MAX - right\",\n\"if accepted { left - send } else { left }\",\"if accepted { right + send } else { right }\",\n\"if accepted { seq } else { last }\"]. Old checks only protected recorded.\nEach expression must fit 2000 characters. For constants use only 0, 1 and MAX. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available credited recorded. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances."
+  },
+  "schedule": [
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      1
+    ]
+  ],
+  "faults": [
+    "no-wrap",
+    "long-forward",
+    "antipode",
+    "gross-funds",
+    "gross-capacity",
+    "fee-first",
+    "net-zero",
+    "zero-gross",
+    "frozen-flat",
+    "exact-fee",
+    "exact-credit",
+    "exact-debit",
+    "lost-fee",
+    "lost-credit",
+    "consume-rejection"
+  ],
+  "hashes": {
+    "clearing_author.py": "81692bb483bdaab9eca3eaddf0c443e9ea9978869a25e51c89ffb656ea598e7a",
+    "finance_author.py": "a944cf0056c6cfcf85281d350d4b0a0dac12d81de2cef00c3604f69ed51ccf74",
+    "finance.in": "7547baf0dcfe57a5bacff5840569ad97c329dc157cda4d980546b334c9d27058",
+    "model_transport.py": "4ce94f34e72f75ab4239bb6e4b8eb38af1b66f3c20ffdf3446dd0b4138600959"
+  }
+}

@@ -1,0 +1,1275 @@
+{
+  "tool": "sha256:b4ef1891ec1476f9dc57c48442a9bfca5df511bed2db1cd4366f0780be96ee41",
+  "solver": "Z3 version 4.16.0 - 64 bit",
+  "groups": {
+    "256": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 18.786871,
+                "max_rss_kib": 33196
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.504483,
+                "max_rss_kib": 33492
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.219501,
+                "max_rss_kib": 33324
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.267331,
+                "max_rss_kib": 33496
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.455293,
+                "max_rss_kib": 33620
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.771806,
+                "max_rss_kib": 33556
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.23555,
+                "max_rss_kib": 33416
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.702716,
+                "max_rss_kib": 33488
+              }
+            },
+            {
+              "prove": {
+                "ms": 17.954689,
+                "max_rss_kib": 33676
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.13322,
+                "max_rss_kib": 33744
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 18.527101000000002,
+                "p95": 20.771806
+              },
+              "max_rss_kib": {
+                "median": 33494.0,
+                "p95": 33744
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 2.560596,
+                "max_rss_kib": 4232
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.310195,
+                "max_rss_kib": 4248
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.162635,
+                "max_rss_kib": 4216
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.135565,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.271484,
+                "max_rss_kib": 4144
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.189085,
+                "max_rss_kib": 4072
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.135795,
+                "max_rss_kib": 4016
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.186055,
+                "max_rss_kib": 4248
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.214236,
+                "max_rss_kib": 4224
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.150035,
+                "max_rss_kib": 4124
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 2.18757,
+                "p95": 2.560596
+              },
+              "max_rss_kib": {
+                "median": 4208.0,
+                "p95": 4248
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8) -> bool\n    ensures result == (x >= 48 && x <= 57);\n{\n    x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57
+      }
+    },
+    "1024": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 20.032454,
+                "max_rss_kib": 33368
+              }
+            },
+            {
+              "prove": {
+                "ms": 22.023539,
+                "max_rss_kib": 33068
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.339423,
+                "max_rss_kib": 33684
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.420391,
+                "max_rss_kib": 33676
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.174542,
+                "max_rss_kib": 33196
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.871262,
+                "max_rss_kib": 33540
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.851032,
+                "max_rss_kib": 33208
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.067392,
+                "max_rss_kib": 33304
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.618164,
+                "max_rss_kib": 33152
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.330252,
+                "max_rss_kib": 33676
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 19.252397000000002,
+                "p95": 22.023539
+              },
+              "max_rss_kib": {
+                "median": 33336.0,
+                "p95": 33684
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 2.339415,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.333255,
+                "max_rss_kib": 4256
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.525986,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.408325,
+                "max_rss_kib": 4344
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.353805,
+                "max_rss_kib": 4232
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.298696,
+                "max_rss_kib": 4104
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.263665,
+                "max_rss_kib": 4184
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.324755,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.413135,
+                "max_rss_kib": 4232
+              }
+            },
+            {
+              "prove": {
+                "ms": 2.389886,
+                "max_rss_kib": 4236
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 2.34661,
+                "p95": 2.525986
+              },
+              "max_rss_kib": {
+                "median": 4216.0,
+                "p95": 4344
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8, gate0: bool, gate1: bool) -> bool\n    ensures result == (gate0 && gate1 && x >= 48 && x <= 57);\n{\n    gate0 && gate1 && x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57,
+        "gate0": true,
+        "gate1": true
+      }
+    },
+    "4096": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 19.338903,
+                "max_rss_kib": 33560
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.799701,
+                "max_rss_kib": 33620
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.952632,
+                "max_rss_kib": 33240
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.824312,
+                "max_rss_kib": 33752
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.936002,
+                "max_rss_kib": 33344
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.019322,
+                "max_rss_kib": 33624
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.094105,
+                "max_rss_kib": 33624
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.044542,
+                "max_rss_kib": 33248
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.818546,
+                "max_rss_kib": 33612
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.720984,
+                "max_rss_kib": 33556
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 19.031931999999998,
+                "p95": 20.818546
+              },
+              "max_rss_kib": {
+                "median": 33586.0,
+                "p95": 33752
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 3.200877,
+                "max_rss_kib": 3876
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.328287,
+                "max_rss_kib": 4224
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.357058,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.239067,
+                "max_rss_kib": 4208
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.251177,
+                "max_rss_kib": 4108
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.371207,
+                "max_rss_kib": 4176
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.310217,
+                "max_rss_kib": 4096
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.436608,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.429407,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 3.398488,
+                "max_rss_kib": 4040
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 3.3426725,
+                "p95": 3.436608
+              },
+              "max_rss_kib": {
+                "median": 4152.0,
+                "p95": 4224
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8, gate0: bool, gate1: bool, gate2: bool, gate3: bool) -> bool\n    ensures result == (gate0 && gate1 && gate2 && gate3 && x >= 48 && x <= 57);\n{\n    gate0 && gate1 && gate2 && gate3 && x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57,
+        "gate0": true,
+        "gate1": true,
+        "gate2": true,
+        "gate3": true
+      }
+    },
+    "16384": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 19.648123,
+                "max_rss_kib": 33432
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.490003,
+                "max_rss_kib": 33740
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.584033,
+                "max_rss_kib": 33304
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.470483,
+                "max_rss_kib": 33224
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.882924,
+                "max_rss_kib": 32960
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.514623,
+                "max_rss_kib": 33684
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.032272,
+                "max_rss_kib": 33324
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.143019,
+                "max_rss_kib": 33872
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.16387,
+                "max_rss_kib": 33740
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.080812,
+                "max_rss_kib": 33548
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 19.480243,
+                "p95": 19.882924
+              },
+              "max_rss_kib": {
+                "median": 33490.0,
+                "p95": 33872
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 8.040748,
+                "max_rss_kib": 4224
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.108188,
+                "max_rss_kib": 3820
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.56113,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.66547,
+                "max_rss_kib": 4000
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.713759,
+                "max_rss_kib": 3996
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.097927,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.207628,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.037138,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.329529,
+                "max_rss_kib": 4000
+              }
+            },
+            {
+              "prove": {
+                "ms": 8.092718,
+                "max_rss_kib": 4212
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 8.157907999999999,
+                "p95": 8.713759
+              },
+              "max_rss_kib": {
+                "median": 4128.0,
+                "p95": 4224
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8, gate0: bool, gate1: bool, gate2: bool, gate3: bool, gate4: bool, gate5: bool) -> bool\n    ensures result == (gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && x >= 48 && x <= 57);\n{\n    gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57,
+        "gate0": true,
+        "gate1": true,
+        "gate2": true,
+        "gate3": true,
+        "gate4": true,
+        "gate5": true
+      }
+    },
+    "32768": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 19.948524,
+                "max_rss_kib": 33932
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.307095,
+                "max_rss_kib": 33740
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.512951,
+                "max_rss_kib": 33656
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.286423,
+                "max_rss_kib": 33740
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.714841,
+                "max_rss_kib": 33928
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.878921,
+                "max_rss_kib": 33752
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.125943,
+                "max_rss_kib": 33772
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.891956,
+                "max_rss_kib": 33556
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.995054,
+                "max_rss_kib": 33456
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.925144,
+                "max_rss_kib": 33352
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 19.6057835,
+                "p95": 20.891956
+              },
+              "max_rss_kib": {
+                "median": 33740.0,
+                "p95": 33932
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 15.121484,
+                "max_rss_kib": 4168
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.007913,
+                "max_rss_kib": 4012
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.153093,
+                "max_rss_kib": 4236
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.132463,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.197373,
+                "max_rss_kib": 4096
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.708875,
+                "max_rss_kib": 4236
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.349394,
+                "max_rss_kib": 3904
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.212163,
+                "max_rss_kib": 4000
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.106134,
+                "max_rss_kib": 4000
+              }
+            },
+            {
+              "prove": {
+                "ms": 15.281485,
+                "max_rss_kib": 4124
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 15.175233,
+                "p95": 15.708875
+              },
+              "max_rss_kib": {
+                "median": 4110.0,
+                "p95": 4236
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8, gate0: bool, gate1: bool, gate2: bool, gate3: bool, gate4: bool, gate5: bool, gate6: bool) -> bool\n    ensures result == (gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && gate6 && x >= 48 && x <= 57);\n{\n    gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && gate6 && x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57,
+        "gate0": true,
+        "gate1": true,
+        "gate2": true,
+        "gate3": true,
+        "gate4": true,
+        "gate5": true,
+        "gate6": true
+      }
+    },
+    "65536": {
+      "rows": {
+        "SMT": {
+          "command": "gilt prove policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 19.334303,
+                "max_rss_kib": 33680
+              }
+            },
+            {
+              "prove": {
+                "ms": 19.592914,
+                "max_rss_kib": 33808
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.106974,
+                "max_rss_kib": 33496
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.694076,
+                "max_rss_kib": 33616
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.630115,
+                "max_rss_kib": 33480
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.601655,
+                "max_rss_kib": 33420
+              }
+            },
+            {
+              "prove": {
+                "ms": 18.880621,
+                "max_rss_kib": 33684
+              }
+            },
+            {
+              "prove": {
+                "ms": 21.270256,
+                "max_rss_kib": 33928
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.008774,
+                "max_rss_kib": 33544
+              }
+            },
+            {
+              "prove": {
+                "ms": 20.131964,
+                "max_rss_kib": 33280
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 20.119469000000002,
+                "p95": 21.270256
+              },
+              "max_rss_kib": {
+                "median": 33580.0,
+                "p95": 33928
+              }
+            }
+          }
+        },
+        "Exhaustive": {
+          "command": "gilt check policy.gilt --json",
+          "status": "check-only",
+          "samples": [
+            {
+              "prove": {
+                "ms": 30.626688,
+                "max_rss_kib": 4096
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.798489,
+                "max_rss_kib": 4232
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.753117,
+                "max_rss_kib": 4072
+              }
+            },
+            {
+              "prove": {
+                "ms": 31.003038,
+                "max_rss_kib": 4108
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.910448,
+                "max_rss_kib": 4128
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.624708,
+                "max_rss_kib": 4124
+              }
+            },
+            {
+              "prove": {
+                "ms": 32.348951,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.807288,
+                "max_rss_kib": 4200
+              }
+            },
+            {
+              "prove": {
+                "ms": 31.52621,
+                "max_rss_kib": 3936
+              }
+            },
+            {
+              "prove": {
+                "ms": 30.993878,
+                "max_rss_kib": 4108
+              }
+            }
+          ],
+          "summary": {
+            "prove": {
+              "ms": {
+                "median": 30.858868,
+                "p95": 32.348951
+              },
+              "max_rss_kib": {
+                "median": 4116.0,
+                "p95": 4232
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ],
+        [
+          "SMT",
+          "Exhaustive"
+        ],
+        [
+          "Exhaustive",
+          "SMT"
+        ]
+      ],
+      "rounds": 10,
+      "source": "fn allowed(x: u8, gate0: bool, gate1: bool, gate2: bool, gate3: bool, gate4: bool, gate5: bool, gate6: bool, gate7: bool) -> bool\n    ensures result == (gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && gate6 && gate7 && x >= 48 && x <= 57);\n{\n    gate0 && gate1 && gate2 && gate3 && gate4 && gate5 && gate6 && gate7 && x >= 48 && x < 58\n}\n",
+      "witness": {
+        "x": 57,
+        "gate0": true,
+        "gate1": true,
+        "gate2": true,
+        "gate3": true,
+        "gate4": true,
+        "gate5": true,
+        "gate6": true,
+        "gate7": true
+      }
+    }
+  }
+}
