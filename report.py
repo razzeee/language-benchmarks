@@ -44,7 +44,14 @@ def load_results(directory):
         return json.loads((directory / f"{name}.json").read_text())
 
     local = read("local")
-    for name in ("search", "stream", "million", "catalog"):
+    for name in (
+        "search",
+        "stream",
+        "million",
+        "catalog",
+        "verification",
+        "verification-before",
+    ):
         if (directory / f"{name}.json").exists():
             local[name] = read(name)
     if (directory / "loops.json").exists():
@@ -284,6 +291,44 @@ def report(local, grep, agent, published, scale):
                 )
         yield from table(
             ["Task", "Target", "Median ms", "p95 ms", "Peak KiB, median"], rows
+        )
+    if "verification" in local:
+        yield "## Verification of a byte policy"
+        yield ""
+        yield "Both gilt commands rejected the same boundary mutation with the same witness. Timings cover valid inputs and include process startup. Each added boolean gate doubles the domain and increases expression size."
+        yield ""
+        rows = []
+        for count, group in local["verification"]["groups"].items():
+            earlier = local.get("verification-before", {}).get("groups", {}).get(count)
+            if earlier:
+                if (
+                    earlier["source"] != group["source"]
+                    or earlier["witness"] != group["witness"]
+                ):
+                    raise ValueError("verification tasks differ")
+                prior = verify(earlier["rows"]["Exhaustive"], earlier["rounds"])
+                rows.append(
+                    [
+                        count,
+                        "Exhaustive before reuse",
+                        phase(prior, "prove"),
+                        phase(prior, "prove", stat="p95"),
+                        phase(prior, "prove", "max_rss_kib"),
+                    ]
+                )
+            for name, row in group["rows"].items():
+                summary = verify(row, group["rounds"])
+                rows.append(
+                    [
+                        count,
+                        name,
+                        phase(summary, "prove"),
+                        phase(summary, "prove", stat="p95"),
+                        phase(summary, "prove", "max_rss_kib"),
+                    ]
+                )
+        yield from table(
+            ["Inputs", "Method", "Median ms", "p95 ms", "Median peak KiB"], rows
         )
     if "million" in local:
         m = local["million"]

@@ -60,6 +60,7 @@ Use an unmodified [benchmark checkout](https://github.com/anomalyco/blood-benchm
 python3 catalog.py "$UPSTREAM" run/catalog.json
 python3 search.py "$BLOOD_SRC" run/search.json
 python3 million.py run/million.json
+python3 verification.py run/verification.json
 python3 json_stream.py "$JSON_DIR" run/stream.json
 ```
 
@@ -69,11 +70,19 @@ For JSON, follow the [upstream setup](https://github.com/anomalyco/blood-benchma
 
 The workspace test creates 90 chains of 50 files each. It measures one cold type check, then times notifications through receipt of each response. File writes, proofs and builds are outside those edit timings. Breaking a signature blocks 49 dependents. Restoration checks the entire chain. This is a separate workload from Blood's compile-scale suite.
 
+`verification.py` compares exhaustive evaluation and Z3 on the same byte predicate with up to eight boolean gates. Both must identify the unique input that violates a mutated upper bound. Each timed command starts a new process and verifies the valid implementation. Domain size and expression size grow together. The results apply to this predicate and solver setup. The [earlier run](results/verification-before.json) used a compiler that copied the input map for every case. The [later run](results/verification.json) reused the map. The two compiler versions ran separately on a shared machine.
+
 ## Agent evidence
+
+The [clearing study](results/clearing-protocol.json) asks for simultaneous settlement with fees, frozen accounts and a sequence number that wraps. Each model had two trials per language. Each submission faced 736 hidden transitions after it passed its own checks. The grader also ran those checks against a correct reference. Only solutions passing both gates enter the 15-defect audit.
+
+All 16 submissions eventually passed their own checks. Two needed a public repair. Three Astra submissions, one each in gilt, Blood and Rust, failed both independent gates. Each accepted a sequence exactly half a cycle away. The gilt proof succeeded because the implementation and its contract shared that error. The initial benchmark reference also made this mistake. The independent Python oracle caught it during controls, before model requests. The corrected protocol retains the error as the `antipode` mutation.
+
+The [single-case replay](results/clearing-replay.json) ran the final submissions on that one input after grading. It reproduced exactly the three failures. It used a case already in the hidden set and adds no independent trials. Sol passed all eight trials. Its Rust checks missed two seeded changes across the two submissions. These small samples cannot establish a model or language ranking.
 
 The [escrow protocol](results/escrow-protocol.json) adds 16 trials. Each model supplied three expressions and checks in one response. The grader replayed 737 hidden transitions and substituted 18 defects per passing solution. Two responses needed a scope or format repair. All 16 eventually passed. The two repetitions per model and language give little evidence about failure rates on unrestricted code changes.
 
-`python3 agents.py --evidence PATH agents.json` reads the six archived study directories and the optional `ledger-author` and `escrow-author` studies. `--trials FILE` accepts normalized observations like this:
+`python3 agents.py --evidence PATH agents.json` reads the six archived study directories and the optional `ledger-author`, `escrow-author` and `clearing-author` studies. `--trials FILE` accepts normalized observations like this:
 
 ```json
 {"trials":[{"study":"maintenance","task":"publish","model":"model and settings","language":"rust","id":"1","turns":[{"outcome":"public-fail","tokens":null},{"outcome":"pass","tokens":{"input":630,"output":40,"reasoning":12,"cache":{"read":0,"write":0}}}],"faults":{"inactive":"caught","stale":"missed"}}]}

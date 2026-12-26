@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -175,9 +176,26 @@ def trial(*states):
 
 
 class Agents(unittest.TestCase):
+    def test_clearing_replay(self):
+        root = ROOT / "results"
+        data = json.loads((root / "agents.json").read_text())
+        replay = json.loads((root / "clearing-replay.json").read_text())["replay"]
+        rows = {r["id"]: r for r in data["trials"] if r["study"] == "clearing-author"}
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(set(rows), {r["id"] for r in replay})
+        for case in replay:
+            trial = rows[case["id"]]
+            self.assertEqual(trial["independent"], case["outcome"])
+            self.assertEqual(len(trial["turns"]), case["attempt"])
+            if case["outcome"] == "reject":
+                self.assertEqual(trial["turns"][-1]["outcome"], "hidden-fail")
+                self.assertFalse(trial["faults"])
+
     def test_matched_models_stay_separate(self):
         a = dict(trial("pass"), model={"id": "astra", "variant": "medium"})
-        b = dict(trial("hidden-fail"), model={"id": "sol", "variant": "medium"}, faults={})
+        b = dict(
+            trial("hidden-fail"), model={"id": "sol", "variant": "medium"}, faults={}
+        )
         rows = aggregate([a, b])
         self.assertEqual([r["final_pass"] for r in rows], [1, 0])
         self.assertEqual([r["defects"] for r in rows], [2, 0])

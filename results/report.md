@@ -160,6 +160,31 @@ Each invocation traverses the document three times. The oracle checks counts, de
 | twitter.json | go | 14.22 | 14.80 | 5,856.00 |
 | twitter.json | simdjson | 4.89 | 5.10 | 5,200.00 |
 
+## Verification of a byte policy
+
+Both gilt commands rejected the same boundary mutation with the same witness. Timings cover valid inputs and include process startup. Each added boolean gate doubles the domain and increases expression size.
+
+| Inputs | Method | Median ms | p95 ms | Median peak KiB |
+| --- | --- | --- | --- | --- |
+| 256 | Exhaustive before reuse | 2.12 | 221.71 | 4,332.00 |
+| 256 | SMT | 18.53 | 20.77 | 33,494.00 |
+| 256 | Exhaustive | 2.19 | 2.56 | 4,208.00 |
+| 1024 | Exhaustive before reuse | 2.58 | 3.14 | 4,264.00 |
+| 1024 | SMT | 19.25 | 22.02 | 33,336.00 |
+| 1024 | Exhaustive | 2.35 | 2.53 | 4,216.00 |
+| 4096 | Exhaustive before reuse | 4.84 | 5.26 | 4,330.00 |
+| 4096 | SMT | 19.03 | 20.82 | 33,586.00 |
+| 4096 | Exhaustive | 3.34 | 3.44 | 4,152.00 |
+| 16384 | Exhaustive before reuse | 16.91 | 17.53 | 4,262.00 |
+| 16384 | SMT | 19.48 | 19.88 | 33,490.00 |
+| 16384 | Exhaustive | 8.16 | 8.71 | 4,128.00 |
+| 32768 | Exhaustive before reuse | 36.60 | 43.29 | 4,280.00 |
+| 32768 | SMT | 19.61 | 20.89 | 33,740.00 |
+| 32768 | Exhaustive | 15.18 | 15.71 | 4,110.00 |
+| 65536 | Exhaustive before reuse | 74.91 | 87.26 | 4,184.00 |
+| 65536 | SMT | 20.12 | 21.27 | 33,580.00 |
+| 65536 | Exhaustive | 30.86 | 32.35 | 4,116.00 |
+
 ## Incremental type checking
 
 1,039,500 lines in 4,500 files. One cold run took 657.10 ms. Peak RSS was 25,200 KiB. Warm edits use explicit notifications. Proof and code generation are excluded.
@@ -207,6 +232,14 @@ Source: recorded trials. First and final passes use scheduled tasks as the denom
 | blood-maintenance | publish | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4308 | 34 | 19 |  |
 | blood-maintenance | refactor | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4286 | 74 | 21 |  |
 | blood-maintenance | refactor | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4284 | 74 | 18 |  |
+| clearing-author | clearing | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5000 | 2483 | 1460 | 0/30 |
+| clearing-author | clearing | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4898 | 1234 | 1547 | 0/30 |
+| clearing-author | clearing | rust | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4996 | 2484 | 1534 | 2/30 |
+| clearing-author | clearing | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4894 | 1192 | 1370 | 0/30 |
+| clearing-author | clearing | blood | 3 | 2 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 8808 | 3648 | 466 | 0/15 |
+| clearing-author | clearing | gilt | 3 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 4894 | 1161 | 322 | 0/15 |
+| clearing-author | clearing | rust | 3 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 5004 | 2434 | 485 | 0/15 |
+| clearing-author | clearing | verus | 3 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 8191 | 1692 | 490 | 0/30 |
 | escrow-author | escrow | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3843 | 700 | 9/36 |
 | escrow-author | escrow | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1683 | 578 | 0/36 |
 | escrow-author | escrow | rust | 2 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 10471 | 5595 | 791 | 5/36 |

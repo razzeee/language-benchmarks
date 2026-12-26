@@ -5,13 +5,19 @@ from pathlib import Path
 
 from workloads import digest
 
+MATCHED = {
+    "clearing-author": "clearing",
+    "escrow-author": "escrow",
+    "ledger-author": "batch",
+}
+
 
 def load(path):
     return json.loads(path.read_text())
 
 
 def schedule(root):
-    for study, task in (("escrow-author", "escrow"), ("ledger-author", "batch")):
+    for study, task in MATCHED.items():
         folder = root / study
         if not folder.exists():
             continue
@@ -137,10 +143,7 @@ def historical(root):
             tokens = record.get("known_usage") if record.get("usage_complete") else None
             if state == "pass" and not (d / f"response-{n}.json").is_file():
                 raise ValueError(f"{d}: pass without response")
-            if (
-                study in ("ledger-author", "escrow-author")
-                and (d / f"response-{n}.json").exists()
-            ):
+            if study in MATCHED and (d / f"response-{n}.json").exists():
                 response = load(d / f"response-{n}.json")
                 if response["model"] != model or response["usage"] != tokens:
                     raise ValueError(f"{d}: mismatched model or token receipt")
@@ -155,9 +158,15 @@ def historical(root):
             )
         if faults and trial["turns"][-1]["outcome"] == "pass":
             audit = load(d / "audit.json")
-            if study in ("ledger-author", "escrow-author"):
+            if study in MATCHED:
                 trial["audit_sha256"] = digest((d / "audit.json").read_bytes())
                 stages = [audit[k]["stage"] for k in ("independent", "reference")]
+                if study == "clearing-author":
+                    trial["independent"], trial["reference"] = stages
+                    if any(
+                        stage not in ("pass", "reject", "timeout") for stage in stages
+                    ):
+                        raise ValueError(f"inconclusive audit: {d}")
                 if "timeout" in stages:
                     trial["turns"][-1]["outcome"] = "timeout"
                     yield trial
@@ -169,8 +178,7 @@ def historical(root):
             controls = {
                 "search-author": ["correct", "execution"],
                 "finance-author": ["reference", "independent"],
-                "ledger-author": ["reference", "independent"],
-                "escrow-author": ["reference", "independent"],
+                **dict.fromkeys(MATCHED, ("reference", "independent")),
                 "bend-author": ["original"],
             }[study]
             if any(audit[k]["stage"] != "pass" for k in controls):

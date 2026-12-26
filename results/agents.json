@@ -264,6 +264,238 @@
       "missed_defects": 0
     },
     {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "id": "gpt-6.2-sol",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5000,
+        "output": 2483,
+        "reasoning": 1460,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 30,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "id": "gpt-6.2-sol",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4898,
+        "output": 1234,
+        "reasoning": 1547,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 30,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.2-sol",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4996,
+        "output": 2484,
+        "reasoning": 1534,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 30,
+      "missed_defects": 2
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-sol",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4894,
+        "output": 1192,
+        "reasoning": 1370,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 30,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "id": "gpt-6.3-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 0,
+      "final_pass": 1,
+      "turns": 3,
+      "repair_requests": 1,
+      "rejected": 1,
+      "hidden_fail": 1,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 8808,
+        "output": 3648,
+        "reasoning": 466,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 15,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "id": "gpt-6.3-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 1,
+      "final_pass": 1,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 1,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4894,
+        "output": 1161,
+        "reasoning": 322,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 15,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.3-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 1,
+      "final_pass": 1,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 1,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5004,
+        "output": 2434,
+        "reasoning": 485,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 15,
+      "missed_defects": 0
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.3-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 1,
+      "final_pass": 2,
+      "turns": 3,
+      "repair_requests": 1,
+      "rejected": 1,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 8191,
+        "output": 1692,
+        "reasoning": 490,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 30,
+      "missed_defects": 0
+    },
+    {
       "study": "escrow-author",
       "task": "escrow",
       "language": "blood",
@@ -1628,6 +1860,720 @@
     }
   ],
   "trials": [
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-gilt-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2449,
+            "output": 580,
+            "reasoning": 211,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "fdd910a5f31b9d2f9377be74351d28466fedbf64cbfdd1fee87426789945c203"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "942502d99cfb661549ff7e6cb350965b358ed773cfd542caad481c1aba3fdc8d",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-gilt-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2450,
+            "output": 590,
+            "reasoning": 876,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c0a1083ad90cdb1c3c8f84b3c2970be79b57b3a0817d8914ca10812cd3e401b6"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "4333e8aa0d98a24e9056267aa48e4b1d6256285ed9fec0ff51179eca67d88a56",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-blood-0",
+      "turns": [
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 2500,
+            "output": 1217,
+            "reasoning": 209,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "f3527ff408f49854201b109be67657575086f3d4d6a74192d15c733305555e52"
+        },
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 3810,
+            "output": 1230,
+            "reasoning": 92,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "d13ee55ffd04c79e76142a6c1f7ac1682fe4d76fffc801b8feba9ae97c5c8296"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "7f2199b635b872b43a8656fa26ee9bd29481d27683304c8c8f279e94af8ea8af",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-blood-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2497,
+            "output": 1244,
+            "reasoning": 460,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "bba5c766c049340dfa5158099f15a542448b2ccb35db627ed3aa7c90674b59f8"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "46df7c3c5bada8fd3ac56d10705f9652b09733f986ae82be77eb3fdf8558fda8",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-rust-0",
+      "turns": [
+        {
+          "outcome": "hidden-fail",
+          "tokens": {
+            "input": 2505,
+            "output": 1200,
+            "reasoning": 313,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "37fe0775ab431504d3654dd6d7f4612af25831deda2a59fb4f0c365fd0fb7c77"
+        }
+      ],
+      "faults": {},
+      "audit_sha256": "cbc84ae893cd77c84bc99d628045425586a16679e46760d376c7f8ac186859c4",
+      "independent": "reject",
+      "reference": "reject"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-rust-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2500,
+            "output": 1239,
+            "reasoning": 1023,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "82fd22f393d860a2e86253ceb5ead26f719594b207b602a31884072a3103ed2d"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "missed",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "ded04111989d48ebe112633e0b8e8c86743a70a75fb920818f30cbf533ea23e1",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-verus-0",
+      "turns": [
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 2450,
+            "output": 552,
+            "reasoning": 166,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "f2d9b1dadc9ff9950379218fdaa6b366e6cd4bd89173e63b940d9782af88be2e"
+        },
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 3291,
+            "output": 559,
+            "reasoning": 49,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "f4ae5cf41b8a73cb77ebfb8dab900f685a063ae3e447f56a46a74ba07aedf362"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "503494feffa55782a1935a1f530bb551549c1a35a11eab914fbdc05f7ef85d4f",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-verus-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2447,
+            "output": 598,
+            "reasoning": 854,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "a10e1bfb6ca36abadccadb6465ad29d760562b36d960c3e2782631e03a922fd2"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "649e4844c9e466e6ad3da4945140504a64a28dcd0ea79bc6d2c74c4d9d4f0edf",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-gilt-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2448,
+            "output": 644,
+            "reasoning": 671,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "6d080397f35185632a567a8ea826317dacfda5a1cbd4c895895e03f6e1c62c85"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "a24bb8396631c9ce364b416e5871bf3501672251ed90e4bd75da569743fdb6f9",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-gilt-1",
+      "turns": [
+        {
+          "outcome": "hidden-fail",
+          "tokens": {
+            "input": 2445,
+            "output": 581,
+            "reasoning": 111,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c72a1fa4832ec56383bd5ec2f449a26038f44e164baf6085ed2aefca14c56d02"
+        }
+      ],
+      "faults": {},
+      "audit_sha256": "9dff60900227f755f918135315490082ba9d119f1777a0b95ae6449db853e0e2",
+      "independent": "reject",
+      "reference": "reject"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-blood-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2503,
+            "output": 1239,
+            "reasoning": 1000,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e097611c54e6196c0c37dcf1e75eb7c96fd9f7bd5f81d0b832e2044b3e4e2aa6"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "38b6adb33d1dfe8dbff308ccc729e9b8333bbf8c76d91925fa299dff151191bf",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-blood-1",
+      "turns": [
+        {
+          "outcome": "hidden-fail",
+          "tokens": {
+            "input": 2498,
+            "output": 1201,
+            "reasoning": 165,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "dd9f9bcf478581a18ac3149488df15d264d3a3f972602c7dbdaf34bc29f7c79a"
+        }
+      ],
+      "faults": {},
+      "audit_sha256": "05090439d7ed19f45aee151d7971ad5dbfb6370dc23eefdb50462f1d9f4ff6e2",
+      "independent": "reject",
+      "reference": "reject"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-rust-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2496,
+            "output": 1245,
+            "reasoning": 511,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "71cf137bebc992517bf1e54984e9fc050cab65b287a7d8a992d2c2aaebb33bdb"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "missed",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "50722ad45dcd0bcacc67a5d2bbe8414093db4fbe54b52c537940867d84e30fbf",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-rust-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2499,
+            "output": 1234,
+            "reasoning": 172,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "a74931d52bc8a16ea60ece4fa1bc9e5fc94bf3174c033a70b6f04724f588cc28"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "9c19819e52f798af0bbf318725367472222e390f44af8ae39c8ca9f3932ec7dd",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "id": "gpt-6.2-sol-verus-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2447,
+            "output": 594,
+            "reasoning": 516,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "a7f2e1375c6ffd8d81af5a8c107711afddd8f24e28de1d667deae30b8fd8b06c"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "4183c1005ac374d57b751e202495d88cfdf301ec9517e9d06e42e8e98c0e259f",
+      "independent": "pass",
+      "reference": "pass"
+    },
+    {
+      "study": "clearing-author",
+      "task": "clearing",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "id": "gpt-6.3-astra-verus-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2450,
+            "output": 581,
+            "reasoning": 275,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "3da8f625d57e7dde7cea6d9b73020c3eae0593876886c1390c6182f15cab4c7d"
+        }
+      ],
+      "faults": {
+        "no-wrap": "caught",
+        "long-forward": "caught",
+        "antipode": "caught",
+        "gross-funds": "caught",
+        "gross-capacity": "caught",
+        "fee-first": "caught",
+        "net-zero": "caught",
+        "zero-gross": "caught",
+        "frozen-flat": "caught",
+        "exact-fee": "caught",
+        "exact-credit": "caught",
+        "exact-debit": "caught",
+        "lost-fee": "caught",
+        "lost-credit": "caught",
+        "consume-rejection": "caught"
+      },
+      "audit_sha256": "9e69aa0368c129af2d91d0ac465394dbf9099c30f056fca4ae1e596ac34b1e68",
+      "independent": "pass",
+      "reference": "pass"
+    },
     {
       "study": "escrow-author",
       "task": "escrow",

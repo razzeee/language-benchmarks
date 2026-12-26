@@ -108,6 +108,14 @@ for (const [suite, prefix] of [["search", "Search"], ["stream", "JSON"]]) {
     };
   }
 }
+for (const [count, group] of entries(local.verification?.groups ?? {})) {
+  const prior = local["verification-before"]?.groups[count];
+  localGroups["proof" + count] = {
+    name: `Proof over ${fmt(Number(count))} inputs`,
+    rows: prior ? {...group.rows, "Before reuse": prior.rows.Exhaustive} : group.rows,
+    note: `Both methods caught the error at 57 with every gate enabled. Times include startup. SMT uses ${local.verification.solver}.${prior ? " The earlier exhaustive checker copied inputs on every case." : ""}`,
+  };
+}
 if (local.million) {
   const m = local.million;
   localGroups.million = {
@@ -121,10 +129,14 @@ if (local.million) {
   };
 }
 const trials = {};
+const currentStudy = agents.summary.some(a => a.study === "clearing-author") ? "clearing-author" : "escrow-author";
 for (const a of agents.summary) {
   const key = JSON.stringify([a.study, a.task, a.model]);
   trials[key] ??= {
-    name: `${a.study === "escrow-author" ? "" : "Archive / "}${title(a.task)} / ${title(a.study)} / ${a.model.id ?? JSON.stringify(a.model)}`,
+    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${a.study === currentStudy ? "Current" : "Archive: " + title(a.study)}`,
+    note: a.study === "clearing-author"
+      ? "The clearing task tests simultaneous transfers and sequence rollover. Token totals include repairs. Only passing solutions count toward the defect audit."
+      : undefined,
     rows: {},
   };
   trials[key].rows[a.language] = a;
@@ -186,7 +198,7 @@ function switchView(next) {
       local: "publish",
       agents: Object.keys(trials).find((k) => {
         const [study, , model] = JSON.parse(k);
-        return study === "escrow-author" && model.id === "gpt-6.3-astra";
+        return study === currentStudy && model.id === "gpt-6.3-astra";
       }) ?? Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
     }[view],
   );
@@ -589,7 +601,7 @@ function detail() {
     const index = key.startsWith("check") ? 0 : key === "execute" ? 2 : 1;
     caption =
       key === "prove"
-        ? (current.proofCommand ??
+        ? (r.command ?? current.proofCommand ??
           "gilt prove policy.gilt --baseline trusted.json")
         : r.commands?.[index] || r.command || log.pattern;
     if (r.binary_bytes)
