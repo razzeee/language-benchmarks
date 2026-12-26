@@ -116,49 +116,53 @@ Local times include draining 28,166 matching lines. Blood's published measuremen
 
 gilt uses PCRE2 or literal search. In mt cases gilt requests eight workers and rivals choose their worker count. All tools use one worker in 1t cases. Compiler inputs use Blood 0.0.21.
 
-| Task | Target | Median ms | p95 ms | Peak KiB, median |
-| --- | --- | --- | --- | --- |
-| corpus_log_regex_1t_pipe | gilt-pcre2 | 25.92 | 27.92 | 2,862.00 |
-| corpus_log_regex_1t_pipe | bgrep | 27.35 | 30.84 | 55,482.00 |
-| corpus_log_regex_1t_pipe | rg | 52.55 | 63.08 | 55,188.00 |
-| corpus_tree_count_mt_nosort | gilt-pcre2 | 10.38 | 11.16 | 2,414.00 |
-| corpus_tree_count_mt_nosort | bgrep | 10.20 | 14.11 | 7,234.00 |
-| corpus_tree_count_mt_nosort | rg | 15.98 | 18.59 | 7,550.00 |
-| compiler_pub_fn_mt | gilt-pcre2 | 9.19 | 10.29 | 3,160.00 |
-| compiler_pub_fn_mt | bgrep | 10.89 | 12.01 | 11,354.00 |
-| compiler_pub_fn_mt | rg | 14.73 | 15.58 | 7,696.00 |
-| compiler_pub_fn_1t_pipe | gilt-pcre2 | 31.33 | 34.10 | 2,550.00 |
-| compiler_pub_fn_1t_pipe | bgrep | 28.10 | 29.57 | 6,460.00 |
-| compiler_pub_fn_1t_pipe | rg | 47.03 | 49.91 | 6,056.00 |
-| compiler_lineage_mt | gilt-pcre2 | 7.15 | 9.45 | 2,422.00 |
-| compiler_lineage_mt | bgrep | 8.77 | 9.77 | 10,914.00 |
-| compiler_lineage_mt | rg | 10.79 | 12.66 | 7,434.00 |
-| compiler_rare_mt | gilt-pcre2 | 7.00 | 7.32 | 2,418.00 |
-| compiler_rare_mt | bgrep | 8.26 | 11.09 | 10,862.00 |
-| compiler_rare_mt | rg | 10.83 | 12.27 | 7,388.00 |
+Each ratio divides the target time by gilt time in the same round. Below 1 means faster. The interval covers the median ratio with at least 95% confidence under independent, identically distributed rounds. A range spanning 1 leaves the ordering uncertain. Intervals require six rounds and exclude self-comparisons. CPU time sums user and system time across workers.
+
+| Task | Target | Median ms | p95 ms | Peak KiB, median | Median ratio | Interval | CPU ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| corpus_log_regex_1t_pipe | gilt-pcre2 | 24.78 | 27.99 | 2,814.00 | 1.000 |  | 23.0205 |
+| corpus_log_regex_1t_pipe | bgrep | 26.83 | 28.05 | 55,472.00 | 1.081 | 1.006 to 1.093 | 23.9095 |
+| corpus_log_regex_1t_pipe | rg | 52.15 | 52.84 | 55,198.00 | 2.103 | 1.944 to 2.127 | 50.0875 |
+| corpus_tree_count_mt_nosort | gilt-pcre2 | 10.64 | 11.15 | 2,376.00 | 1.000 |  | 69.7450 |
+| corpus_tree_count_mt_nosort | bgrep | 10.50 | 12.00 | 7,240.00 | 1.017 | 0.960 to 1.053 | 71.1005 |
+| corpus_tree_count_mt_nosort | rg | 16.34 | 17.72 | 7,600.00 | 1.542 | 1.511 to 1.601 | 100.8205 |
+| compiler_pub_fn_mt | gilt-pcre2 | 8.88 | 12.74 | 3,132.00 | 1.000 |  | 50.6925 |
+| compiler_pub_fn_mt | bgrep | 10.31 | 14.62 | 11,454.00 | 1.162 | 1.112 to 1.295 | 54.3785 |
+| compiler_pub_fn_mt | rg | 14.09 | 17.58 | 7,724.00 | 1.588 | 1.426 to 1.648 | 69.2780 |
+| compiler_pub_fn_1t_pipe | gilt-pcre2 | 30.35 | 35.70 | 2,506.00 | 1.000 |  | 29.6990 |
+| compiler_pub_fn_1t_pipe | bgrep | 27.63 | 29.95 | 6,400.00 | 0.912 | 0.884 to 0.951 | 26.1355 |
+| compiler_pub_fn_1t_pipe | rg | 44.60 | 51.50 | 6,052.00 | 1.509 | 1.439 to 1.523 | 43.8865 |
+| compiler_lineage_mt | gilt-pcre2 | 7.53 | 8.00 | 2,410.00 | 1.000 |  | 45.1345 |
+| compiler_lineage_mt | bgrep | 9.45 | 10.87 | 10,854.00 | 1.270 | 1.233 to 1.306 | 52.3750 |
+| compiler_lineage_mt | rg | 11.23 | 12.41 | 7,368.00 | 1.505 | 1.453 to 1.531 | 54.8385 |
+| compiler_rare_mt | gilt-pcre2 | 7.01 | 8.11 | 2,418.00 | 1.000 |  | 41.7375 |
+| compiler_rare_mt | bgrep | 8.73 | 9.92 | 10,814.00 | 1.238 | 1.144 to 1.308 | 52.4930 |
+| compiler_rare_mt | rg | 10.83 | 11.55 | 7,354.00 | 1.524 | 1.471 to 1.577 | 53.5590 |
 
 ## JSON traversal
 
 Each invocation traverses the document three times. The oracle checks counts, decoded string hashes and number bits.
 
-| Task | Target | Median ms | p95 ms | Peak KiB, median |
-| --- | --- | --- | --- | --- |
-| canada.json | gilt | 15.35 | 15.63 | 3,990.00 |
-| canada.json | blood | 11.77 | 12.12 | 4,616.00 |
-| canada.json | go | 61.31 | 62.78 | 6,624.00 |
-| canada.json | simdjson | 12.77 | 13.37 | 7,530.00 |
-| citm_catalog.json | gilt | 6.38 | 7.09 | 3,416.00 |
-| citm_catalog.json | blood | 5.53 | 5.91 | 4,060.00 |
-| citm_catalog.json | go | 23.76 | 23.89 | 6,908.00 |
-| citm_catalog.json | simdjson | 6.59 | 6.90 | 6,412.00 |
-| gsoc-2018.json | gilt | 13.85 | 14.56 | 4,984.00 |
-| gsoc-2018.json | blood | 14.74 | 15.18 | 5,596.00 |
-| gsoc-2018.json | go | 43.29 | 44.52 | 11,836.00 |
-| gsoc-2018.json | simdjson | 17.73 | 18.41 | 10,508.00 |
-| twitter.json | gilt | 4.13 | 4.30 | 2,296.00 |
-| twitter.json | blood | 3.89 | 4.04 | 2,906.00 |
-| twitter.json | go | 14.49 | 15.09 | 5,856.00 |
-| twitter.json | simdjson | 4.79 | 5.14 | 5,260.00 |
+Each ratio divides the target time by gilt time in the same round. Below 1 means faster. The interval covers the median ratio with at least 95% confidence under independent, identically distributed rounds. A range spanning 1 leaves the ordering uncertain. Intervals require six rounds and exclude self-comparisons. CPU time sums user and system time across workers.
+
+| Task | Target | Median ms | p95 ms | Peak KiB, median | Median ratio | Interval | CPU ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| canada.json | gilt | 11.87 | 16.13 | 3,960.00 | 1.000 |  | 11.6055 |
+| canada.json | blood | 12.38 | 14.48 | 4,530.00 | 1.037 | 1.005 to 1.091 | 12.1250 |
+| canada.json | go | 62.96 | 71.65 | 6,496.00 | 5.278 | 4.895 to 5.676 | 62.2625 |
+| canada.json | simdjson | 13.58 | 16.61 | 7,564.00 | 1.168 | 1.106 to 1.202 | 13.2350 |
+| citm_catalog.json | gilt | 6.40 | 8.35 | 3,382.00 | 1.000 |  | 6.1495 |
+| citm_catalog.json | blood | 5.63 | 6.29 | 4,044.00 | 0.894 | 0.841 to 0.933 | 5.4185 |
+| citm_catalog.json | go | 25.31 | 31.61 | 6,624.00 | 4.006 | 3.856 to 4.144 | 25.1560 |
+| citm_catalog.json | simdjson | 6.66 | 7.85 | 6,416.00 | 1.050 | 1.011 to 1.133 | 6.5100 |
+| gsoc-2018.json | gilt | 13.78 | 14.61 | 4,984.00 | 1.000 |  | 13.5320 |
+| gsoc-2018.json | blood | 14.82 | 15.73 | 5,604.00 | 1.085 | 1.058 to 1.111 | 14.5810 |
+| gsoc-2018.json | go | 43.37 | 44.62 | 11,772.00 | 3.157 | 3.086 to 3.200 | 43.1350 |
+| gsoc-2018.json | simdjson | 17.89 | 18.39 | 10,512.00 | 1.301 | 1.274 to 1.321 | 17.6265 |
+| twitter.json | gilt | 3.94 | 4.14 | 2,296.00 | 1.000 |  | 3.7850 |
+| twitter.json | blood | 3.96 | 4.28 | 2,894.00 | 1.013 | 0.975 to 1.026 | 3.8265 |
+| twitter.json | go | 14.70 | 14.96 | 5,856.00 | 3.716 | 3.646 to 3.771 | 14.5610 |
+| twitter.json | simdjson | 4.79 | 4.99 | 5,264.00 | 1.196 | 1.170 to 1.228 | 4.6250 |
 
 ## Verification of a byte policy
 
