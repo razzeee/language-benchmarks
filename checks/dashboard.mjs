@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
-import { visible, parity, next_sort, render_sort, render_receipt } from "../dashboard.mjs";
+import { visible, parity, next_sort, render_sort, render_receipt, render_effort } from "../dashboard.mjs";
 
 const flags = [false, true];
+for (const normalized of flags)
+  for (const combined of flags) {
+    const node = {};
+    render_effort(node, normalized, combined);
+    assert.match(node.textContent, normalized ? /independent passes/ : combined ? /reasoning/ : /first request/);
+  }
 for (const grouped of flags)
   for (const all of flags)
     for (const web of flags)

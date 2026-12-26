@@ -443,7 +443,9 @@ def report(local, grep, agent, published, scale):
     for i, model in enumerate(models, 1):
         yield f"Model {i}: `{model}`"
         yield ""
-    yield f"Source: {agent['source']}. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions."
+    yield f"Source: {agent['source']}. First and final passes use scheduled tasks as the denominator. Defect counts measure separate seeded regressions."
+    yield ""
+    yield "Total tokens include input, output, reasoning and cache reads and writes across all attempts. Tokens per pass divide that total, including failed attempts, by final passes after independent checks. Missing receipts leave affected totals blank. Zero passes leave the ratio blank."
     yield ""
     rows = []
     for a in agent["summary"]:
@@ -463,9 +465,18 @@ def report(local, grep, agent, published, scale):
                 a["timeouts"],
                 a["no_response"],
                 a["unknown_usage"],
-                t.get("input", ""),
-                t.get("output", ""),
-                t.get("reasoning", ""),
+                *[
+                    a[key] if a[key] is not None else ""
+                    for key in ("initial_input", "repair_input")
+                ],
+                *[
+                    t[k] if not a["unknown_usage"] else ""
+                    for k in ("input", "output", "reasoning")
+                ],
+                a["total_tokens"] if a["total_tokens"] is not None else "",
+                f"{a['tokens_per_pass']:.2f}"
+                if a["tokens_per_pass"] is not None
+                else "",
                 f"{a['missed_defects']}/{a['defects']}" if a["defects"] else "",
             ]
         )
@@ -484,9 +495,13 @@ def report(local, grep, agent, published, scale):
             "Timeouts",
             "No response",
             "Unknown usage",
+            "Initial input",
+            "Repair input",
             "Input",
             "Output",
             "Reasoning",
+            "Total tokens",
+            "Tokens per pass",
             "Missed defects",
         ],
         rows,

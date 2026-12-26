@@ -6,8 +6,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import repair
 from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import PATTERN, make_log
@@ -22,6 +23,57 @@ from workloads import corpus, policy
 
 
 class Benchmarks(unittest.TestCase):
+    def test_compact_repair(self):
+        study = Mock()
+        study.config = protocol(False, True)
+        self.assertNotEqual(study.config, protocol(False))
+        study.load = lambda path: json.loads(path.read_text())
+        study.f.save = lambda path, value: path.write_text(json.dumps(value))
+        answer = {"body": ["true", "left"], "checks": ["accepted"]}
+        study.f.generate.side_effect = lambda _, model, *args, **kwargs: {
+            "model": model,
+            "text": json.dumps(
+                answer
+                if study.f.generate.call_count == 1
+                else {"body": {"0": "authorized"}}
+            ),
+        }
+        study.f.assess.side_effect = [
+            {
+                "stage": "reject",
+                "log": 'error[postcondition]: failed\n  counterexample: {"last":9223372036854775808}\n'
+                + "x" * 3000,
+            },
+            {"stage": "pass"},
+        ]
+        study.audit.return_value = {"independent": {"stage": "reject"}}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"TMPDIR": "/tmp"}),
+        ):
+            study.OUT = Path(tmp)
+            row = study.config["schedule"][0]
+            repair.trial(study, row)
+            repair.trial(study, row)
+            prompt = study.f.generate.call_args.args[2]
+            self.assertIn('"last":9223372036854775808', prompt)
+            self.assertNotIn("Old body:", prompt)
+            self.assertNotIn("x" * 100, prompt)
+            self.assertEqual(study.f.generate.call_count, 2)
+            self.assertEqual(study.f.assess.call_count, 2)
+            study.audit.assert_called_once_with(
+                study.adapter.return_value,
+                {"body": ["authorized", "left"], "checks": ["accepted"]},
+            )
+        for edits in ({"body": {"-1": "x"}}, {"checks": {"1": "x"}}, {"hidden": []}):
+            with self.assertRaises(ValueError):
+                repair.apply_patch(answer, edits)
+        with self.assertRaises(ValueError):
+            repair.feedback({"stage": "hidden-fail"})
+        self.assertNotIn(
+            "accepted", repair.repair_prompt("task", answer, {"stage": "format"})
+        )
+
     def test_round_pairs(self):
         def row(values):
             return {
@@ -357,8 +409,30 @@ class Agents(unittest.TestCase):
         self.assertEqual(row["rejected"], 1)
         self.assertEqual(row["hidden_fail"], 1)
         self.assertEqual(row["unknown_usage"], 2)
+        self.assertIsNone(row["initial_input"])
+        self.assertIsNone(row["repair_input"])
+        self.assertIsNone(row["tokens_per_pass"])
         self.assertEqual(row["known_tokens"]["output"], 12)
         self.assertEqual(row["missed_defects"], 1)
+
+    def test_effort_includes_failed_attempts(self):
+        repaired = trial("public-fail", "pass")
+        failed = dict(trial("hidden-fail"), id="failed", faults={})
+        for i, turn in enumerate(repaired["turns"] + failed["turns"], 1):
+            turn["tokens"] = {
+                "input": 10 * i,
+                "output": 2,
+                "reasoning": 1,
+                "cache": {"read": 4, "write": 1},
+            }
+        row = aggregate([repaired, failed])[0]
+        self.assertEqual(row["initial_input"], 40)
+        self.assertEqual(row["repair_input"], 20)
+        self.assertEqual(row["total_tokens"], 84)
+        self.assertEqual(row["tokens_per_pass"], 84)
+        row = aggregate([failed])[0]
+        self.assertEqual(row["repair_input"], 0)
+        self.assertIsNone(row["tokens_per_pass"])
 
     def test_absences(self):
         row = aggregate([trial("timeout", "transport", "missing")])[0]

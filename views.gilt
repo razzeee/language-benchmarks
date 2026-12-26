@@ -1,2 +1,3 @@
+view render_effort = effort text ["Input includes the first request and any repairs. Only public failures can trigger a repair. Hidden failures receive no retry.", "Total tokens include input, output, reasoning and cache use for all attempts, including failures.", "All tokens spent across trials divided by independent passes. Failed attempts count toward the cost. No ratio appears for zero passes or incomplete usage."];
 view render_sort = next_sort aria_sort ["", "ascending", "descending"];
 view render_receipt = parity text ["Imported Blood receipt. Whole invocation. Output parity: unchecked.", "Imported Blood receipt. Whole invocation. Output parity: passed.", "Imported Blood receipt. Whole invocation. Output parity: failed."];

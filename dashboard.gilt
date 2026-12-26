@@ -1,3 +1,11 @@
+fn effort(normalized: bool, combined: bool) -> u8
+    ensures ((result == 2) == normalized);
+    ensures ((result == 1) == (!(normalized) && combined));
+    ensures ((result == 0) == (!(normalized) && !(combined)));
+{
+    if normalized { 2 } else { if combined { 1 } else { 0 } }
+}
+
 fn visible(grouped: bool, all: bool, web: bool, want_web: bool) -> bool
     ensures (result == ((!(grouped) || all) || (web == want_web)));
 {

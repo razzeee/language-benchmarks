@@ -1,4 +1,15 @@
 // Experimental gilt-web output. Integer ABI: bigint, never number.
+function f_effort(v_normalized, v_combined) {
+  if (!(typeof v_normalized === 'boolean')) throw new TypeError('invalid argument: normalized');
+  if (!(typeof v_combined === 'boolean')) throw new TypeError('invalid argument: combined');
+  const v_result = (v_normalized ? 2n : (v_combined ? 1n : 0n));
+  if (!(typeof v_result === 'bigint' && v_result >= 0n && v_result <= 255n)) throw new RangeError('invalid result');
+  if (!(((v_result === 2n) === v_normalized))) throw new Error('postcondition: effort');
+  if (!(((v_result === 1n) === ((!v_normalized) && v_combined)))) throw new Error('postcondition: effort');
+  if (!(((v_result === 0n) === ((!v_normalized) && (!v_combined))))) throw new Error('postcondition: effort');
+  return v_result;
+}
+export { f_effort as effort };
 function f_visible(v_grouped, v_all, v_web, v_want_web) {
   if (!(typeof v_grouped === 'boolean')) throw new TypeError('invalid argument: grouped');
   if (!(typeof v_all === 'boolean')) throw new TypeError('invalid argument: all');
@@ -31,6 +42,15 @@ function f_next_sort(v_state) {
   return v_result;
 }
 export { f_next_sort as next_sort };
+function render_render_effort(node, ...args) {
+  if (args.length !== 2) throw new TypeError('view argument count');
+  const result = f_effort(...args);
+  const value = ["Input includes the first request and any repairs. Only public failures can trigger a repair. Hidden failures receive no retry.","Total tokens include input, output, reasoning and cache use for all attempts, including failures.","All tokens spent across trials divided by independent passes. Failed attempts count toward the cost. No ratio appears for zero passes or incomplete usage."][Number(result)];
+  if (value === undefined) throw new RangeError('missing view label');
+  node.textContent = value;
+  return result;
+}
+export { render_render_effort as render_effort };
 function render_render_sort(node, ...args) {
   if (args.length !== 1) throw new TypeError('view argument count');
   const result = f_next_sort(...args);

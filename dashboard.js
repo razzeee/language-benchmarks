@@ -1,4 +1,4 @@
-import { visible, render_receipt, render_sort } from "data:text/javascript;base64,POLICY_DATA";
+import { visible, render_receipt, render_sort, render_effort } from "data:text/javascript;base64,POLICY_DATA";
 
 const $ = (id) => document.getElementById(id);
 const [local, log, agents, published, scale] = JSON.parse(
@@ -55,6 +55,10 @@ const phases = {
 const agentMeasures = {
   output: "Output tokens",
   input: "Input tokens",
+  initial_input: "Initial input",
+  repair_input: "Repair input",
+  total_tokens: "Total tokens",
+  tokens_per_pass: "Tokens per pass",
   reasoning: "Reasoning tokens",
   turns: "Requested turns",
   repair_requests: "Repair requests",
@@ -67,6 +71,10 @@ const agentMeasures = {
   first_pass: "First passes",
   final_pass: "Final passes",
 };
+function agentValue(r, key) {
+  return key in r ? r[key] : r.unknown_usage ? null : r.known_tokens[key];
+}
+const effortKeys = ["input", "initial_input", "repair_input", "total_tokens", "tokens_per_pass"];
 const localGroups = {};
 for (const suite of local.suites) {
   const policy = suite.task === "publish";
@@ -139,7 +147,7 @@ for (const a of agents.summary) {
   const active = a.study === currentStudy && a.model.id === defaultModel;
   const score = a.study === "clearing-calibration" && agents.calibration?.scores[a.model.id];
   trials[key] ??= {
-    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${active ? "Current" : "Archive: " + title(a.study)}`,
+    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${active ? "Current" : a.study === "clearing-compact" ? "Compact repairs" : "Archive: " + title(a.study)}`,
     note: score
       ? `${active ? "Default" : "Calibration"}: ${a.model.id}. Across four languages, ${score.public} of 8 passed public checks. ${score.hidden} of those failed independent checks. Only independent passes enter the mutation audit.`
       : a.task === "clearing"
@@ -293,9 +301,11 @@ function switchMetric() {
         samples: r.samples.map((s) => (size ? s[key] : s[key][field]) / factor),
       });
     } else if (view === "agents") {
-      const value = r[key] ?? r.known_tokens[key];
+      const value = agentValue(r, key);
       if (value == null || (key === "missed_defects" && !r.defects)) {
-        excluded.push(`${title(id)}: no observation`);
+        const reason = key === "tokens_per_pass" && !r.final_pass ? "no passes"
+          : r.unknown_usage && key !== "missed_defects" ? "incomplete usage" : "no observation";
+        excluded.push(`${title(id)}: ${reason}`);
         continue;
       }
       rows.push({ ...base, value });
@@ -307,6 +317,8 @@ function switchMetric() {
   $("excluded").querySelector("p").textContent = excluded.join("; ");
   $("measure").textContent = $("metric").selectedOptions[0].text;
   if (current.receipt) render_receipt($("description"), ...current.receipt);
+  else if (view === "agents" && effortKeys.includes(key))
+    render_effort($("description"), key === "tokens_per_pass", key === "total_tokens");
   else $("description").textContent =
       current.note ??
       `${current.name}. Totals include repairs. Missing token receipts are excluded. Defects are seeded regressions.`;
@@ -324,7 +336,7 @@ function render() {
   const max = Math.max(...rows.flatMap((r) => r.samples ?? [r.value])) || 1;
   const pct = (n) => (100 * n) / max;
   $("plot").innerHTML = rows.length
-    ? `<div class="axis"><span>Target</span><div><span>0</span><span>${fmt(max)} ${unit}</span></div><span>${view === "local" ? "Median" : view === "agents" ? "Total" : "Result"} ${unit}</span>${view === "local" ? '<span class="p95">p95</span>' : ""}<span id="relative">Ratio</span></div>` +
+    ? `<div class="axis"><span>Target</span><div><span>0</span><span>${fmt(max)} ${unit}</span></div><span>${view === "local" ? "Median" : metric === "tokens_per_pass" ? "Per pass" : view === "agents" ? "Total" : "Result"} ${unit}</span>${view === "local" ? '<span class="p95">p95</span>' : ""}<span id="relative">Ratio</span></div>` +
       rows
         .map((r, i) => {
           const dots = (r.samples ?? [])
@@ -519,20 +531,20 @@ function compare(targets) {
         ),
       );
   } else {
-    const { output, missed_defects, turns, ...rest } = agentMeasures;
-    for (const [key, label] of entries({
-      output,
-      missed_defects,
-      turns,
-      scheduled: "Scheduled",
-      ...rest,
-    })) {
+    const first = metric === "tokens_per_pass" || metric === "total_tokens"
+      ? ["tokens_per_pass", "final_pass", "total_tokens", "input", "output", "reasoning"]
+      : effortKeys.includes(metric)
+        ? ["initial_input", "repair_input", "input", "total_tokens", "final_pass", "tokens_per_pass"]
+        : ["output", "missed_defects", "turns", "scheduled"];
+    const labels = { ...agentMeasures, scheduled: "Scheduled" };
+    for (const key of new Set([...first, ...Object.keys(labels)])) {
+      const label = labels[key];
       const values = participants.map(([, r]) =>
         key === "missed_defects"
           ? r.defects
             ? `${r.missed_defects} / ${r.defects}`
             : null
-          : (r[key] ?? r.known_tokens[key]),
+          : agentValue(r, key),
       );
       if (key === "missed_defects")
         column(

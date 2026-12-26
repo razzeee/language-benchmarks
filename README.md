@@ -18,7 +18,7 @@ python3 dashboard.py results
 python3 -m unittest -v
 ```
 
-The public CI job checks the recorded source, contract and module hashes. It tests all 276 inputs of the compiled module in Node and checks that the report and dashboard regenerate without changes. With gilt and Z3 available, the tests also rebuild the module against its trusted contracts and compare the emitted bytes.
+The public CI job checks the recorded source, contract and module hashes. It tests all 280 inputs of the compiled module in Node and checks that the report and dashboard regenerate without changes. With gilt and Z3 available, the tests also rebuild the module against its trusted contracts and compare the emitted bytes.
 
 ## Reproduce a run
 
@@ -156,6 +156,15 @@ the four-model comparison. Reusing the directory resumes saved trials.
 the single-model run alongside the archive. Use `--calibration` instead
 for the four-model comparison. Each import replaces the corresponding
 study in the output file. Keep raw answers outside Git.
+
+For a separate repair experiment, use `calibrate.py --compact` and import
+with `agents.py --compact`. The first request stays the same. A public
+rejection sends a short diagnostic, including the counterexample when
+available. The model can replace individual expressions by index. The
+runner applies those edits to the original answer before grading and
+auditing the entire solution. A format error requests a complete answer
+without repeating malformed output. Hidden failures never trigger a retry.
+Use a current gilt release that prints counterexamples before source excerpts.
 
 The test suite uses [gilt](checks/sequence.gilt) to check sequence ordering in the clearing replay when `gilt` and Z3 are available. Python supplies the expected result with modular arithmetic and checks 36 boundary combinations plus the recorded input. The test also requires a faulty implementation to fail on the recorded input. This check runs outside the timing and grading commands.
 

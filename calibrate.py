@@ -6,6 +6,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import repair
+
 ROOT = Path(__file__).resolve().parent
 STUDY = "clearing-calibration"
 MODELS = ("gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra")
@@ -102,10 +104,16 @@ def select_model(trials):
     return {"selected": max(ranking, key=ranking.get, default=None), "scores": scores}
 
 
-def protocol(compare):
+def protocol(compare, compact=False):
     parent = json.loads((ROOT / "results/clearing-protocol.json").read_text())
     if compare:
+        if compact:
+            raise ValueError("calibration uses the original repair protocol")
         return dict(parent, schedule=schedule(), selection=RULE)
+    if compact:
+        parent["repair_sha256"] = hashlib.sha256(
+            Path(repair.__file__).read_bytes()
+        ).hexdigest()
     archive = json.loads((ROOT / "results/agents.json").read_text())
     choice = select_model(archive["trials"])
     if not choice or not choice["selected"]:
@@ -115,13 +123,13 @@ def protocol(compare):
     )
 
 
-def run(compiler, evidence, compare):
+def run(compiler, evidence, compare, compact=False):
     if not os.getenv("AUTHOR_WORK") or not os.getenv("AUTHOR_GILT"):
         raise ValueError("set AUTHOR_WORK and AUTHOR_GILT")
     sys.path.insert(0, str(compiler.resolve() / "scripts"))
     import clearing_author as study
 
-    study.config = protocol(compare)
+    study.config = protocol(compare, compact)
     paths = [
         Path(study.__file__),
         Path(study.f.__file__),
@@ -131,7 +139,9 @@ def run(compiler, evidence, compare):
     hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     if hashes != study.config["hashes"] or list(study.FAULTS) != study.config["faults"]:
         raise ValueError("clearing evaluator changed")
-    study.OUT = evidence.resolve() / (STUDY if compare else "clearing-default")
+    study.OUT = evidence.resolve() / (
+        repair.STUDY if compact else STUDY if compare else "clearing-default"
+    )
     study.OUT.mkdir(parents=True, exist_ok=True)
     freeze = study.OUT / "freeze.json"
     if freeze.exists():
@@ -143,7 +153,10 @@ def run(compiler, evidence, compare):
     def trials(language):
         for row in study.config["schedule"]:
             if row[1] == language:
-                study.trial(row)
+                if compact:
+                    repair.trial(study, row)
+                else:
+                    study.trial(row)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(study.run, LANGUAGES))
@@ -154,6 +167,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("compiler", type=Path)
     parser.add_argument("evidence", type=Path)
-    parser.add_argument("--compare-models", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare-models", action="store_true")
+    mode.add_argument("--compact", action="store_true")
     args = parser.parse_args()
-    run(args.compiler, args.evidence, args.compare_models)
+    run(args.compiler, args.evidence, args.compare_models, args.compact)

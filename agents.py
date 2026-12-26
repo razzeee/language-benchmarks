@@ -3,10 +3,12 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import repair
 from calibrate import STUDY, protocol, select_model
 from workloads import digest
 
 MATCHED = {
+    repair.STUDY: "clearing",
     STUDY: "clearing",
     "clearing-default": "clearing",
     "clearing-author": "clearing",
@@ -27,7 +29,9 @@ def schedule(root, selected_study=None):
         if not folder.exists():
             continue
         meta = load(folder / "freeze.json")
-        if study in (STUDY, "clearing-default") and meta != protocol(study == STUDY):
+        if study in (STUDY, "clearing-default", repair.STUDY) and meta != protocol(
+            study == STUDY, study == repair.STUDY
+        ):
             raise ValueError("unexpected clearing protocol")
         for model, lang, repeat in meta["schedule"]:
             spec = {"providerID": "openai", "id": model, "variant": meta["variant"]}
@@ -247,6 +251,11 @@ def aggregate(trials):
                 if type(value) is not int or value < 0:
                     raise ValueError("invalid cache token count")
                 counts["cache_" + name] += value
+        initial = [t["turns"][0]["tokens"] for t in rows]
+        repairs = [a["tokens"] for t in rows for a in t["turns"][1:]]
+        passed = sum(t["turns"][-1]["outcome"] == "pass" for t in rows)
+        unknown = sum(a["tokens"] is None for a in turns)
+        total = None if unknown else sum(counts.values())
         results.append(
             {
                 "study": study,
@@ -255,14 +264,24 @@ def aggregate(trials):
                 "model": json.loads(model),
                 "scheduled": len(rows),
                 "first_pass": sum(t["turns"][0]["outcome"] == "pass" for t in rows),
-                "final_pass": sum(t["turns"][-1]["outcome"] == "pass" for t in rows),
+                "final_pass": passed,
                 "turns": len(turns),
                 "repair_requests": len(turns) - len(rows),
                 "rejected": states.count("public-fail"),
                 "hidden_fail": states.count("hidden-fail"),
                 "no_response": states.count("transport") + states.count("missing"),
                 "timeouts": states.count("timeout"),
-                "unknown_usage": sum(a["tokens"] is None for a in turns),
+                "unknown_usage": unknown,
+                "initial_input": None
+                if None in initial
+                else sum(t["input"] for t in initial),
+                "repair_input": None
+                if None in repairs
+                else sum(t["input"] for t in repairs),
+                "total_tokens": total,
+                "tokens_per_pass": total / passed
+                if passed and total is not None
+                else None,
                 "known_tokens": dict(counts),
                 "defects": len(faults),
                 "missed_defects": faults.count("missed"),
@@ -278,13 +297,22 @@ if __name__ == "__main__":
     source.add_argument("--trials", type=Path)
     source.add_argument("--calibration", type=Path)
     source.add_argument("--default-run", type=Path)
+    source.add_argument("--compact", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    if args.calibration or args.default_run:
-        study = STUDY if args.calibration else "clearing-default"
+    if args.calibration or args.default_run or args.compact:
+        study = (
+            repair.STUDY
+            if args.compact
+            else STUDY
+            if args.calibration
+            else "clearing-default"
+        )
         prior = load(Path(__file__).parent / "results/agents.json")["trials"]
         trials = [t for t in prior if t["study"] != study]
-        new = list(historical(args.calibration or args.default_run, study))
+        new = list(
+            historical(args.calibration or args.default_run or args.compact, study)
+        )
         if not new:
             raise ValueError(f"missing evidence for {study}")
         trials.extend(new)

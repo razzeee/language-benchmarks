@@ -2,6 +2,19 @@
   "schema_version": 1,
   "semantics": "proof-pure-unsigned-v2",
   "functions": {
+    "effort": {
+      "parameters": [
+        ["normalized", "bool"],
+        ["combined", "bool"]
+      ],
+      "returns": "u8",
+      "requires": [],
+      "ensures": [
+        "((result == 2) == normalized)",
+        "((result == 1) == (!(normalized) && combined))",
+        "((result == 0) == (!(normalized) && !(combined)))"
+      ]
+    },
     "next_sort": {
       "parameters": [
         [
