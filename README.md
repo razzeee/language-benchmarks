@@ -119,6 +119,44 @@ The workspace test creates 90 chains of 50 files each. It measures one cold type
 
 ## Agent evidence
 
+### Choosing one model
+
+Split uses GPT-6.3 Astra at medium reasoning for new clearing runs. The
+[selection report](results/report.md#clearing-model-selection) covers 32
+fresh trials and 11 repair requests. The [frozen protocol](results/calibration-protocol.json)
+keeps the previous clearing prompts, evaluator and retry limit. Each language
+started with a different model and reversed the order for the second round.
+
+The goal was to find errors that survive the author's own checks. A model
+needed at least six public passes out of eight, including one per language.
+Astra passed all eight public checks. Its Blood and Verus solutions each
+failed the half-cycle case on replay. Sol passed all eight independent
+checks. Terra had one hidden failure. Luna had two hidden failures and its
+successful checks missed 16 of 45 seeded mutations. Three other Luna trials
+still failed the public format check after a repair.
+
+Only independently successful solutions enter the mutation audit. The
+denominators differ because the models reached that stage at different
+rates. Two attempts per language on one task support a choice for this
+workload. They cannot establish a general model ranking.
+
+Use the [gilt evaluator](https://github.com/razzeee/gilt/tree/5d30cc4cf7dc0f8918a1718abc53d1fcf6efd96d/scripts)
+with its isolated Blood, Rust, Verus and gilt environments. Set
+`AUTHOR_WORK` to the sandbox directory, `AUTHOR_GILT` to the compiler
+executable and `TMPDIR` to writable scratch space. The runner needs
+authenticated model access. Use a fresh private evidence directory.
+
+```sh
+python3 calibrate.py "$GILT_REPO" "$EVIDENCE"
+```
+
+This schedules only the selected model. Add `--compare-models` to repeat
+the four-model comparison. Reusing the directory resumes saved trials.
+`python3 agents.py --default-run "$EVIDENCE" run/agents.json` imports
+the single-model run alongside the archive. Use `--calibration` instead
+for the four-model comparison. Each import replaces the corresponding
+study in the output file. Keep raw answers outside Git.
+
 The test suite uses [gilt](checks/sequence.gilt) to check sequence ordering in the clearing replay when `gilt` and Z3 are available. Python supplies the expected result with modular arithmetic and checks 36 boundary combinations plus the recorded input. The test also requires a faulty implementation to fail on the recorded input. This check runs outside the timing and grading commands.
 
 The [clearing study](results/clearing-protocol.json) asks for simultaneous settlement with fees, frozen accounts and a sequence number that wraps. Each model had two trials per language. Each submission faced 736 hidden transitions after it passed its own checks. The grader also ran those checks against a correct reference. Only solutions passing both gates enter the 15-defect audit.

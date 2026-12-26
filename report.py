@@ -5,6 +5,7 @@ from pathlib import Path
 from agents import aggregate
 from bench import summarize
 from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
+from calibrate import RULE, select_model
 from efficiency import paired_times
 from workloads import corpus, digest
 
@@ -397,6 +398,45 @@ def report(local, grep, agent, published, scale):
         yield from table(["Version", "Documents", "Parity", "Commands", "Noisy"], rows)
     if aggregate(agent["trials"]) != agent["summary"]:
         raise ValueError("incorrect agent totals")
+    choice = select_model(agent["trials"])
+    if choice != agent.get("calibration"):
+        raise ValueError("incorrect model selection")
+    if choice:
+        yield "## Clearing model selection"
+        yield ""
+        yield f"Default: {choice['selected'] or 'none'}. Each model tried the same task twice per language. A hidden failure passed the public checks. Only independent passes enter the mutation audit."
+        yield ""
+        yield RULE
+        yield ""
+        yield from table(
+            [
+                "Model",
+                "Eligible",
+                "Public passes",
+                "Independent passes",
+                "Hidden failures",
+                "Languages with hidden failures",
+                "Repairs",
+                "Missed mutations",
+                "Distinct misses",
+                "Output tokens",
+            ],
+            (
+                [
+                    model,
+                    "Yes" if s["eligible"] else "No",
+                    s["public"],
+                    s["public"] - s["hidden"],
+                    s["hidden"],
+                    s["languages"],
+                    s["repairs"],
+                    f"{s['missed']}/{s['audited']}",
+                    s["distinct"],
+                    s["output"],
+                ]
+                for model, s in choice["scores"].items()
+            ),
+        )
     yield "## Recorded agent trials"
     yield ""
     models = sorted({json.dumps(a["model"], sort_keys=True) for a in agent["summary"]})

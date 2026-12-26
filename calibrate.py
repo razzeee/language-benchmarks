@@ -1,0 +1,159 @@
+import argparse
+import hashlib
+import json
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STUDY = "clearing-calibration"
+MODELS = ("gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra")
+LANGUAGES = ("gilt", "blood", "rust", "verus")
+RULE = (
+    "Require at least six public passes out of eight, at least one per language, "
+    "and no missing responses, transport failures or timeouts. Prefer more languages "
+    "with hidden failures, then more hidden failures, then more distinct missed "
+    "mutations across successful audits, then fewer repairs, then fewer output tokens. "
+    "Break exact ties in schedule order for the first language."
+)
+
+
+def schedule():
+    rows = []
+    for repeat in range(2):
+        for i, lang in enumerate(LANGUAGES):
+            order = MODELS[i:] + MODELS[:i]
+            for model in order if repeat == 0 else reversed(order):
+                rows.append([model, lang, repeat])
+    return rows
+
+
+def select_model(trials):
+    rows = [t for t in trials if t["study"] == STUDY]
+    if not rows:
+        return None
+    expected = {f"{m}-{lang}-{i}": (m, lang) for m, lang, i in schedule()}
+    if len(rows) != len(expected) or {t["id"] for t in rows} != set(expected):
+        raise ValueError("incomplete calibration schedule")
+    faults = set(
+        json.loads((ROOT / "results/clearing-protocol.json").read_text())["faults"]
+    )
+    for t in rows:
+        model, lang = expected[t["id"]]
+        if t["model"] != {"providerID": "openai", "id": model, "variant": "medium"} or (
+            t["language"] != lang or t["task"] != "clearing"
+        ):
+            raise ValueError("calibration arm mismatch")
+        if len(t["turns"]) not in (1, 2) or any(
+            turn["outcome"] != "public-fail" for turn in t["turns"][:-1]
+        ):
+            raise ValueError("invalid calibration repair")
+        outcome = t["turns"][-1]["outcome"]
+        if outcome in ("pass", "hidden-fail"):
+            stages = [t["independent"], t["reference"]]
+            if not set(stages) <= {"pass", "reject"} or ("reject" in stages) != (
+                outcome == "hidden-fail"
+            ):
+                raise ValueError("inconsistent independent result")
+        if set(t["faults"]) != (faults if outcome == "pass" else set()):
+            raise ValueError("inconsistent calibration audit")
+    scores = {}
+    ranking = {}
+    for model in MODELS:
+        arm = [t for t in rows if t["model"]["id"] == model]
+        turns = [a for t in arm for a in t["turns"]]
+        public = [
+            t for t in arm if t["turns"][-1]["outcome"] in ("pass", "hidden-fail")
+        ]
+        hidden = [t for t in public if t["turns"][-1]["outcome"] == "hidden-fail"]
+        languages = len({t["language"] for t in hidden})
+        missed = [k for t in arm for k, v in t["faults"].items() if v == "missed"]
+        repairs = len(turns) - len(arm)
+        output = sum(a["tokens"]["output"] for a in turns if a["tokens"] is not None)
+        eligible = (
+            len(public) >= 6
+            and {t["language"] for t in public} == set(LANGUAGES)
+            and all(
+                a["outcome"] in ("pass", "public-fail", "hidden-fail")
+                and a["tokens"] is not None
+                for a in turns
+            )
+        )
+        scores[model] = {
+            "public": len(public),
+            "hidden": len(hidden),
+            "languages": languages,
+            "missed": len(missed),
+            "distinct": len(set(missed)),
+            "audited": sum(len(t["faults"]) for t in arm),
+            "repairs": repairs,
+            "output": output,
+            "eligible": eligible,
+        }
+        if eligible:
+            ranking[model] = (
+                languages,
+                len(hidden),
+                len(set(missed)),
+                -repairs,
+                -output,
+            )
+    return {"selected": max(ranking, key=ranking.get, default=None), "scores": scores}
+
+
+def protocol(compare):
+    parent = json.loads((ROOT / "results/clearing-protocol.json").read_text())
+    if compare:
+        return dict(parent, schedule=schedule(), selection=RULE)
+    archive = json.loads((ROOT / "results/agents.json").read_text())
+    choice = select_model(archive["trials"])
+    if not choice or not choice["selected"]:
+        raise ValueError("no eligible model")
+    return dict(
+        parent, schedule=[row for row in schedule() if row[0] == choice["selected"]]
+    )
+
+
+def run(compiler, evidence, compare):
+    if not os.getenv("AUTHOR_WORK") or not os.getenv("AUTHOR_GILT"):
+        raise ValueError("set AUTHOR_WORK and AUTHOR_GILT")
+    sys.path.insert(0, str(compiler.resolve() / "scripts"))
+    import clearing_author as study
+
+    study.config = protocol(compare)
+    paths = [
+        Path(study.__file__),
+        Path(study.f.__file__),
+        study.f.TEMPLATE,
+        Path(study.__file__).with_name("model_transport.py"),
+    ]
+    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    if hashes != study.config["hashes"] or list(study.FAULTS) != study.config["faults"]:
+        raise ValueError("clearing evaluator changed")
+    study.OUT = evidence.resolve() / (STUDY if compare else "clearing-default")
+    study.OUT.mkdir(parents=True, exist_ok=True)
+    freeze = study.OUT / "freeze.json"
+    if freeze.exists():
+        if study.load(freeze) != study.config:
+            raise ValueError("changed calibration protocol")
+    else:
+        study.f.save(freeze, study.config)
+
+    def trials(language):
+        for row in study.config["schedule"]:
+            if row[1] == language:
+                study.trial(row)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(study.run, LANGUAGES))
+        list(pool.map(trials, LANGUAGES))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("compiler", type=Path)
+    parser.add_argument("evidence", type=Path)
+    parser.add_argument("--compare-models", action="store_true")
+    args = parser.parse_args()
+    run(args.compiler, args.evidence, args.compare_models)

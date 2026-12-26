@@ -215,82 +215,115 @@ These [upstream measurements](catalog.json) ran on separate hardware. Each row b
 | v0.0.16 | 199 | 199 | 797 | 467 |
 | v0.0.17 | 235 | 233 | 887 | 564 |
 
+## Clearing model selection
+
+Default: gpt-6.3-astra. Each model tried the same task twice per language. A hidden failure passed the public checks. Only independent passes enter the mutation audit.
+
+Require at least six public passes out of eight, at least one per language, and no missing responses, transport failures or timeouts. Prefer more languages with hidden failures, then more hidden failures, then more distinct missed mutations across successful audits, then fewer repairs, then fewer output tokens. Break exact ties in schedule order for the first language.
+
+| Model | Eligible | Public passes | Independent passes | Hidden failures | Languages with hidden failures | Repairs | Missed mutations | Distinct misses | Output tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gpt-6-luna | No | 5 | 3 | 2 | 2 | 7 | 16/45 | 10 | 9005 |
+| gpt-6.1-terra | Yes | 6 | 5 | 1 | 1 | 3 | 1/75 | 1 | 5222 |
+| gpt-6.2-sol | Yes | 8 | 8 | 0 | 0 | 0 | 3/120 | 3 | 7408 |
+| gpt-6.3-astra | Yes | 8 | 6 | 2 | 2 | 1 | 0/90 | 0 | 7969 |
+
 ## Recorded agent trials
 
-Model 1: `{"id": "gpt-6.2-astra", "providerID": "openai", "variant": "medium"}`
+Model 1: `{"id": "gpt-6-luna", "providerID": "openai", "variant": "medium"}`
 
-Model 2: `{"id": "gpt-6.2-sol", "providerID": "openai", "variant": "medium"}`
+Model 2: `{"id": "gpt-6.1-terra", "providerID": "openai", "variant": "medium"}`
 
-Model 3: `{"id": "gpt-6.3-astra", "providerID": "openai", "variant": "medium"}`
+Model 3: `{"id": "gpt-6.2-astra", "providerID": "openai", "variant": "medium"}`
+
+Model 4: `{"id": "gpt-6.2-sol", "providerID": "openai", "variant": "medium"}`
+
+Model 5: `{"id": "gpt-6.3-astra", "providerID": "openai", "variant": "medium"}`
 
 Source: recorded trials. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions.
 
 | Study | Task | Language | Model | Planned | First | Final | Retries | Rejected | Hidden failures | Timeouts | No response | Unknown usage | Input | Output | Reasoning | Missed defects |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bend-author | search | bend+lean | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5063 | 732 | 39 | 0/24 |
-| blood-maintenance | overflow | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4204 | 62 | 18 |  |
-| blood-maintenance | overflow | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4208 | 61 | 26 |  |
-| blood-maintenance | pending | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4340 | 38 | 22 |  |
-| blood-maintenance | pending | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4342 | 38 | 18 |  |
-| blood-maintenance | publish | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4314 | 30 | 0 |  |
-| blood-maintenance | publish | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4308 | 34 | 19 |  |
-| blood-maintenance | refactor | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4286 | 74 | 21 |  |
-| blood-maintenance | refactor | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4284 | 74 | 18 |  |
-| clearing-author | clearing | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5000 | 2483 | 1460 | 0/30 |
-| clearing-author | clearing | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4898 | 1234 | 1547 | 0/30 |
-| clearing-author | clearing | rust | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4996 | 2484 | 1534 | 2/30 |
-| clearing-author | clearing | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4894 | 1192 | 1370 | 0/30 |
-| clearing-author | clearing | blood | 3 | 2 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 8808 | 3648 | 466 | 0/15 |
-| clearing-author | clearing | gilt | 3 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 4894 | 1161 | 322 | 0/15 |
-| clearing-author | clearing | rust | 3 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 5004 | 2434 | 485 | 0/15 |
-| clearing-author | clearing | verus | 3 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 8191 | 1692 | 490 | 0/30 |
-| escrow-author | escrow | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3843 | 700 | 9/36 |
-| escrow-author | escrow | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1683 | 578 | 0/36 |
-| escrow-author | escrow | rust | 2 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 10471 | 5595 | 791 | 5/36 |
-| escrow-author | escrow | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5636 | 1584 | 694 | 0/36 |
-| escrow-author | escrow | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5742 | 3793 | 153 | 6/36 |
-| escrow-author | escrow | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1675 | 55 | 0/36 |
-| escrow-author | escrow | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3702 | 80 | 6/36 |
-| escrow-author | escrow | verus | 3 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 9227 | 2296 | 123 | 0/36 |
-| finance-author | ledger | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5501 | 1672 | 46 | 0/28 |
-| finance-author | ledger | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5608 | 1880 | 46 | 2/28 |
-| finance-author | ledger | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4860 | 507 | 63 | 0/28 |
-| finance-author | transfer | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4781 | 586 | 36 | 2/16 |
-| finance-author | transfer | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4551 | 284 | 29 | 0/16 |
-| finance-author | transfer | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4786 | 624 | 46 | 2/16 |
-| finance-author | transfer | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4555 | 284 | 33 | 0/16 |
-| frontend-search-matrix | pending | elm | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 72 | 35 |  |
-| frontend-search-matrix | pending | gilt-web | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3458 | 36 | 8 |  |
-| frontend-search-matrix | pending | mojo | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3440 | 38 | 20 |  |
-| frontend-search-matrix | pending | roc | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3468 | 66 | 95 |  |
-| frontend-search-matrix | pending | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 64 | 17 |  |
-| frontend-search-matrix | pending | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3462 | 52 | 16 |  |
-| frontend-search-matrix | pending | valen | 1 | 2 | 0 | 0 | 2 | 4 | 0 | 0 | 0 | 0 | 7166 | 104 | 99 |  |
-| frontend-search-matrix | pending | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3492 | 36 | 7 |  |
-| frontend-search-matrix | publish | elm | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 68 | 36 |  |
-| frontend-search-matrix | publish | gilt-web | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 1709 | 15 | 9 |  |
-| frontend-search-matrix | publish | mojo | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 34 | 17 |  |
-| frontend-search-matrix | publish | roc | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3434 | 60 | 93 |  |
-| frontend-search-matrix | publish | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3412 | 58 | 8 |  |
-| frontend-search-matrix | publish | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3430 | 44 | 16 |  |
-| frontend-search-matrix | publish | valen | 1 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 5273 | 57 | 67 |  |
-| frontend-search-matrix | publish | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3452 | 30 | 16 |  |
-| ledger-author | batch | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4768 | 2158 | 250 | 2/28 |
-| ledger-author | batch | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 592 | 336 | 0/28 |
-| ledger-author | batch | rust | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 1938 | 224 | 2/28 |
-| ledger-author | batch | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4666 | 514 | 243 | 0/28 |
-| ledger-author | batch | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4772 | 2108 | 39 | 2/28 |
-| ledger-author | batch | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 552 | 56 | 0/28 |
-| ledger-author | batch | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 2110 | 15 | 2/28 |
-| ledger-author | batch | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4668 | 514 | 67 | 0/28 |
-| native-transfer-maintenance | overflow | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4200 | 56 | 7 |  |
-| native-transfer-maintenance | overflow | verus | 1 | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 2 | 2 | 4194 | 48 | 22 |  |
-| native-transfer-maintenance | refactor | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4288 | 77 | 18 |  |
-| native-transfer-maintenance | refactor | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4262 | 60 | 7 |  |
-| search-author | search | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4872 | 645 | 26 | 2/24 |
-| search-author | search | gilt-web | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4747 | 555 | 27 | 0/24 |
-| search-author | search | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5028 | 1258 | 24 | 2/24 |
-| search-author | search | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4730 | 575 | 22 | 0/24 |
+| bend-author | search | bend+lean | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5063 | 732 | 39 | 0/24 |
+| blood-maintenance | overflow | blood-model | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4204 | 62 | 18 |  |
+| blood-maintenance | overflow | blood-plain | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4208 | 61 | 26 |  |
+| blood-maintenance | pending | blood-model | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4340 | 38 | 22 |  |
+| blood-maintenance | pending | blood-plain | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4342 | 38 | 18 |  |
+| blood-maintenance | publish | blood-model | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4314 | 30 | 0 |  |
+| blood-maintenance | publish | blood-plain | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4308 | 34 | 19 |  |
+| blood-maintenance | refactor | blood-model | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4286 | 74 | 21 |  |
+| blood-maintenance | refactor | blood-plain | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4284 | 74 | 18 |  |
+| clearing-author | clearing | blood | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5000 | 2483 | 1460 | 0/30 |
+| clearing-author | clearing | gilt | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4898 | 1234 | 1547 | 0/30 |
+| clearing-author | clearing | rust | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4996 | 2484 | 1534 | 2/30 |
+| clearing-author | clearing | verus | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4894 | 1192 | 1370 | 0/30 |
+| clearing-author | clearing | blood | 5 | 2 | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 8808 | 3648 | 466 | 0/15 |
+| clearing-author | clearing | gilt | 5 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 4894 | 1161 | 322 | 0/15 |
+| clearing-author | clearing | rust | 5 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 5004 | 2434 | 485 | 0/15 |
+| clearing-author | clearing | verus | 5 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 8191 | 1692 | 490 | 0/30 |
+| clearing-calibration | clearing | blood | 1 | 2 | 0 | 1 | 2 | 3 | 0 | 0 | 0 | 0 | 11391 | 2196 | 2503 | 9/15 |
+| clearing-calibration | clearing | gilt | 1 | 2 | 1 | 1 | 1 | 2 | 0 | 0 | 0 | 0 | 7811 | 1464 | 2913 | 0/15 |
+| clearing-calibration | clearing | rust | 1 | 2 | 0 | 1 | 2 | 2 | 1 | 0 | 0 | 0 | 11836 | 3616 | 3198 | 7/15 |
+| clearing-calibration | clearing | verus | 1 | 2 | 0 | 0 | 2 | 3 | 1 | 0 | 0 | 0 | 10612 | 1729 | 3333 |  |
+| clearing-calibration | clearing | blood | 2 | 2 | 1 | 1 | 1 | 2 | 0 | 0 | 0 | 0 | 7580 | 1134 | 795 | 0/15 |
+| clearing-calibration | clearing | gilt | 2 | 2 | 1 | 1 | 1 | 2 | 0 | 0 | 0 | 0 | 7454 | 703 | 822 | 0/15 |
+| clearing-calibration | clearing | rust | 2 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 5024 | 2101 | 743 | 1/15 |
+| clearing-calibration | clearing | verus | 2 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 7428 | 1284 | 969 | 0/30 |
+| clearing-calibration | clearing | blood | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5020 | 2604 | 1519 | 2/30 |
+| clearing-calibration | clearing | gilt | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4928 | 1167 | 1319 | 0/30 |
+| clearing-calibration | clearing | rust | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5022 | 2493 | 1354 | 1/30 |
+| clearing-calibration | clearing | verus | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4918 | 1144 | 1593 | 0/30 |
+| clearing-calibration | clearing | blood | 5 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 5022 | 2462 | 389 | 0/15 |
+| clearing-calibration | clearing | gilt | 5 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 8396 | 1870 | 349 | 0/30 |
+| clearing-calibration | clearing | rust | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5020 | 2502 | 343 | 0/30 |
+| clearing-calibration | clearing | verus | 5 | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 4920 | 1135 | 515 | 0/15 |
+| escrow-author | escrow | blood | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3843 | 700 | 9/36 |
+| escrow-author | escrow | gilt | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1683 | 578 | 0/36 |
+| escrow-author | escrow | rust | 4 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 10471 | 5595 | 791 | 5/36 |
+| escrow-author | escrow | verus | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5636 | 1584 | 694 | 0/36 |
+| escrow-author | escrow | blood | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5742 | 3793 | 153 | 6/36 |
+| escrow-author | escrow | gilt | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1675 | 55 | 0/36 |
+| escrow-author | escrow | rust | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3702 | 80 | 6/36 |
+| escrow-author | escrow | verus | 5 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 9227 | 2296 | 123 | 0/36 |
+| finance-author | ledger | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5501 | 1672 | 46 | 0/28 |
+| finance-author | ledger | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5608 | 1880 | 46 | 2/28 |
+| finance-author | ledger | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4860 | 507 | 63 | 0/28 |
+| finance-author | transfer | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4781 | 586 | 36 | 2/16 |
+| finance-author | transfer | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4551 | 284 | 29 | 0/16 |
+| finance-author | transfer | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4786 | 624 | 46 | 2/16 |
+| finance-author | transfer | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4555 | 284 | 33 | 0/16 |
+| frontend-search-matrix | pending | elm | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 72 | 35 |  |
+| frontend-search-matrix | pending | gilt-web | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3458 | 36 | 8 |  |
+| frontend-search-matrix | pending | mojo | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3440 | 38 | 20 |  |
+| frontend-search-matrix | pending | roc | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3468 | 66 | 95 |  |
+| frontend-search-matrix | pending | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 64 | 17 |  |
+| frontend-search-matrix | pending | typescript | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3462 | 52 | 16 |  |
+| frontend-search-matrix | pending | valen | 3 | 2 | 0 | 0 | 2 | 4 | 0 | 0 | 0 | 0 | 7166 | 104 | 99 |  |
+| frontend-search-matrix | pending | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3492 | 36 | 7 |  |
+| frontend-search-matrix | publish | elm | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 68 | 36 |  |
+| frontend-search-matrix | publish | gilt-web | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 1709 | 15 | 9 |  |
+| frontend-search-matrix | publish | mojo | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 34 | 17 |  |
+| frontend-search-matrix | publish | roc | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3434 | 60 | 93 |  |
+| frontend-search-matrix | publish | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3412 | 58 | 8 |  |
+| frontend-search-matrix | publish | typescript | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3430 | 44 | 16 |  |
+| frontend-search-matrix | publish | valen | 3 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 5273 | 57 | 67 |  |
+| frontend-search-matrix | publish | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3452 | 30 | 16 |  |
+| ledger-author | batch | blood | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4768 | 2158 | 250 | 2/28 |
+| ledger-author | batch | gilt | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 592 | 336 | 0/28 |
+| ledger-author | batch | rust | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 1938 | 224 | 2/28 |
+| ledger-author | batch | verus | 4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4666 | 514 | 243 | 0/28 |
+| ledger-author | batch | blood | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4772 | 2108 | 39 | 2/28 |
+| ledger-author | batch | gilt | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 552 | 56 | 0/28 |
+| ledger-author | batch | rust | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 2110 | 15 | 2/28 |
+| ledger-author | batch | verus | 5 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4668 | 514 | 67 | 0/28 |
+| native-transfer-maintenance | overflow | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4200 | 56 | 7 |  |
+| native-transfer-maintenance | overflow | verus | 3 | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 2 | 2 | 4194 | 48 | 22 |  |
+| native-transfer-maintenance | refactor | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4288 | 77 | 18 |  |
+| native-transfer-maintenance | refactor | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4262 | 60 | 7 |  |
+| search-author | search | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4872 | 645 | 26 | 2/24 |
+| search-author | search | gilt-web | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4747 | 555 | 27 | 0/24 |
+| search-author | search | typescript | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5028 | 1258 | 24 | 2/24 |
+| search-author | search | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4730 | 575 | 22 | 0/24 |
 
 ## Published targets
 

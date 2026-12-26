@@ -131,12 +131,18 @@ if (local.million) {
   };
 }
 const trials = {};
-const currentStudy = agents.summary.some(a => a.study === "clearing-author") ? "clearing-author" : "escrow-author";
+const defaultModel = agents.calibration?.selected ?? "gpt-6.3-astra";
+const currentStudy = ["clearing-default", "clearing-calibration", "clearing-author", "escrow-author"]
+  .find(study => agents.summary.some(a => a.study === study && a.model.id === defaultModel));
 for (const a of agents.summary) {
   const key = JSON.stringify([a.study, a.task, a.model]);
+  const active = a.study === currentStudy && a.model.id === defaultModel;
+  const score = a.study === "clearing-calibration" && agents.calibration?.scores[a.model.id];
   trials[key] ??= {
-    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${a.study === currentStudy ? "Current" : "Archive: " + title(a.study)}`,
-    note: a.study === "clearing-author"
+    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${active ? "Current" : "Archive: " + title(a.study)}`,
+    note: score
+      ? `${active ? "Default" : "Calibration"}: ${a.model.id}. Across four languages, ${score.public} of 8 passed public checks. ${score.hidden} of those failed independent checks. Only independent passes enter the mutation audit.`
+      : a.task === "clearing"
       ? "The clearing task tests simultaneous transfers and sequence rollover. Token totals include repairs. Only passing solutions count toward the defect audit."
       : undefined,
     rows: {},
@@ -200,7 +206,7 @@ function switchView(next) {
       local: "publish",
       agents: Object.keys(trials).find((k) => {
         const [study, , model] = JSON.parse(k);
-        return study === currentStudy && model.id === "gpt-6.3-astra";
+        return study === currentStudy && model.id === defaultModel;
       }) ?? Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
     }[view],
   );

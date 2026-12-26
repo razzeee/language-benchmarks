@@ -3,9 +3,12 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from calibrate import STUDY, protocol, select_model
 from workloads import digest
 
 MATCHED = {
+    STUDY: "clearing",
+    "clearing-default": "clearing",
     "clearing-author": "clearing",
     "escrow-author": "escrow",
     "ledger-author": "batch",
@@ -16,12 +19,16 @@ def load(path):
     return json.loads(path.read_text())
 
 
-def schedule(root):
+def schedule(root, selected_study=None):
     for study, task in MATCHED.items():
+        if selected_study and study != selected_study:
+            continue
         folder = root / study
         if not folder.exists():
             continue
         meta = load(folder / "freeze.json")
+        if study in (STUDY, "clearing-default") and meta != protocol(study == STUDY):
+            raise ValueError("unexpected clearing protocol")
         for model, lang, repeat in meta["schedule"]:
             spec = {"providerID": "openai", "id": model, "variant": meta["variant"]}
             yield (
@@ -32,6 +39,8 @@ def schedule(root):
                 spec,
                 meta["faults"],
             )
+    if selected_study:
+        return
     for study in (
         "frontend-search-matrix",
         "blood-maintenance",
@@ -116,8 +125,8 @@ def outcome(grade):
     raise ValueError(grade)
 
 
-def historical(root):
-    for d, study, task, lang, model, faults in schedule(root):
+def historical(root, selected_study=None):
+    for d, study, task, lang, model, faults in schedule(root, selected_study):
         trial = {
             "study": study,
             "task": task,
@@ -161,7 +170,7 @@ def historical(root):
             if study in MATCHED:
                 trial["audit_sha256"] = digest((d / "audit.json").read_bytes())
                 stages = [audit[k]["stage"] for k in ("independent", "reference")]
-                if study == "clearing-author":
+                if task == "clearing":
                     trial["independent"], trial["reference"] = stages
                     if any(
                         stage not in ("pass", "reject", "timeout") for stage in stages
@@ -267,19 +276,32 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--evidence", type=Path)
     source.add_argument("--trials", type=Path)
+    source.add_argument("--calibration", type=Path)
+    source.add_argument("--default-run", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    trials = (
-        list(historical(args.evidence))
-        if args.evidence
-        else load(args.trials)["trials"]
-    )
+    if args.calibration or args.default_run:
+        study = STUDY if args.calibration else "clearing-default"
+        prior = load(Path(__file__).parent / "results/agents.json")["trials"]
+        trials = [t for t in prior if t["study"] != study]
+        new = list(historical(args.calibration or args.default_run, study))
+        if not new:
+            raise ValueError(f"missing evidence for {study}")
+        trials.extend(new)
+    else:
+        trials = (
+            list(historical(args.evidence))
+            if args.evidence
+            else load(args.trials)["trials"]
+        )
     report = {
         "schema": 1,
-        "source": "recorded trials" if args.evidence else "import",
+        "source": "import" if args.trials else "recorded trials",
         "summary": aggregate(trials),
         "trials": trials,
     }
+    if choice := select_model(trials):
+        report["calibration"] = choice
     with args.output.open("x") as f:
         json.dump(report, f, indent=2)
         f.write("\n")

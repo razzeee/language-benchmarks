@@ -11,6 +11,7 @@ from unittest.mock import patch
 from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import PATTERN, make_log
+from calibrate import STUDY, protocol, select_model
 from dashboard import build
 from efficiency import counters, joules, packages, paired_times
 from json_stream import oracle
@@ -323,6 +324,28 @@ class Agents(unittest.TestCase):
         rows = aggregate([a, b])
         self.assertEqual([r["final_pass"] for r in rows], [1, 0])
         self.assertEqual([r["defects"] for r in rows], [2, 0])
+
+    def test_model_selection(self):
+        data = json.loads((ROOT / "results/agents.json").read_text())
+        rows = [t for t in data["trials"] if t["study"] == STUDY]
+        self.assertEqual(len(rows), 32)
+        self.assertEqual(select_model(rows[::-1]), data["calibration"])
+        self.assertEqual(data["calibration"]["selected"], "gpt-6.3-astra")
+        self.assertFalse(data["calibration"]["scores"]["gpt-6-luna"]["eligible"])
+        frozen = json.loads((ROOT / "results/calibration-protocol.json").read_text())
+        self.assertEqual(protocol(True), frozen)
+        single = protocol(False)["schedule"]
+        self.assertEqual(len(single), 8)
+        self.assertEqual({row[0] for row in single}, {"gpt-6.3-astra"})
+        with self.assertRaises(ValueError):
+            select_model(rows[:-1])
+        with self.assertRaises(ValueError):
+            select_model(rows[:-1] + [rows[0]])
+        for row in rows:
+            if row["model"]["id"] == "gpt-6.3-astra":
+                row["turns"] = [{"outcome": "timeout", "tokens": None}]
+                row["faults"] = {}
+        self.assertEqual(select_model(rows)["selected"], "gpt-6.1-terra")
 
     def test_repairs(self):
         t = trial("public-fail", "hidden-fail", "pass")
