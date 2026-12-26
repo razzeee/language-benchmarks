@@ -1,0 +1,68 @@
+program {
+    let n = arg(1);
+    assert(n >= 1 && n <= 12);
+    let order[12];
+    let work[12];
+    let remaining[12];
+    let i = 0;
+    while i < n {
+        order[i] = i;
+        i = i + 1;
+    }
+    let positive = 0;
+    let negative = 0;
+    let even = 1;
+    let maximum = 0;
+    let rank = n;
+    let done = 0;
+    while done == 0 {
+        while rank > 1 {
+            remaining[rank - 1] = rank;
+            rank = rank - 1;
+        }
+        i = 0;
+        while i < n {
+            work[i] = order[i];
+            i = i + 1;
+        }
+        let flips = 0;
+        while work[0] != 0 {
+            let end = work[0];
+            i = 0;
+            while i < end {
+                let first = work[i];
+                work[i] = work[end];
+                work[end] = first;
+                i = i + 1;
+                end = end - 1;
+            }
+            flips = flips + 1;
+        }
+        if flips > maximum { maximum = flips; }
+        if even { positive = positive + flips; }
+        else { negative = negative + flips; }
+        even = 1 - even;
+        let advance = 1;
+        while advance && rank < n {
+            let head = order[0];
+            i = 0;
+            while i < rank {
+                order[i] = order[i + 1];
+                i = i + 1;
+            }
+            order[rank] = head;
+            remaining[rank] = remaining[rank] - 1;
+            if remaining[rank] == 0 { rank = rank + 1; }
+            else { advance = 0; }
+        }
+        done = rank == n;
+    }
+    if negative > positive {
+        write("-");
+        print(negative - positive);
+    } else { print(positive - negative); }
+    write("Pfannkuchen(");
+    write(n);
+    write(") = ");
+    print(maximum);
+}

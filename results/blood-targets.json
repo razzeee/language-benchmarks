@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "source": "published",
+  "pin": "a093f1b164ce82a11b5e2d418816631dace3a19e",
+  "sha256": {
+    "cli-suite": "954f9f6a31d475bff5c98474999e8f5384006b67273a52593990503f848f0321",
+    "film-cli6": "307b7b8b888c27869eebe9ce21f16e17a53a089d02c4c8337843d67e339664ab",
+    "zlib": "7c61eecdae02d8889376524559e29b2cc3f3d18dc39ee8a3ea74edf635bab02b",
+    "json": "0ef2801e9cdbddaaa7d44b4fa213508ddd5c042c56cf27bcde1e3cbeefda1f25",
+    "image": "a75f9a5df02b4f644e41c0be627a647a6abee7f7b0df4dc6c150f7769ed6814f",
+    "float-parse": "104c099c9fbbf0505a99448aefd281a5441f64595a45bf10b5d81918c2f14a41",
+    "wasm-sizes": "38803538a3051e875e2ebe3bf085eac65da1c9be904952e99d106e2bfaff313e"
+  },
+  "version": "0.0.17",
+  "rows": [
+    {
+      "suite": "cli-suite",
+      "workload": "corpus_log_regex_1t_pipe",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 36.347386,
+      "rival_ms": 86.211362,
+      "tie": false,
+      "rival_over_blood": 2.3718724092015857
+    },
+    {
+      "suite": "cli-suite",
+      "workload": "compiler_pub_fn_1t_pipe",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 34.755902999999996,
+      "rival_ms": 72.73507699999999,
+      "tie": false,
+      "rival_over_blood": 2.0927402461676796
+    },
+    {
+      "suite": "cli-suite",
+      "workload": "corpus_tree_count_mt_nosort",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 14.1191595,
+      "rival_ms": 21.04849,
+      "tie": false,
+      "rival_over_blood": 1.490774999744142
+    },
+    {
+      "suite": "cli-suite",
+      "workload": "compiler_pub_fn_mt",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 13.508367,
+      "rival_ms": 14.4548725,
+      "tie": true,
+      "rival_over_blood": 1.070068091872245
+    },
+    {
+      "suite": "cli-suite",
+      "workload": "compiler_lineage_mt",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 11.374728000000001,
+      "rival_ms": 12.619010999999999,
+      "tie": true,
+      "rival_over_blood": 1.1093901322299748
+    },
+    {
+      "suite": "cli-suite",
+      "workload": "compiler_rare_mt",
+      "blood": "bgrep",
+      "rival": "rg",
+      "passes": 1,
+      "blood_ms": 11.979807000000001,
+      "rival_ms": 12.677012,
+      "tie": true,
+      "rival_over_blood": 1.058198349940028
+    },
+    {
+      "suite": "film-cli6",
+      "workload": "bjq_array_select",
+      "blood": "bjq",
+      "rival": "jq-1.7",
+      "passes": 1,
+      "blood_ms": 27.0372145,
+      "rival_ms": 415.247211,
+      "tie": false,
+      "rival_over_blood": 15.35835768140982
+    },
+    {
+      "suite": "film-cli6",
+      "workload": "bjq_array_select",
+      "blood": "bjq",
+      "rival": "jaq-3.2.0",
+      "passes": 1,
+      "blood_ms": 27.0372145,
+      "rival_ms": 497.948367,
+      "tie": false,
+      "rival_over_blood": 18.41714748388744
+    },
+    {
+      "suite": "film-cli6",
+      "workload": "bawk_tsv_sum",
+      "blood": "bawk",
+      "rival": "gawk",
+      "passes": 1,
+      "blood_ms": 30.4017045,
+      "rival_ms": 135.2804765,
+      "tie": false,
+      "rival_over_blood": 4.449766180050858
+    },
+    {
+      "suite": "film-cli6",
+      "workload": "bawk_tsv_sum",
+      "blood": "bawk",
+      "rival": "mawk",
+      "passes": 1,
+      "blood_ms": 30.4017045,
+      "rival_ms": 93.7279305,
+      "tie": false,
+      "rival_over_blood": 3.08298274854951
+    },
+    {
+      "suite": "zlib",
+      "workload": "zlib_compress_l1",
+      "blood": "blood-deflate",
+      "rival": "libdeflate",
+      "passes": 1,
+      "blood_ms": 685.200378,
+      "rival_ms": 1205.997729,
+      "tie": false,
+      "rival_over_blood": 1.7600657672141564
+    },
+    {
+      "suite": "zlib",
+      "workload": "zlib_compress_l6",
+      "blood": "blood-deflate",
+      "rival": "libdeflate",
+      "passes": 1,
+      "blood_ms": 1826.3613455,
+      "rival_ms": 2516.8386705,
+      "tie": false,
+      "rival_over_blood": 1.3780617273253606
+    },
+    {
+      "suite": "zlib",
+      "workload": "zlib_compress_l9",
+      "blood": "blood-deflate",
+      "rival": "libdeflate",
+      "passes": 1,
+      "blood_ms": 3994.9309569999996,
+      "rival_ms": 5375.0841895,
+      "tie": false,
+      "rival_over_blood": 1.3454761164474365
+    },
+    {
+      "suite": "zlib",
+      "workload": "zlib_decompress",
+      "blood": "blood-deflate",
+      "rival": "libdeflate",
+      "passes": 3,
+      "blood_ms": 315.2626026666666,
+      "rival_ms": 401.3971056666667,
+      "tie": false,
+      "rival_over_blood": 1.2732150983701411
+    },
+    {
+      "suite": "json",
+      "workload": "stream_gsoc",
+      "blood": "blood-pull-rel",
+      "rival": "simdjson-od-reuse",
+      "passes": 20,
+      "blood_ms": 0.8840289499999999,
+      "rival_ms": 1.256815,
+      "tie": false,
+      "rival_over_blood": 1.4216898666044817
+    },
+    {
+      "suite": "json",
+      "workload": "stream_canada",
+      "blood": "blood-pull-rel",
+      "rival": "simdjson-od-reuse",
+      "passes": 20,
+      "blood_ms": 3.3103962000000005,
+      "rival_ms": 3.9595904000000006,
+      "tie": false,
+      "rival_over_blood": 1.1961077045702264
+    },
+    {
+      "suite": "json",
+      "workload": "stream_citm",
+      "blood": "blood-pull-rel",
+      "rival": "simdjson-od-reuse",
+      "passes": 30,
+      "blood_ms": 0.9822590999999999,
+      "rival_ms": 1.18526685,
+      "tie": false,
+      "rival_over_blood": 1.2066743387768055
+    },
+    {
+      "suite": "json",
+      "workload": "stream_twitter",
+      "blood": "blood-pull-rel",
+      "rival": "simdjson-od-reuse",
+      "passes": 80,
+      "blood_ms": 0.35781630625000005,
+      "rival_ms": 0.38758915,
+      "tie": true,
+      "rival_over_blood": 1.0832070624785841
+    },
+    {
+      "suite": "image",
+      "workload": "dec_photo_4k_jpg420",
+      "blood": "blood-image",
+      "rival": "libjpeg-turbo",
+      "passes": 10,
+      "blood_ms": 25.761650549999995,
+      "rival_ms": 31.62067595,
+      "tie": false,
+      "rival_over_blood": 1.2274320656833848
+    },
+    {
+      "suite": "image",
+      "workload": "dec_ui_4k_vp8l",
+      "blood": "blood-image",
+      "rival": "libwebp",
+      "passes": 10,
+      "blood_ms": 18.40053795,
+      "rival_ms": 24.591542999999998,
+      "tie": false,
+      "rival_over_blood": 1.3364578289408109
+    },
+    {
+      "suite": "image",
+      "workload": "dec_photo_4k_vp8",
+      "blood": "blood-image",
+      "rival": "libwebp",
+      "passes": 5,
+      "blood_ms": 79.5841059,
+      "rival_ms": 79.7278103,
+      "tie": true,
+      "rival_over_blood": 1.001805692209203
+    },
+    {
+      "suite": "image",
+      "workload": "enc_photo_4k_jpg420",
+      "blood": "blood-image",
+      "rival": "libjpeg-turbo",
+      "passes": 10,
+      "blood_ms": 25.94598395,
+      "rival_ms": 34.7008447,
+      "tie": true,
+      "rival_over_blood": 1.3374264304977341
+    },
+    {
+      "suite": "float-parse",
+      "workload": "direct_canada_it20",
+      "blood": "blood-thin",
+      "rival": "ff-memchr",
+      "passes": 20,
+      "blood_ms": 1.457860175,
+      "rival_ms": 2.0393847000000003,
+      "tie": false,
+      "rival_over_blood": 1.3988890944222414
+    },
+    {
+      "suite": "float-parse",
+      "workload": "direct_hard_it5",
+      "blood": "blood-thin",
+      "rival": "ff-memchr",
+      "passes": 5,
+      "blood_ms": 37.829688,
+      "rival_ms": 60.2372117,
+      "tie": false,
+      "rival_over_blood": 1.5923264209844925
+    },
+    {
+      "suite": "float-parse",
+      "workload": "direct_mesh_it20",
+      "blood": "blood-thin",
+      "rival": "ff-memchr",
+      "passes": 20,
+      "blood_ms": 0.7050908,
+      "rival_ms": 0.8618241000000001,
+      "tie": true,
+      "rival_over_blood": 1.222288108141533
+    }
+  ],
+  "wasm": {
+    "what": "One WebAssembly module with the same six workloads (CSV parse and count, regex, JSON, BLAKE3, SHA-256) in Blood and Rust, gzip -9 -n. Every module returned the pinned answers. See bench/wasm/README.md.",
+    "blood": "0.0.18",
+    "rust": "1.100.1, lto=fat, codegen-units=1, panic=abort, stripped",
+    "measured": "2026-12-22",
+    "rows": [
+      {
+        "build": "built for speed",
+        "blood_gzip": 70195,
+        "rust_gzip": 95585
+      },
+      {
+        "build": "built for size",
+        "blood_gzip": 56040,
+        "rust_gzip": 74777
+      },
+      {
+        "build": "then wasm-opt",
+        "blood_gzip": 52093,
+        "rust_gzip": 71464
+      }
+    ]
+  }
+}

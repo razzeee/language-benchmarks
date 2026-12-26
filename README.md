@@ -1,0 +1,65 @@
+# Language benchmarks
+
+[Compare the latest results on Split](https://razzeee.github.io/language-benchmarks/).
+
+Open [Split](results/index.html) in a browser to compare all measured targets for a workload. Scroll across the table for more measures. Choose Native or Web to narrow the publication policy results. Choose two targets at the top or select a chart row to set the baseline. The JSON download includes the current measure, filter and baseline. Split runs offline with embedded [IBM Plex Mono](Plex-OFL.txt) and [Barlow Condensed](Barlow-OFL.txt). The [tables](results/report.md) cover local compiler and runtime tests, archived agent trials and the targets published on [Blood's website](https://blood-lang.org/). The runner calls compiler executables and checks their output independently.
+
+## Reproduce a run
+
+Use Linux x86-64 with Python 3.11 or newer and GNU time at `/usr/bin/time`. The C Fannkuch build requires x86-64-v3. Put the compilers you want to test on `PATH`. See [the recorded tools and commands](results/local.json) for versions and flags. The Python scripts use the standard library. The first run downloads pinned files from GitHub and verifies their SHA-256 digests before use. Review upstream sources before executing them. Temporary directories isolate builds but provide no sandbox.
+
+```sh
+python3 -m unittest -v
+mkdir run
+python3 bench.py run/local.json
+python3 loops.py run/loops.json
+python3 scale.py run/scale.json
+python3 blood.py targets run/blood-targets.json
+python3 blood.py grep run/grep.json --gilt
+python3 agents.py --trials results/agents.json run/agents.json
+python3 report.py run > run/report.md
+python3 dashboard.py run
+```
+
+Use a new directory for each run. For a smaller comparison, run `python3 bench.py policy.json --tasks publish --languages gilt blood rust c --rounds 3`. Missing tools and absent adapters get separate rows. A failed build, timeout or wrong answer excludes that target's timings and causes a nonzero exit. The grep comparison stops on any mismatch.
+
+* gilt needs the release compiler, Z3 on `PATH` or `GILT_Z3`, and a C compiler for native builds. Blood needs Clang and LLD with `wasm-ld`. Both web targets use Node. Blood native also uses GCC for its host.
+* Other executable targets use Rust, Verus with its solver, GCC, G++, Go, TypeScript with Node, Elm with Node, or `valec`. Cache `elm/core` 1.0.5 and `elm/json` 1.1.3 first. The recorded Valen build includes container setup, Clang 21 and the compiler's builtins. The tool identifier is the container image digest. Valen has no separate check here.
+* Roc, Bend, Lean and Mojo have check commands only. Mojo emits an object. Lean was unavailable for this run. Rattle has no adapter.
+* The regex test needs at least two of `bgrep`, `rg`, GNU `grep` or an executable passed via `--candidate PATH` that accepts ripgrep's `-j1 PATTERN FILE`. To rebuild `bgrep`, use [Blood v0.0.21](https://github.com/anomalyco/blood/tree/v0.0.21) and its matching compiler. In that checkout, set `BLOOD_STD_STORE=0`, `BLOOD_OBJ_CACHE=0`, `BLOOD_CPU=x86-64-v3` and `BLOOD_JOBS=2`. Run `blood --db "$DB" load --stage-only .` then `blood --db "$DB" --frozen build --release bgrep.main -o "$BIN/bgrep"` with a fresh absolute database path and a directory on `PATH`.
+
+## What the numbers mean
+
+`publish` accepts a result only when the request is active and the ticket equals the current epoch. The runner enumerates both active states and all pairs of bytes. It checks exact stdout against 131,072 independent answers before and after reversing the equality operands. gilt's trusted contract stays fixed. Verus proves its postcondition. The tests cover the executable on this domain. They provide no proof of compiler correctness.
+
+Each round shuffles targets with a recorded seed. Checks and builds start in separate fresh project directories. Global caches, including Go's build cache, and the OS page cache can stay warm. Checks run once, again without a change, then after the edit. gilt's `samples` with no examples checks parsing and types. The separate `prove` timing uses the edited source. gilt and Verus builds include proof. Other commands vary in scope, including `go vet`, C syntax checks and Rust metadata emission.
+
+The runner measures the edited executable after validation. Startup, parsing, host calls and output can dominate the policy itself. Node runs JavaScript and WebAssembly outside a browser. Artifact bytes include listed hosts and libraries, excluding installed runtimes. Workspace bytes sum regular file lengths after the initial build, including local databases. Neither measure covers global caches or installed tools.
+
+Wall time includes GNU time and process startup. A multistep build sums wall times and takes the largest reported peak RSS. This can undercount concurrent processes. The timeout is 120 seconds per command. With ten rounds the nearest-rank p95 is the slowest sample. Inspect the raw samples for outliers. This shared host lacked hardware counters and locked clocks, so local ratios cannot establish a win under Blood's publication criteria.
+
+`scale.py` adds independent functions to one policy file. It measures clean checks and an edit to the final function, then requires a diagnostic naming an undefined identifier there. The recorded sizes use five shuffled rounds. This measures repeated declarations. It cannot predict whole-application compilation or proof time.
+
+Fannkuch uses [the pinned Blood and C programs](https://github.com/anomalyco/blood-benchmarks/tree/0e90979cd3e180ba52350dc0aea21c9154237f90/benches/clbg-kernels/fannkuch-redux) and [gilt](kernels/fannkuch.gilt). For N = 10 the checksum is 73196 and the maximum is 38 flips. The regex test regenerates Blood's 500,000-line log and derives matches from numeric fields. It verifies both SHA-256 digests and compares every output byte over three warmups and ten alternating rounds. The reference output also matched the published BLAKE3 digest.
+
+Both gilt kernels need `gilt runtime` and GCC on Linux. They use checked arithmetic and indexing without proof. The [log scanner](kernels/log.gilt) recognizes only the exact benchmark pattern and rejects other patterns. The runtime reads blocks and scans for newlines. Where SSE2 is available, it checks the first and last bytes of 16 candidate positions at once for short literals, then compares each candidate in full. Use `--gilt` to include it. Its one build observation appears in the receipt separately from execution.
+
+`loops.py` compares the same [prefix reversal](kernels/reverse.gilt) with and without `gilt runtime --verify`. Each round shuffles the two builds. The runner checks the source hash, proof status, generated C and nine boundary cases before timing a tenth input. The verified build includes Z3. The separate proof measurement excludes GCC. Both executables retain runtime checks. The receipt records the set of executable hashes. The measured execution includes process startup.
+
+The program initializes the selected prefix with ascending indices, reverses it and checks one arbitrary position. The proof covers all valid pairs of u64 arguments. It establishes both loop invariants and termination, including the empty and odd-length cases. This isolates an operation used in Fannkuch. The complete permutation algorithm still runs with runtime checks alone. Omit `loops.py` when gilt or Z3 is unavailable.
+
+The report and dashboard prefer `kernels.json` for Fannkuch and `log.json` for log search when present. Each includes fresh competitor measurements. The earlier `grep.json` predates gilt's runtime mode. The gilt compiler uses GCC with `-O1` for the policy runner and `-O2` for runtime programs. Both use `-pipe -s`. The resulting binaries omit symbol tables. Other compilers use their recorded flags, so artifact sizes reflect those choices too.
+
+`blood.py targets` extracts 25 runtime comparisons from [Blood's pinned receipts](https://github.com/anomalyco/blood-benchmarks/tree/a093f1b164ce82a11b5e2d418816631dace3a19e/results/v0.0.17) and three gzip sizes from [the site's WebAssembly data](https://github.com/anomalyco/blood/blob/v0.0.21/site/wasm-sizes.json). These are reference values. Only the 50 MB regex case was rerun locally among those 25 comparisons.
+
+## Agent evidence
+
+`python3 agents.py --evidence PATH agents.json` reads the six archived study directories. `--trials FILE` accepts normalized observations like this:
+
+```json
+{"trials":[{"study":"maintenance","task":"publish","model":"model and settings","language":"rust","id":"1","turns":[{"outcome":"public-fail","tokens":null},{"outcome":"pass","tokens":{"input":630,"output":40,"reasoning":12,"cache":{"read":0,"write":0}}}],"faults":{"inactive":"caught","stale":"missed"}}]}
+```
+
+Record every scheduled trial, including failed requests. Outcomes are `pass`, `public-fail`, `hidden-fail`, `timeout`, `transport` or `missing`. Use `null` for incomplete token usage. Every turn after the first counts as a requested repair. No response combines transport and missing outcomes. Timeouts stay separate. A missed defect means the agent's checks accepted a seeded regression. Use an empty faults object when no mutation audit ran.
+
+The archive contains 80 trials and 85 requests. Two Verus grading timeouts preceded failed repair requests. The unchanged proposals passed later rechecks. One gilt web request received no response. The original outcomes remain in the data. Compare only matched tasks and protocols. For new trials, freeze the model, settings, task text, allowed context, grading rules, repair budget and defect set before collecting responses. The importer does not call a model.

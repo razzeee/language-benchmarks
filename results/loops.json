@@ -1,0 +1,456 @@
+{
+  "schema": 1,
+  "tier": "exploratory",
+  "task": "reverse",
+  "source_sha256": "c729999d69bdf58974353c14612c77379c8d8782ebb445906ff57ed04894996c",
+  "started_utc": "2026-12-26T02:27:31Z",
+  "c_sha256": "a1f65b3d3c8f49a17450c3f34e8553e6dbf761151d735715be96fe52ec62be2b",
+  "binary_sha256": [
+    "dd75ebb4bb4a418ade95eb4a7637696b0160797cea34e0de2ed88858e548a961"
+  ],
+  "proof_command": "gilt runtime reverse.gilt --verify",
+  "tools": {
+    "gilt": "sha256:40c0c02d29bad327bfdd7169b2b839489fde6d1a83db5b3cd7d3f5369dc7d8e9",
+    "gcc": [
+      "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+      "Copyright (C) 2026 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO"
+    ],
+    "solver": [
+      "Z3 version 4.16.0 - 64 bit"
+    ]
+  },
+  "rounds": 10,
+  "order": [
+    [
+      "gilt-verified",
+      "gilt-runtime"
+    ],
+    [
+      "gilt-runtime",
+      "gilt-verified"
+    ],
+    [
+      "gilt-verified",
+      "gilt-runtime"
+    ],
+    [
+      "gilt-verified",
+      "gilt-runtime"
+    ],
+    [
+      "gilt-runtime",
+      "gilt-verified"
+    ],
+    [
+      "gilt-runtime",
+      "gilt-verified"
+    ],
+    [
+      "gilt-runtime",
+      "gilt-verified"
+    ],
+    [
+      "gilt-verified",
+      "gilt-runtime"
+    ],
+    [
+      "gilt-verified",
+      "gilt-runtime"
+    ],
+    [
+      "gilt-runtime",
+      "gilt-verified"
+    ]
+  ],
+  "rows": {
+    "gilt-runtime": {
+      "samples": [
+        {
+          "compile_clean": {
+            "ms": 55.955707,
+            "max_rss_kib": 31712
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.604604,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 57.540582,
+            "max_rss_kib": 31832
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.480674,
+            "max_rss_kib": 2352
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 57.704062,
+            "max_rss_kib": 31800
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.527305,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 56.791369,
+            "max_rss_kib": 31504
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.720985,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 56.8165,
+            "max_rss_kib": 31304
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.491784,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 55.800767,
+            "max_rss_kib": 31840
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.651765,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 71.989702,
+            "max_rss_kib": 31448
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.721925,
+            "max_rss_kib": 2352
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 61.093532,
+            "max_rss_kib": 31432
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 2.107307,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 55.401336,
+            "max_rss_kib": 31756
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.759865,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 54.933175,
+            "max_rss_kib": 31584
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16676,
+          "execute": {
+            "ms": 1.929405,
+            "max_rss_kib": 2352
+          }
+        }
+      ],
+      "commands": [
+        "",
+        "gilt runtime reverse.gilt --out out",
+        "out/program 65536 32767",
+        "out/program"
+      ],
+      "status": "matched",
+      "summary": {
+        "compile_clean": {
+          "ms": {
+            "median": 56.8039345,
+            "p95": 71.989702
+          },
+          "max_rss_kib": {
+            "median": 31648.0,
+            "p95": 31840
+          }
+        },
+        "artifact_bytes": {
+          "median": 11192.0,
+          "p95": 11192
+        },
+        "workspace_bytes": {
+          "median": 16676.0,
+          "p95": 16676
+        },
+        "execute": {
+          "ms": {
+            "median": 1.686375,
+            "p95": 2.107307
+          },
+          "max_rss_kib": {
+            "median": 2288.0,
+            "p95": 2352
+          }
+        }
+      }
+    },
+    "gilt-verified": {
+      "samples": [
+        {
+          "compile_clean": {
+            "ms": 152.91588,
+            "max_rss_kib": 34424
+          },
+          "prove": {
+            "ms": 38.539859,
+            "max_rss_kib": 34820
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.450544,
+            "max_rss_kib": 2352
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 96.821343,
+            "max_rss_kib": 35204
+          },
+          "prove": {
+            "ms": 40.724035,
+            "max_rss_kib": 34724
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.495444,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 93.951155,
+            "max_rss_kib": 34836
+          },
+          "prove": {
+            "ms": 38.372278,
+            "max_rss_kib": 35104
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.453584,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 94.070095,
+            "max_rss_kib": 35104
+          },
+          "prove": {
+            "ms": 42.404489,
+            "max_rss_kib": 34664
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.450134,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 97.527365,
+            "max_rss_kib": 34948
+          },
+          "prove": {
+            "ms": 38.397989,
+            "max_rss_kib": 35000
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.453824,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 100.434733,
+            "max_rss_kib": 35052
+          },
+          "prove": {
+            "ms": 48.229406,
+            "max_rss_kib": 34832
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.937886,
+            "max_rss_kib": 2352
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 105.339967,
+            "max_rss_kib": 34604
+          },
+          "prove": {
+            "ms": 43.344272,
+            "max_rss_kib": 34920
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.617314,
+            "max_rss_kib": 2352
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 101.081244,
+            "max_rss_kib": 34672
+          },
+          "prove": {
+            "ms": 39.05584,
+            "max_rss_kib": 34612
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.587155,
+            "max_rss_kib": 2348
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 102.81662,
+            "max_rss_kib": 34884
+          },
+          "prove": {
+            "ms": 41.908908,
+            "max_rss_kib": 35072
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.632855,
+            "max_rss_kib": 2288
+          }
+        },
+        {
+          "compile_clean": {
+            "ms": 95.558049,
+            "max_rss_kib": 34744
+          },
+          "prove": {
+            "ms": 38.530859,
+            "max_rss_kib": 34740
+          },
+          "artifact_bytes": 11192,
+          "workspace_bytes": 16995,
+          "execute": {
+            "ms": 1.607634,
+            "max_rss_kib": 2288
+          }
+        }
+      ],
+      "commands": [
+        "",
+        "gilt runtime reverse.gilt --verify --out out",
+        "out/program 65536 32767",
+        "out/program"
+      ],
+      "proof": {
+        "loops": 2,
+        "obligations": 71,
+        "properties": [
+          "array-bounds",
+          "u64-arithmetic",
+          "assertions",
+          "loop-termination"
+        ],
+        "query_sha256": "bb0f2a9923cca9c437c5241f4176350429783ac60480136fddae56b7fd563276",
+        "status": "passed",
+        "u64_arguments": [
+          1,
+          2
+        ]
+      },
+      "status": "matched",
+      "summary": {
+        "compile_clean": {
+          "ms": {
+            "median": 98.981049,
+            "p95": 152.91588
+          },
+          "max_rss_kib": {
+            "median": 34860.0,
+            "p95": 35204
+          }
+        },
+        "prove": {
+          "ms": {
+            "median": 39.8899375,
+            "p95": 48.229406
+          },
+          "max_rss_kib": {
+            "median": 34826.0,
+            "p95": 35104
+          }
+        },
+        "artifact_bytes": {
+          "median": 11192.0,
+          "p95": 11192
+        },
+        "workspace_bytes": {
+          "median": 16995.0,
+          "p95": 16995
+        },
+        "execute": {
+          "ms": {
+            "median": 1.5412995,
+            "p95": 1.937886
+          },
+          "max_rss_kib": {
+            "median": 2288.0,
+            "p95": 2352
+          }
+        }
+      }
+    }
+  }
+}

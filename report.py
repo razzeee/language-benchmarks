@@ -1,0 +1,341 @@
+import argparse
+import json
+from pathlib import Path
+
+from agents import aggregate
+from bench import summarize
+from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
+from workloads import corpus, digest
+
+
+def table(columns, rows):
+    yield "| " + " | ".join(columns) + " |"
+    yield "| " + " | ".join("---" for _ in columns) + " |"
+    for row in rows:
+        yield "| " + " | ".join(str(x) for x in row) + " |"
+    yield ""
+
+
+def phase(summary, key, metric="ms", stat="median"):
+    if key not in summary:
+        return ""
+    if key.endswith("_bytes"):
+        return f"{summary[key][stat] / 1024:,.1f}"
+    return f"{summary[key][metric][stat]:,.2f}"
+
+
+def verify(row, rounds):
+    if row["status"] in ("missing-tool", "error", "no-adapter"):
+        if "summary" in row:
+            raise ValueError("unscored row has summary")
+        return {}
+    if row["status"] not in ("matched", "check-only") or len(row["samples"]) != rounds:
+        raise ValueError("missing observations")
+    summary = summarize(row["samples"])
+    if summary != row["summary"] or ("execute" in summary) != (
+        row["status"] == "matched"
+    ):
+        raise ValueError("incorrect summary")
+    return summary
+
+
+def load_results(directory):
+    def read(name):
+        return json.loads((directory / f"{name}.json").read_text())
+
+    local = read("local")
+    if (directory / "loops.json").exists():
+        local["loops"] = read("loops")
+    if (directory / "kernels.json").exists():
+        kernels = read("kernels")
+        if (
+            kernels["cpu"] != local["cpu"]
+            or kernels["platform"] != local["platform"]
+            or [s["task"] for s in kernels["suites"]] != ["fannkuch"]
+        ):
+            raise ValueError("unexpected kernel receipt")
+        local["suites"] = [
+            s for s in local["suites"] if s["task"] != "fannkuch"
+        ] + kernels["suites"]
+        local["kernel_start"] = kernels["started_utc"]
+    return (
+        local,
+        read("log" if (directory / "log.json").exists() else "grep"),
+        read("agents"),
+        read("blood-targets"),
+        read("scale"),
+    )
+
+
+def report(local, grep, agent, published, scale):
+    yield "# Language benchmark results"
+    yield ""
+    yield f"Exploratory run on {local['cpu']}, {local['platform']}. Started {local['started_utc']}. Times are in milliseconds. Blank cells mean no measurement."
+    yield ""
+    for suite in local["suites"]:
+        policy = suite["task"] == "publish"
+        inputs, answers = (
+            corpus() if policy else (b"", b"73196\nPfannkuchen(10) = 38\n")
+        )
+        if (
+            digest(inputs) != suite["input_sha256"]
+            or digest(answers) != suite["output_sha256"]
+        ):
+            raise ValueError("unexpected workload")
+        yield "## Search publication" if policy else "## Fannkuch redux, N = 10"
+        yield ""
+        yield f"Median of {suite['rounds']} rounds. Each round uses fresh directories. Execution includes startup and I/O."
+        yield ""
+        if policy:
+            yield "The reference and equivalent edit each had to match 131,072 answers. Check commands differ in scope. Verus includes proof. gilt checks types with `samples` and no examples. Both compilers prove during builds. See the [commands](local.json)."
+            yield ""
+        else:
+            yield f"Run started {local.get('kernel_start', local['started_utc'])}. gilt uses runtime checks only. Implementations and compiler flags differ."
+            yield ""
+        rows = []
+        costs = []
+        for lang, row in suite["rows"].items():
+            summary = verify(row, suite["rounds"])
+            if not policy and row["status"] == "no-adapter" and lang != "gilt":
+                continue
+            rows.append(
+                [
+                    lang,
+                    row["status"],
+                    *(
+                        phase(summary, k)
+                        for k in (
+                            "check_clean",
+                            "check_noop",
+                            "check_edit",
+                            "prove",
+                            "compile_clean",
+                            "compile_edit",
+                            "execute",
+                        )
+                    ),
+                ]
+            )
+            if summary:
+                costs.append(
+                    [
+                        lang,
+                        phase(summary, "check_edit", stat="p95"),
+                        phase(summary, "compile_clean", stat="p95"),
+                        phase(summary, "execute", stat="p95"),
+                        *(
+                            phase(summary, k, "max_rss_kib")
+                            for k in ("check_edit", "compile_clean", "execute")
+                        ),
+                        phase(summary, "artifact_bytes"),
+                        phase(summary, "workspace_bytes"),
+                    ]
+                )
+        yield from table(
+            [
+                "Language",
+                "Status",
+                "Check",
+                "No edit",
+                "Edit check",
+                "Separate proof",
+                "Build",
+                "Edit build",
+                "Run",
+            ],
+            rows,
+        )
+        yield "Peak RSS is the median of each command's maximum RSS in KiB. File sizes are in KiB. The workspace includes the artifact."
+        yield ""
+        yield from table(
+            [
+                "Language",
+                "Edit check p95",
+                "Build p95",
+                "Run p95",
+                "Edit check RSS",
+                "Build RSS",
+                "Run RSS",
+                "Artifact",
+                "Workspace",
+            ],
+            costs,
+        )
+    if "loops" in local:
+        loops = local["loops"]
+        proof = loops["rows"]["gilt-verified"]["proof"]
+        if (
+            loops["task"] != "reverse"
+            or proof["status"] != "passed"
+            or proof["loops"] != 2
+            or proof["obligations"] < 1
+        ):
+            raise ValueError("unexpected loop proof")
+        yield "## gilt prefix reversal"
+        yield ""
+        yield f"Median of {loops['rounds']} rounds starting {loops['started_utc']}. The verified build discharged {proof['obligations']} obligations. Both modes keep runtime checks and emit identical C. Execution includes startup and a reversal of 65,536 entries."
+        yield ""
+        rows = []
+        for name, row in loops["rows"].items():
+            s = verify(row, loops["rounds"])
+            rows.append(
+                [
+                    name,
+                    phase(s, "prove"),
+                    phase(s, "compile_clean"),
+                    phase(s, "compile_clean", "max_rss_kib"),
+                    phase(s, "execute"),
+                    phase(s, "artifact_bytes"),
+                ]
+            )
+        yield from table(
+            ["Mode", "Separate proof", "Build", "Build RSS KiB", "Run", "Artifact KiB"],
+            rows,
+        )
+    yield "## Check time by source size"
+    yield ""
+    yield f"Median of {scale['rounds']} rounds per size. Each checker had to reject an undefined name in the last function. The edit reverses the equality in that function. These checks omit proof."
+    yield ""
+    rows = []
+    for group in scale["results"]:
+        for lang, row in group["rows"].items():
+            s = verify(row, scale["rounds"])
+            rows.append(
+                [
+                    group["added_functions"],
+                    lang,
+                    row["status"],
+                    row.get("source_bytes", ""),
+                    phase(s, "check_clean"),
+                    phase(s, "check_edit"),
+                    phase(s, "check_clean", "max_rss_kib"),
+                ]
+            )
+    yield from table(
+        [
+            "Added functions",
+            "Language",
+            "Status",
+            "Source bytes",
+            "Check",
+            "Edit check",
+            "Check RSS KiB",
+        ],
+        rows,
+    )
+    if (
+        grep["workload"] != LOG_ID
+        or grep["input_sha256"] != LOG_HASH
+        or grep["output_sha256"] != OUTPUT_HASH
+        or grep["pattern"] != PATTERN
+    ):
+        raise ValueError("unexpected log")
+    yield "## Blood's 50 MB regex workload"
+    yield ""
+    yield "Local times include draining 28,166 matching lines. Blood's published measurements used different hardware and tool versions. The gilt implementation specializes in this single pattern. The other tools accept arbitrary regexes."
+    yield ""
+    rows = []
+    for lang, row in grep["rows"].items():
+        s = verify(row, grep["rounds"])
+        rows.append(
+            [
+                lang,
+                row["status"],
+                phase(s, "execute"),
+                phase(s, "execute", stat="p95"),
+                phase(s, "execute", "max_rss_kib"),
+            ]
+        )
+    yield from table(["Tool", "Status", "Median", "p95", "Peak RSS KiB"], rows)
+    if aggregate(agent["trials"]) != agent["summary"]:
+        raise ValueError("incorrect agent totals")
+    yield "## Recorded agent trials"
+    yield ""
+    models = sorted({json.dumps(a["model"], sort_keys=True) for a in agent["summary"]})
+    for i, model in enumerate(models, 1):
+        yield f"Model {i}: `{model}`"
+        yield ""
+    yield f"Source: {agent['source']}. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions."
+    yield ""
+    rows = []
+    for a in agent["summary"]:
+        t = a["known_tokens"]
+        rows.append(
+            [
+                a["study"],
+                a["task"],
+                a["language"],
+                models.index(json.dumps(a["model"], sort_keys=True)) + 1,
+                a["scheduled"],
+                a["first_pass"],
+                a["final_pass"],
+                a["repair_requests"],
+                a["rejected"],
+                a["hidden_fail"],
+                a["timeouts"],
+                a["no_response"],
+                a["unknown_usage"],
+                t.get("input", ""),
+                t.get("output", ""),
+                t.get("reasoning", ""),
+                f"{a['missed_defects']}/{a['defects']}" if a["defects"] else "",
+            ]
+        )
+    yield from table(
+        [
+            "Study",
+            "Task",
+            "Language",
+            "Model",
+            "Planned",
+            "First",
+            "Final",
+            "Retries",
+            "Rejected",
+            "Hidden failures",
+            "Timeouts",
+            "No response",
+            "Unknown usage",
+            "Input",
+            "Output",
+            "Reasoning",
+            "Missed defects",
+        ],
+        rows,
+    )
+    yield "## Published targets"
+    yield ""
+    yield f"Blood {published['version']}. The site reports time per pass. These figures come from the [pinned upstream results](https://github.com/anomalyco/blood-benchmarks/tree/{published['pin']}/results/v0.0.17)."
+    yield ""
+    yield from table(
+        ["Workload", "Blood ms", "Rival", "Rival ms", "Site verdict"],
+        (
+            [
+                r["workload"],
+                f"{r['blood_ms']:.3f}",
+                r["rival"],
+                f"{r['rival_ms']:.3f}",
+                "tie"
+                if r["tie"]
+                else ("Blood faster" if r["rival_over_blood"] > 1 else "rival faster"),
+            ]
+            for r in published["rows"]
+        ),
+    )
+    yield f"WebAssembly sizes in bytes after gzip. Blood {published['wasm']['blood']}."
+    yield ""
+    yield from table(
+        ["Build", "Blood", "Rust"],
+        (
+            [r["build"], r["blood_gzip"], r["rust_gzip"]]
+            for r in published["wasm"]["rows"]
+        ),
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    text = "\n".join(report(*load_results(args.directory)))
+    print(text.rstrip())

@@ -1,0 +1,200 @@
+# Language benchmark results
+
+Exploratory run on AMD Ryzen 5 3600XT 6-Core Processor, Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. Started 2026-12-26T02:27:45Z. Times are in milliseconds. Blank cells mean no measurement.
+
+## Search publication
+
+Median of 10 rounds. Each round uses fresh directories. Execution includes startup and I/O.
+
+The reference and equivalent edit each had to match 131,072 answers. Check commands differ in scope. Verus includes proof. gilt checks types with `samples` and no examples. Both compilers prove during builds. See the [commands](local.json).
+
+| Language | Status | Check | No edit | Edit check | Separate proof | Build | Edit build | Run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gilt | matched | 2.36 | 1.81 | 1.79 | 18.61 | 76.53 | 64.80 | 5.13 |
+| gilt-js | matched | 2.07 | 1.81 | 1.78 | 18.66 | 18.47 | 18.86 | 134.78 |
+| blood | matched | 394.91 | 6.68 | 57.36 |  | 760.13 | 269.81 | 33.29 |
+| blood-wasm | matched | 331.32 | 6.25 | 57.50 |  | 1,080.31 | 166.50 | 127.08 |
+| rust | matched | 35.00 | 33.65 | 33.12 |  | 349.80 | 150.33 | 9.37 |
+| verus | matched | 646.01 | 547.62 | 548.40 |  | 766.22 | 728.12 | 9.37 |
+| c | matched | 12.01 | 11.43 | 11.42 |  | 40.11 | 38.55 | 32.69 |
+| cpp | matched | 24.43 | 13.42 | 13.36 |  | 83.09 | 78.21 | 33.69 |
+| go | matched | 90.46 | 53.30 | 67.36 |  | 161.88 | 146.95 | 105.24 |
+| typescript | matched | 350.06 | 347.21 | 342.02 |  | 353.43 | 371.09 | 120.53 |
+| elm | matched | 819.55 | 13.56 | 13.22 |  | 771.24 | 23.44 | 225.11 |
+| roc | check-only | 156.66 | 6.86 | 6.80 |  |  |  |  |
+| bend | check-only | 135.44 | 117.52 | 120.70 |  |  |  |  |
+| mojo | check-only | 879.17 | 811.49 | 824.68 |  |  |  |  |
+| valen | matched |  |  |  |  | 2,134.44 | 2,046.97 | 44.63 |
+| lean | missing-tool |  |  |  |  |  |  |  |
+| rattle | no-adapter |  |  |  |  |  |  |  |
+
+Peak RSS is the median of each command's maximum RSS in KiB. File sizes are in KiB. The workspace includes the artifact.
+
+| Language | Edit check p95 | Build p95 | Run p95 | Edit check RSS | Build RSS | Run RSS | Artifact | Workspace |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gilt | 2.22 | 3,517.15 | 6.98 | 3,840.00 | 33,164.00 | 1,582.00 | 10.9 | 14.6 |
+| gilt-js | 2.07 | 21.66 | 145.09 | 3,844.00 | 33,188.00 | 86,394.00 | 1.0 | 2.9 |
+| blood | 87.02 | 1,353.26 | 35.82 | 39,986.00 | 159,428.00 | 1,908.00 | 76.6 | 77,995.2 |
+| blood-wasm | 60.73 | 4,761.68 | 153.45 | 40,036.00 | 152,236.00 | 86,388.00 | 2.7 | 77,345.5 |
+| rust | 34.90 | 1,268.92 | 11.92 | 90,112.00 | 119,676.00 | 3,880.00 | 4,402.3 | 4,402.8 |
+| verus | 603.96 | 2,062.98 | 10.28 | 297,530.00 | 317,572.00 | 3,932.00 | 4,414.8 | 4,415.4 |
+| c | 14.61 | 47.34 | 35.84 | 15,804.00 | 29,174.00 | 1,840.00 | 12.4 | 12.7 |
+| cpp | 15.54 | 146.58 | 36.08 | 18,168.00 | 31,396.00 | 4,332.00 | 12.4 | 12.7 |
+| go | 75.33 | 195.02 | 117.68 | 25,902.00 | 64,934.00 | 2,832.00 | 2,436.7 | 2,437.1 |
+| typescript | 380.20 | 407.73 | 137.03 | 152,618.00 | 151,920.00 | 85,224.00 | 0.4 | 0.5 |
+| elm | 13.83 | 812.64 | 238.92 | 12,770.00 | 170,274.00 | 127,904.00 | 62.3 | 254.1 |
+| roc | 140.93 |  |  | 42,236.00 |  |  |  |  |
+| bend | 133.93 |  |  | 76,154.00 |  |  |  |  |
+| mojo | 900.76 |  |  | 159,486.00 |  |  |  |  |
+| valen |  | 2,694.58 | 50.46 |  | 55,774.00 | 2,292.00 | 28.0 | 46.1 |
+
+## Fannkuch redux, N = 10
+
+Median of 10 rounds. Each round uses fresh directories. Execution includes startup and I/O.
+
+Run started 2026-12-26T02:27:10Z. gilt uses runtime checks only. Implementations and compiler flags differ.
+
+| Language | Status | Check | No edit | Edit check | Separate proof | Build | Edit build | Run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gilt | matched |  |  |  |  | 84.12 |  | 183.51 |
+| blood | matched |  |  |  |  | 617.92 |  | 195.50 |
+| c | matched |  |  |  |  | 98.59 |  | 205.13 |
+
+Peak RSS is the median of each command's maximum RSS in KiB. File sizes are in KiB. The workspace includes the artifact.
+
+| Language | Edit check p95 | Build p95 | Run p95 | Edit check RSS | Build RSS | Run RSS | Artifact | Workspace |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gilt |  | 90.41 | 213.87 |  | 32,814.00 | 1,776.00 | 10.9 | 18.5 |
+| blood |  | 1,566.83 | 230.56 |  | 160,422.00 | 1,980.00 | 144.6 | 78,041.6 |
+| c |  | 151.78 | 240.48 |  | 102,916.00 | 1,776.00 | 12.7 | 17.7 |
+
+## gilt prefix reversal
+
+Median of 10 rounds starting 2026-12-26T02:27:31Z. The verified build discharged 71 obligations. Both modes keep runtime checks and emit identical C. Execution includes startup and a reversal of 65,536 entries.
+
+| Mode | Separate proof | Build | Build RSS KiB | Run | Artifact KiB |
+| --- | --- | --- | --- | --- | --- |
+| gilt-runtime |  | 56.80 | 31,648.00 | 1.69 | 10.9 |
+| gilt-verified | 39.89 | 98.98 | 34,860.00 | 1.54 | 10.9 |
+
+## Check time by source size
+
+Median of 5 rounds per size. Each checker had to reject an undefined name in the last function. The edit reverses the equality in that function. These checks omit proof.
+
+| Added functions | Language | Status | Source bytes | Check | Edit check | Check RSS KiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | gilt | check-only | 8322 | 2.83 | 2.29 | 3,928.00 |
+| 100 | blood | check-only | 8738 | 341.32 | 63.42 | 107,396.00 |
+| 100 | rust | check-only | 9089 | 40.73 | 39.93 | 91,348.00 |
+| 100 | c | check-only | 10802 | 12.50 | 13.02 | 16,076.00 |
+| 100 | typescript | check-only | 11503 | 369.61 | 375.17 | 151,528.00 |
+| 1000 | gilt | check-only | 83022 | 6.65 | 6.83 | 6,048.00 |
+| 1000 | blood | check-only | 87038 | 388.27 | 97.67 | 137,380.00 |
+| 1000 | rust | check-only | 87389 | 83.22 | 92.09 | 103,104.00 |
+| 1000 | c | check-only | 106202 | 23.62 | 21.53 | 19,472.00 |
+| 1000 | typescript | check-only | 115003 | 439.67 | 450.64 | 204,720.00 |
+| 10000 | gilt | check-only | 839022 | 54.93 | 48.89 | 31,520.00 |
+| 10000 | blood | check-only | 879038 | 1,003.91 | 356.27 | 285,908.00 |
+| 10000 | rust | check-only | 879389 | 664.48 | 644.75 | 213,888.00 |
+| 10000 | c | check-only | 1069202 | 127.72 | 122.86 | 52,044.00 |
+| 10000 | typescript | check-only | 1159003 | 827.23 | 848.70 | 334,076.00 |
+
+## Blood's 50 MB regex workload
+
+Local times include draining 28,166 matching lines. Blood's published measurements used different hardware and tool versions. The gilt implementation specializes in this single pattern. The other tools accept arbitrary regexes.
+
+| Tool | Status | Median | p95 | Peak RSS KiB |
+| --- | --- | --- | --- | --- |
+| bgrep | matched | 28.79 | 32.08 | 55,330.00 |
+| rg | matched | 58.37 | 63.91 | 55,060.00 |
+| grep | matched | 88.19 | 96.62 | 2,324.00 |
+| gilt-fixed | matched | 27.51 | 29.80 | 1,708.00 |
+
+## Recorded agent trials
+
+Model 1: `{"id": "gpt-6.2-astra", "providerID": "openai", "variant": "medium"}`
+
+Source: historical. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions.
+
+| Study | Task | Language | Model | Planned | First | Final | Retries | Rejected | Hidden failures | Timeouts | No response | Unknown usage | Input | Output | Reasoning | Missed defects |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bend-author | search | bend+lean | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5063 | 732 | 39 | 0/24 |
+| blood-maintenance | overflow | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4204 | 62 | 18 |  |
+| blood-maintenance | overflow | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4208 | 61 | 26 |  |
+| blood-maintenance | pending | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4340 | 38 | 22 |  |
+| blood-maintenance | pending | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4342 | 38 | 18 |  |
+| blood-maintenance | publish | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4314 | 30 | 0 |  |
+| blood-maintenance | publish | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4308 | 34 | 19 |  |
+| blood-maintenance | refactor | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4286 | 74 | 21 |  |
+| blood-maintenance | refactor | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4284 | 74 | 18 |  |
+| finance-author | ledger | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5501 | 1672 | 46 | 0/28 |
+| finance-author | ledger | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5608 | 1880 | 46 | 2/28 |
+| finance-author | ledger | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4860 | 507 | 63 | 0/28 |
+| finance-author | transfer | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4781 | 586 | 36 | 2/16 |
+| finance-author | transfer | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4551 | 284 | 29 | 0/16 |
+| finance-author | transfer | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4786 | 624 | 46 | 2/16 |
+| finance-author | transfer | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4555 | 284 | 33 | 0/16 |
+| frontend-search-matrix | pending | elm | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 72 | 35 |  |
+| frontend-search-matrix | pending | gilt-web | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3458 | 36 | 8 |  |
+| frontend-search-matrix | pending | mojo | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3440 | 38 | 20 |  |
+| frontend-search-matrix | pending | roc | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3468 | 66 | 95 |  |
+| frontend-search-matrix | pending | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3442 | 64 | 17 |  |
+| frontend-search-matrix | pending | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3462 | 52 | 16 |  |
+| frontend-search-matrix | pending | valen | 1 | 2 | 0 | 0 | 2 | 4 | 0 | 0 | 0 | 0 | 7166 | 104 | 99 |  |
+| frontend-search-matrix | pending | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3492 | 36 | 7 |  |
+| frontend-search-matrix | publish | elm | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 68 | 36 |  |
+| frontend-search-matrix | publish | gilt-web | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 1709 | 15 | 9 |  |
+| frontend-search-matrix | publish | mojo | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3408 | 34 | 17 |  |
+| frontend-search-matrix | publish | roc | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3434 | 60 | 93 |  |
+| frontend-search-matrix | publish | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3412 | 58 | 8 |  |
+| frontend-search-matrix | publish | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3430 | 44 | 16 |  |
+| frontend-search-matrix | publish | valen | 1 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 5273 | 57 | 67 |  |
+| frontend-search-matrix | publish | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3452 | 30 | 16 |  |
+| native-transfer-maintenance | overflow | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4200 | 56 | 7 |  |
+| native-transfer-maintenance | overflow | verus | 1 | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 2 | 2 | 4194 | 48 | 22 |  |
+| native-transfer-maintenance | refactor | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4288 | 77 | 18 |  |
+| native-transfer-maintenance | refactor | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4262 | 60 | 7 |  |
+| search-author | search | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4872 | 645 | 26 | 2/24 |
+| search-author | search | gilt-web | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4747 | 555 | 27 | 0/24 |
+| search-author | search | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5028 | 1258 | 24 | 2/24 |
+| search-author | search | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4730 | 575 | 22 | 0/24 |
+
+## Published targets
+
+Blood 0.0.17. The site reports time per pass. These figures come from the [pinned upstream results](https://github.com/anomalyco/blood-benchmarks/tree/a093f1b164ce82a11b5e2d418816631dace3a19e/results/v0.0.17).
+
+| Workload | Blood ms | Rival | Rival ms | Site verdict |
+| --- | --- | --- | --- | --- |
+| corpus_log_regex_1t_pipe | 36.347 | rg | 86.211 | Blood faster |
+| compiler_pub_fn_1t_pipe | 34.756 | rg | 72.735 | Blood faster |
+| corpus_tree_count_mt_nosort | 14.119 | rg | 21.048 | Blood faster |
+| compiler_pub_fn_mt | 13.508 | rg | 14.455 | tie |
+| compiler_lineage_mt | 11.375 | rg | 12.619 | tie |
+| compiler_rare_mt | 11.980 | rg | 12.677 | tie |
+| bjq_array_select | 27.037 | jq-1.7 | 415.247 | Blood faster |
+| bjq_array_select | 27.037 | jaq-3.2.0 | 497.948 | Blood faster |
+| bawk_tsv_sum | 30.402 | gawk | 135.280 | Blood faster |
+| bawk_tsv_sum | 30.402 | mawk | 93.728 | Blood faster |
+| zlib_compress_l1 | 685.200 | libdeflate | 1205.998 | Blood faster |
+| zlib_compress_l6 | 1826.361 | libdeflate | 2516.839 | Blood faster |
+| zlib_compress_l9 | 3994.931 | libdeflate | 5375.084 | Blood faster |
+| zlib_decompress | 315.263 | libdeflate | 401.397 | Blood faster |
+| stream_gsoc | 0.884 | simdjson-od-reuse | 1.257 | Blood faster |
+| stream_canada | 3.310 | simdjson-od-reuse | 3.960 | Blood faster |
+| stream_citm | 0.982 | simdjson-od-reuse | 1.185 | Blood faster |
+| stream_twitter | 0.358 | simdjson-od-reuse | 0.388 | tie |
+| dec_photo_4k_jpg420 | 25.762 | libjpeg-turbo | 31.621 | Blood faster |
+| dec_ui_4k_vp8l | 18.401 | libwebp | 24.592 | Blood faster |
+| dec_photo_4k_vp8 | 79.584 | libwebp | 79.728 | tie |
+| enc_photo_4k_jpg420 | 25.946 | libjpeg-turbo | 34.701 | tie |
+| direct_canada_it20 | 1.458 | ff-memchr | 2.039 | Blood faster |
+| direct_hard_it5 | 37.830 | ff-memchr | 60.237 | Blood faster |
+| direct_mesh_it20 | 0.705 | ff-memchr | 0.862 | tie |
+
+WebAssembly sizes in bytes after gzip. Blood 0.0.18.
+
+| Build | Blood | Rust |
+| --- | --- | --- |
+| built for speed | 70195 | 95585 |
+| built for size | 56040 | 74777 |
+| then wasm-opt | 52093 | 71464 |

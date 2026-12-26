@@ -1,0 +1,601 @@
+{
+  "schema": 1,
+  "tier": "exploratory",
+  "platform": "Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 5 3600XT 6-Core Processor",
+  "load_start": [
+    2.3994140625,
+    1.95458984375,
+    2.88623046875
+  ],
+  "started_utc": "2026-12-26T02:27:10Z",
+  "runner": {
+    "bench.py": "b3b45ce08a953667925647e11241351693b0236e3911d347e7a41ec189674c19",
+    "workloads.py": "1f02d9d513cb83aa88b9417e3a2d027cd40bb2eab43c1117f3f69b6a7325cbb2"
+  },
+  "suites": [
+    {
+      "task": "fannkuch",
+      "rounds": 10,
+      "seed": 41,
+      "order": [
+        [
+          "gilt",
+          "c",
+          "blood"
+        ],
+        [
+          "blood",
+          "c",
+          "gilt"
+        ],
+        [
+          "gilt",
+          "c",
+          "blood"
+        ],
+        [
+          "gilt",
+          "blood",
+          "c"
+        ],
+        [
+          "c",
+          "gilt",
+          "blood"
+        ],
+        [
+          "blood",
+          "c",
+          "gilt"
+        ],
+        [
+          "c",
+          "gilt",
+          "blood"
+        ],
+        [
+          "c",
+          "blood",
+          "gilt"
+        ],
+        [
+          "c",
+          "blood",
+          "gilt"
+        ],
+        [
+          "blood",
+          "gilt",
+          "c"
+        ]
+      ],
+      "tools": {
+        "solver": [
+          "Z3 version 4.16.0 - 64 bit"
+        ],
+        "gcc": [
+          "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+          "Copyright (C) 2026 Free Software Foundation, Inc.",
+          "This is free software; see the source for copying conditions.  There is NO"
+        ],
+        "gilt": "sha256:40c0c02d29bad327bfdd7169b2b839489fde6d1a83db5b3cd7d3f5369dc7d8e9",
+        "blood": [
+          "blood 0.0.21 (#ecd70744, store vintage #84dcf744)"
+        ],
+        "clang": [
+          "Ubuntu clang version 21.1.8 (++20251221032842+2078da43e25a-1~exp1~20251221153008.77)",
+          "Target: x86_64-pc-linux-gnu",
+          "Thread model: posix"
+        ]
+      },
+      "rows": {
+        "gilt": {
+          "status": "matched",
+          "commands": [
+            "",
+            "gilt runtime main.gilt --out out",
+            "out/program 10",
+            "out/program"
+          ],
+          "samples": [
+            {
+              "compile_clean": {
+                "ms": 90.144734,
+                "max_rss_kib": 32804
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 173.247737,
+                "max_rss_kib": 1704
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 76.126904,
+                "max_rss_kib": 33176
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 200.861426,
+                "max_rss_kib": 1704
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 82.529782,
+                "max_rss_kib": 32848
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 183.469736,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 85.714761,
+                "max_rss_kib": 33004
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 189.906494,
+                "max_rss_kib": 1708
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 90.413144,
+                "max_rss_kib": 32824
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 188.392471,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 85.868922,
+                "max_rss_kib": 33020
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 213.869103,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 73.735168,
+                "max_rss_kib": 32784
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 179.615905,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 85.960322,
+                "max_rss_kib": 32552
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 177.73806,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 80.146815,
+                "max_rss_kib": 32788
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 183.558517,
+                "max_rss_kib": 1716
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 75.047651,
+                "max_rss_kib": 32796
+              },
+              "artifact_bytes": 11192,
+              "workspace_bytes": 18930,
+              "execute": {
+                "ms": 176.500437,
+                "max_rss_kib": 1776
+              }
+            }
+          ],
+          "sources": {
+            "main.gilt": "5068b5d5710d6a51bbeb7adf07fad76b5a07d197868a601d8c3ff9f87a5b47cd"
+          },
+          "summary": {
+            "compile_clean": {
+              "ms": {
+                "median": 84.1222715,
+                "p95": 90.413144
+              },
+              "max_rss_kib": {
+                "median": 32814.0,
+                "p95": 33176
+              }
+            },
+            "artifact_bytes": {
+              "median": 11192.0,
+              "p95": 11192
+            },
+            "workspace_bytes": {
+              "median": 18930.0,
+              "p95": 18930
+            },
+            "execute": {
+              "ms": {
+                "median": 183.5141265,
+                "p95": 213.869103
+              },
+              "max_rss_kib": {
+                "median": 1776.0,
+                "p95": 1776
+              }
+            }
+          }
+        },
+        "blood": {
+          "status": "matched",
+          "commands": [
+            "",
+            "blood --db .db build --release fannkuch_redux.main -o app",
+            "./app 10",
+            "app"
+          ],
+          "samples": [
+            {
+              "compile_clean": {
+                "ms": 1566.831032,
+                "max_rss_kib": 160328
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914614,
+              "execute": {
+                "ms": 230.557559,
+                "max_rss_kib": 1916
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 778.750593,
+                "max_rss_kib": 160880
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914619,
+              "execute": {
+                "ms": 189.454773,
+                "max_rss_kib": 1912
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 739.257382,
+                "max_rss_kib": 161248
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914618,
+              "execute": {
+                "ms": 224.758173,
+                "max_rss_kib": 1980
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 522.02938,
+                "max_rss_kib": 160516
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914618,
+              "execute": {
+                "ms": 209.211409,
+                "max_rss_kib": 1980
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 569.132082,
+                "max_rss_kib": 156868
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914617,
+              "execute": {
+                "ms": 190.835877,
+                "max_rss_kib": 1980
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 533.889453,
+                "max_rss_kib": 160528
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914617,
+              "execute": {
+                "ms": 187.463648,
+                "max_rss_kib": 1980
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 670.169867,
+                "max_rss_kib": 162176
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914616,
+              "execute": {
+                "ms": 194.483648,
+                "max_rss_kib": 1884
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 614.041689,
+                "max_rss_kib": 159060
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914618,
+              "execute": {
+                "ms": 214.484983,
+                "max_rss_kib": 1980
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 542.498078,
+                "max_rss_kib": 160180
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914618,
+              "execute": {
+                "ms": 196.506364,
+                "max_rss_kib": 1916
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 621.799541,
+                "max_rss_kib": 160304
+              },
+              "artifact_bytes": 148032,
+              "workspace_bytes": 79914617,
+              "execute": {
+                "ms": 191.68996,
+                "max_rss_kib": 1980
+              }
+            }
+          ],
+          "sources": {
+            "main.blood": "27ad1514e881c622383b38946f0b4665bca073dad9a4f11cd13132f3e9e76cfb",
+            "package.blood": "2f3e72c6f4be4dc525a22aebde3b0c03d49bd0704ff518bc8e969091545ce342",
+            "c/main.c": "ab931ad23db0db1337a3c3897e3fba5c6d3758be6f9b5d2c864d458a9193b4d8"
+          },
+          "summary": {
+            "compile_clean": {
+              "ms": {
+                "median": 617.920615,
+                "p95": 1566.831032
+              },
+              "max_rss_kib": {
+                "median": 160422.0,
+                "p95": 162176
+              }
+            },
+            "artifact_bytes": {
+              "median": 148032.0,
+              "p95": 148032
+            },
+            "workspace_bytes": {
+              "median": 79914617.5,
+              "p95": 79914619
+            },
+            "execute": {
+              "ms": {
+                "median": 195.495006,
+                "p95": 230.557559
+              },
+              "max_rss_kib": {
+                "median": 1980.0,
+                "p95": 1980
+              }
+            }
+          }
+        },
+        "c": {
+          "status": "matched",
+          "commands": [
+            "",
+            "clang -O3 -march=x86-64-v3 c/main.c -o app",
+            "./app 10",
+            "app"
+          ],
+          "samples": [
+            {
+              "compile_clean": {
+                "ms": 151.778847,
+                "max_rss_kib": 102108
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 200.106504,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 111.135053,
+                "max_rss_kib": 103100
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 205.527199,
+                "max_rss_kib": 1708
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 96.942533,
+                "max_rss_kib": 102832
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 201.364447,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 97.007663,
+                "max_rss_kib": 102916
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 204.731137,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 95.602859,
+                "max_rss_kib": 103200
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 212.007227,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 94.108835,
+                "max_rss_kib": 103196
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 240.481738,
+                "max_rss_kib": 1768
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 105.736208,
+                "max_rss_kib": 102984
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 224.04359,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 113.062909,
+                "max_rss_kib": 102596
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 202.121919,
+                "max_rss_kib": 1776
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 93.727344,
+                "max_rss_kib": 102916
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 199.433991,
+                "max_rss_kib": 1836
+              }
+            },
+            {
+              "compile_clean": {
+                "ms": 100.172033,
+                "max_rss_kib": 102872
+              },
+              "artifact_bytes": 13016,
+              "workspace_bytes": 18093,
+              "execute": {
+                "ms": 211.657666,
+                "max_rss_kib": 1776
+              }
+            }
+          ],
+          "sources": {
+            "main.blood": "27ad1514e881c622383b38946f0b4665bca073dad9a4f11cd13132f3e9e76cfb",
+            "package.blood": "2f3e72c6f4be4dc525a22aebde3b0c03d49bd0704ff518bc8e969091545ce342",
+            "c/main.c": "ab931ad23db0db1337a3c3897e3fba5c6d3758be6f9b5d2c864d458a9193b4d8"
+          },
+          "summary": {
+            "compile_clean": {
+              "ms": {
+                "median": 98.58984799999999,
+                "p95": 151.778847
+              },
+              "max_rss_kib": {
+                "median": 102916.0,
+                "p95": 103200
+              }
+            },
+            "artifact_bytes": {
+              "median": 13016.0,
+              "p95": 13016
+            },
+            "workspace_bytes": {
+              "median": 18093.0,
+              "p95": 18093
+            },
+            "execute": {
+              "ms": {
+                "median": 205.129168,
+                "p95": 240.481738
+              },
+              "max_rss_kib": {
+                "median": 1776.0,
+                "p95": 1836
+              }
+            }
+          }
+        }
+      },
+      "upstream": "0e90979cd3e180ba52350dc0aea21c9154237f90",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": "26f4debed9b9f8db7609e17f35756a3f72c1d85d40977a4377a1ef34ffc4d4c8",
+      "input_rows": null
+    }
+  ],
+  "load_end": [
+    2.77490234375,
+    2.07177734375,
+    2.90625
+  ]
+}

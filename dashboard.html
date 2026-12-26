@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split | Language benchmarks</title>
+<style>
+@font-face{font-family:Barlow;src:url(data:font/woff2;base64,FONT_DATA) format("woff2");font-style:italic;font-weight:800;font-display:swap}
+@font-face{font-family:Plex;src:url(data:font/woff2;base64,MONO_DATA) format("woff2");font-display:swap}
+STYLE_DATA
+</style>
+</head>
+<body>
+<header>
+<div class="tools">
+<button id="info" aria-label="How to read these benchmarks">Method</button>
+<button id="theme" aria-label="Switch color scheme"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+</div>
+<div class="intro">
+<h1><svg viewBox="0 0 128 90" aria-hidden="true"><path fill="currentColor" d="M42 3h83l-8 20H34zM28 34h80l-8 20H20zM15 65h78l-8 20H7z"/><path fill="var(--bg)" d="M64 2h20l-8 22H56zM70 33h20l-8 22H62zM37 64h20l-8 22H29z"/></svg>Split<span>Language <br>benchmarks</span></h1>
+<div id="lead">
+<p id="headline"></p>
+<div class="matchup" id="matchup">
+<div><select id="base" aria-label="Comparison baseline"></select> <mark id="baseValue"></mark></div>
+<span id="versus">vs.</span>
+<div id="comparison"><select id="rival" aria-label="Compare with"></select> <span id="rivalValue"></span></div>
+</div>
+</div>
+<p id="subtitle"></p>
+</div>
+<div class="instrument" aria-hidden="true">
+<div class="trail"></div>
+<img src="data:image/webp;base64,WATCH_DATA" alt="" width="420" height="402">
+<svg viewBox="0 0 420 402">
+<g id="needle"><path d="M210 96L213 226L213 260L207 260L207 226Z"/><circle cx="210" cy="230" r="9"/><circle cx="210" cy="230" r="3" fill="var(--bg)"/></g>
+</svg>
+</div>
+</header>
+<main>
+<div class="toolbar">
+<nav aria-label="Benchmark collection">
+<button value="local">Local runs</button><button value="agents">Agent trials</button><button value="published">Blood results</button>
+</nav>
+<button id="download" aria-label="Download data" title="Download comparison as JSON"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg><span>JSON</span></button>
+</div>
+<aside aria-label="Workload and selected result">
+<div class="selectors">
+<label>Workload<select id="task"></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<p id="description"></p>
+<div id="details" aria-live="polite"></div>
+</aside>
+<section id="chart" aria-labelledby="measure">
+<div class="head"><h2 id="matrixTitle">All targets</h2>
+<div id="targets" role="group" aria-label="Target platform">
+<button value="native">Native</button><button value="web">Web</button><button value="all">All</button>
+</div>
+</div>
+<p id="matrixKey">Select a heading to sort. Each bar shows the value relative to its column maximum.</p>
+<div id="matrix" tabindex="0" role="region" aria-labelledby="matrixTitle" aria-describedby="matrixKey">
+<table aria-labelledby="matrixTitle"></table>
+</div>
+<div class="head"><h2 id="measure"></h2>
+<button id="order"></button></div>
+<div id="plot"></div>
+<details id="excluded"><summary></summary><p></p></details>
+</section>
+</main>
+<dialog aria-labelledby="method">
+<form method="dialog"><button>Close</button></form>
+<h2 id="method">Reading the results</h2>
+<h3>Local runs</h3>
+<p id="machine"></p>
+<p>The table shows local medians or archived trial totals. Scroll across for more measures. N/A means there is no measurement. The chart below shows individual runs for the selected measure.</p>
+<p>Choose a chart row to compare every value with that target. The ratio divides the row value by the selected baseline. Change the second target above the chart to compare a specific pair. Web includes JavaScript and WebAssembly under Node. All includes both groups.</p>
+<p>Bars start at zero. Each dot is a sample. The median sets the bar length. The stopwatch shows the selected value as a percentage of the chart maximum. The 95th percentile is the slowest sample with ten or fewer rounds. Wall time includes process startup. Peak RSS is the largest reported process maximum per build step. Project bytes exclude global caches.</p>
+<p>Tools check different properties. gilt checks types with samples and proves separately. Verus includes proof in its check. Both prove during policy builds. Fannkuch and the fixed log scanner use runtime checks only. Compiler flags, hosts and runtimes differ. Shared hardware and unlocked clocks limit these comparisons.</p>
+<h3>Agent trials</h3>
+<p>Archived trials count scheduled tasks even when a request failed. Unknown usage stays separate. Compare costs only for matching protocols and models. Missed defects count seeded changes that passed the agent's checks. Two timed-out Verus proposals passed later rechecks.</p>
+<h3>Blood results</h3>
+<p>These are published measurements on separate hardware. The runtime comparisons use time per pass. The original verdict also considers CPU cycles and confidence intervals. WebAssembly sizes use gzip.</p>
+<a id="source" target="_blank" rel="noopener">View the upstream receipts</a>
+<details><summary>Barlow Condensed font license</summary><pre>FONT_LICENSE</pre></details>
+<details><summary>IBM Plex Mono font license</summary><pre>MONO_LICENSE</pre></details>
+</dialog>
+<script id="data" type="application/json">RESULT_DATA</script>
+<script>APP_DATA</script>
+</body>
+</html>

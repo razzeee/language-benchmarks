@@ -1,0 +1,31 @@
+program {
+    assert(arg_is(1, "-j1"));
+    assert(arg_is(2, "svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2}"));
+    lines(3) {
+        let service = find(0, "svc-");
+        let found = 0;
+        while found == 0 && service + 6 <= length {
+            let a = byte(service + 4);
+            let b = byte(service + 5);
+            if b >= 48 && ((a == 48 && b <= 57) || (a == 49 && b <= 53)) {
+                found = 1;
+            } else {
+                service = find(service + 4, "svc-");
+            }
+        }
+        if found {
+            let ms = find(service + 6, "ms=");
+            while ms + 6 <= length {
+                let x = byte(ms + 3);
+                let y = byte(ms + 4);
+                let z = byte(ms + 5);
+                if x >= 56 && x <= 57 && y >= 48 && y <= 57 && z >= 48 && z <= 57 {
+                    emit;
+                    ms = length;
+                } else {
+                    ms = find(ms + 3, "ms=");
+                }
+            }
+        }
+    }
+}

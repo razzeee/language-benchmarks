@@ -1,0 +1,36 @@
+program {
+    let count = arg(1) % 65537;
+    let probe = arg(2) % 65536;
+    let order[65536];
+    let i = 0;
+    while i < count
+        invariant i <= count;
+        invariant forall j < i: order[j] == j;
+        invariant forall j < 65536: j < i || order[j] == 0;
+        decreases count - i;
+    {
+        order[i] = i;
+        i = i + 1;
+    }
+
+    i = 0;
+    while i < count / 2
+        invariant i <= count / 2;
+        invariant forall j < 65536: j < count || order[j] == 0;
+        invariant forall j < count: (j >= i && j < count - i) || order[j] == count - 1 - j;
+        invariant forall j < count: j < i || j >= count - i || order[j] == j;
+        decreases count / 2 - i;
+    {
+        let end = count - 1 - i;
+        let first = order[i];
+        order[i] = order[end];
+        order[end] = first;
+        i = i + 1;
+    }
+    if probe < count {
+        assert(order[probe] == count - 1 - probe);
+    } else {
+        assert(order[probe] == 0);
+    }
+    print(order[probe]);
+}

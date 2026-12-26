@@ -1,0 +1,641 @@
+const $ = (id) => document.getElementById(id);
+const [local, log, agents, published, scale] = JSON.parse(
+  $("data").textContent,
+);
+const names = {
+  gilt: "gilt",
+  "gilt-verified": "gilt verified",
+  "gilt-runtime": "gilt runtime",
+  "gilt-js": "gilt JS",
+  "gilt-web": "gilt web",
+  "gilt-fixed": "gilt fixed",
+  cpp: "C++",
+  typescript: "TypeScript",
+  "blood-wasm": "Blood Wasm",
+  bgrep: "Blood bgrep",
+  rg: "ripgrep",
+  grep: "GNU grep",
+  "blood-pull-rel": "Blood pull",
+  "blood-deflate": "Blood deflate",
+  "blood-image": "Blood image",
+  "blood-thin": "Blood thin",
+  "simdjson-od-reuse": "simdjson",
+  "libjpeg-turbo": "libjpeg-turbo",
+  libwebp: "libwebp",
+  libdeflate: "libdeflate",
+};
+const title = (s) =>
+  names[s] || s.charAt(0).toUpperCase() + s.slice(1).replaceAll("-", " ");
+const text = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const fmt = (n) =>
+  n.toLocaleString("en-US", { maximumFractionDigits: n > 0 && n < 1 ? 4 : 2 });
+const entries = Object.entries;
+const webTargets = new Set(["blood-wasm", "gilt-js", "typescript", "elm"]);
+const phases = {
+  execute: "Execution",
+  compile_clean: "Clean build",
+  compile_edit: "Rebuild",
+  check_clean: "Clean check",
+  check_edit: "Edit check",
+  check_noop: "Unchanged check",
+  prove: "Separate proof",
+  artifact_bytes: "Artifact size",
+  workspace_bytes: "Project size",
+};
+const agentMeasures = {
+  output: "Output tokens",
+  input: "Input tokens",
+  reasoning: "Reasoning tokens",
+  turns: "Requested turns",
+  repair_requests: "Repair requests",
+  rejected: "Rejected proposals",
+  hidden_fail: "Hidden failures",
+  timeouts: "Timeouts",
+  no_response: "No response",
+  unknown_usage: "Unknown usage",
+  missed_defects: "Missed defects",
+  first_pass: "First passes",
+  final_pass: "Final passes",
+};
+const localGroups = {};
+for (const suite of local.suites) {
+  const policy = suite.task === "publish";
+  localGroups[suite.task] = {
+    name: policy ? "Publication policy" : "Fannkuch, N = 10",
+    rows: suite.rows,
+    tools: suite.tools,
+    note: policy
+      ? "131,072 answers per run. Includes startup, parsing and output. gilt and Verus prove the policy during builds."
+      : "Checksum 73,196. Maximum 38 flips. gilt uses runtime checks. Implementations and optimization flags differ.",
+  };
+}
+if (local.loops) {
+  localGroups.reverse = {
+    name: "Prefix reversal",
+    rows: local.loops.rows,
+    proofCommand: local.loops.proof_command,
+    note: `Both modes reverse 65,536 entries and emit identical C. The verified build proves ${local.loops.rows["gilt-verified"].proof.obligations} obligations across two loops. Both keep runtime checks.`,
+  };
+}
+localGroups.log = {
+  name: "50 MB log search",
+  rows: log.rows,
+  note: `${fmt(log.matches)} matching lines. gilt implements this fixed pattern only. The other tools accept general regexes.`,
+};
+for (const group of scale.results) {
+  localGroups["scale" + group.added_functions] = {
+    name: `${fmt(group.added_functions)} added functions`,
+    rows: group.rows,
+    note: "Each checker rejected an undefined name in the last function. Checks exclude proof.",
+  };
+}
+const trials = {};
+for (const a of agents.summary) {
+  const key = JSON.stringify([a.study, a.task, a.model]);
+  trials[key] ??= {
+    name: `${title(a.task)} / ${title(a.study)} / ${a.model.id ?? JSON.stringify(a.model)}`,
+    rows: {},
+  };
+  trials[key].rows[a.language] = a;
+}
+const targets = published.rows.map((r) => ({
+  name: `${r.workload === "corpus_log_regex_1t_pipe" ? "50 MB log search" : title(r.workload.replaceAll("_", " "))} / ${r.rival}`,
+  rows: { [r.blood]: r.blood_ms, [r.rival]: r.rival_ms },
+  note: r.tie
+    ? "Published verdict: tie."
+    : `Published median per pass. The original verdict favors ${r.blood_ms < r.rival_ms ? r.blood : r.rival} and also considers CPU cycles.`,
+  unit: "ms",
+}));
+for (const r of published.wasm.rows)
+  targets.push({
+    name: `Wasm / ${r.build}`,
+    rows: { Blood: r.blood_gzip, Rust: r.rust_gzip },
+    note: "Compressed module size for six workloads.",
+    unit: "bytes",
+  });
+const groups = { local: localGroups, agents: trials, published: targets };
+let view = "local",
+  platform = "all",
+  current,
+  rows,
+  selected,
+  comparison,
+  unit,
+  asc = true,
+  metric;
+function options(el, items, preferred) {
+  el.replaceChildren(...items.map(([id, label]) => new Option(label, id)));
+  if (items.some(([id]) => id === preferred)) el.value = preferred;
+}
+function switchView(next) {
+  view = next;
+  for (const b of document.querySelectorAll("nav button"))
+    b.setAttribute("aria-pressed", b.value === view);
+  $("subtitle").textContent = {
+    local: "",
+    agents: `${agents.trials.length} archived trials. Compare matching tasks and model settings.`,
+    published: `Blood ${published.version} timings and ${published.wasm.blood} Wasm sizes. Published on separate hardware.`,
+  }[view];
+  options(
+    $("task"),
+    entries(groups[view]).map(([id, g]) => [id, g.name]),
+    {
+      local: "publish",
+      agents: Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
+    }[view],
+  );
+  switchTask();
+}
+function switchTask() {
+  current = groups[view][$("task").value];
+  $("task").title = current.name;
+  let items = [];
+  if (view === "local") {
+    for (const [key, label] of entries(phases)) {
+      if (!Object.values(current.rows).some((r) => r.summary?.[key])) continue;
+      items.push([key, label]);
+      if (!key.endsWith("_bytes"))
+        items.push([key + ":rss", label + " peak RAM"]);
+    }
+  } else if (view === "agents") {
+    items = entries(agentMeasures).filter(
+      ([id]) =>
+        id !== "missed_defects" ||
+        Object.values(current.rows).some((r) => r.defects),
+    );
+  } else
+    items = [
+      ["published", current.unit === "ms" ? "Time per pass" : "Gzip size"],
+    ];
+  options($("metric"), items, $("metric").value);
+  $("metric").disabled = items.length === 1;
+  switchMetric();
+}
+function switchMetric() {
+  metric = $("metric").value;
+  const [key, rss] = metric.split(":");
+  const size = key.endsWith("_bytes");
+  unit =
+    view === "published"
+      ? current.unit
+      : view === "agents"
+        ? ""
+        : rss || size
+          ? "KiB"
+          : "ms";
+  const field = rss ? "max_rss_kib" : "ms";
+  const grouped =
+    view === "local" &&
+    $("task").value === "publish" &&
+    entries(current.rows).some(([id, r]) => webTargets.has(id) && r.summary) &&
+    entries(current.rows).some(([id, r]) => !webTargets.has(id) && r.summary);
+  $("targets").hidden = !grouped;
+  for (const b of $("targets").querySelectorAll("button"))
+    b.setAttribute("aria-pressed", b.value === platform);
+  const excluded = [];
+  rows = [];
+  const targets = entries(current.rows).filter(
+    ([id]) =>
+      !grouped ||
+      platform === "all" ||
+      webTargets.has(id) === (platform === "web"),
+  );
+  compare(targets);
+  for (const [id, r] of targets) {
+    const base = { id, label: title(id), raw: r };
+    if (view === "local") {
+      const summary = r.summary?.[key];
+      if (!summary) {
+        excluded.push(
+          `${title(id)}: ${r.status === "matched" ? "measure unavailable" : r.status.replaceAll("-", " ")}`,
+        );
+        continue;
+      }
+      const m = size ? summary : summary[field];
+      const factor = size ? 1024 : 1;
+      rows.push({
+        ...base,
+        value: m.median / factor,
+        p95: m.p95 / factor,
+        samples: r.samples.map((s) => (size ? s[key] : s[key][field]) / factor),
+      });
+    } else if (view === "agents") {
+      const value = r[key] ?? r.known_tokens[key];
+      if (value == null || (key === "missed_defects" && !r.defects)) {
+        excluded.push(`${title(id)}: no observation`);
+        continue;
+      }
+      rows.push({ ...base, value });
+    } else rows.push({ ...base, value: r });
+  }
+  $("excluded").hidden = !excluded.length;
+  $("excluded").querySelector("summary").textContent =
+    `${excluded.length} without this measure`;
+  $("excluded").querySelector("p").textContent = excluded.join("; ");
+  $("measure").textContent = $("metric").selectedOptions[0].text;
+  $("description").textContent =
+    current.note ??
+    `${current.name}. Totals include repairs. Missing token receipts are excluded. Defects are seeded regressions.`;
+  asc = !["first_pass", "final_pass"].includes(metric);
+  selected =
+    rows.find((r) => r.id === selected)?.id ??
+    rows.find((r) => r.id.startsWith("gilt"))?.id ??
+    rows[0]?.id;
+  render();
+}
+function render() {
+  rows.sort((a, b) => (a.value - b.value) * (asc ? 1 : -1));
+  $("order").textContent = asc ? "Lowest first ↓" : "Highest first ↑";
+  $("order").title = asc ? "Sort highest first" : "Sort lowest first";
+  const max = Math.max(...rows.flatMap((r) => r.samples ?? [r.value])) || 1;
+  const pct = (n) => (100 * n) / max;
+  $("plot").innerHTML = rows.length
+    ? `<div class="axis"><span>Target</span><div><span>0</span><span>${fmt(max)} ${unit}</span></div><span>${view === "local" ? "Median" : view === "agents" ? "Total" : "Result"} ${unit}</span>${view === "local" ? '<span class="p95">p95</span>' : ""}<span id="relative">Ratio</span></div>` +
+      rows
+        .map((r, i) => {
+          const dots = (r.samples ?? [])
+            .map((n) => `<i style="left:${pct(n)}%"></i>`)
+            .join("");
+          return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}</b><span class="track"><span class="bar" style="width:${pct(r.value)}%"></span>${dots}</span><strong>${fmt(r.value)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
+        })
+        .join("")
+    : "No measurements for this workload.";
+  if (view === "local" && rows.length)
+    $("plot").insertAdjacentHTML(
+      "beforeend",
+      '<div class="key"><span>Median</span><span>Individual rounds</span><span>Select a row to compare</span></div>',
+    );
+  for (const button of $("plot").querySelectorAll("button")) {
+    button.onclick = () => {
+      const next = rows[button.value].id;
+      if (next === $("rival").value) comparison = selected;
+      selected = next;
+      for (const b of $("plot").querySelectorAll("button"))
+        b.setAttribute("aria-pressed", b === button);
+      detail();
+    };
+  }
+  detail();
+}
+function highlight(row) {
+  const biggest = Math.max(...rows.flatMap((r) => r.samples ?? [r.value])) || 1;
+  $("needle").style.transform =
+    `rotate(${16 + (360 * row.value) / biggest}deg)`;
+  $("relative").title = `Value divided by ${row.label}'s result`;
+  for (const b of document.querySelectorAll(".lane")) {
+    const r = rows[b.value];
+    const cell = b.querySelector(".ratio");
+    const ratio = r.value / row.value;
+    cell.textContent =
+      r === row
+        ? "Base"
+        : row.value
+          ? `${ratio > 0 && ratio < 0.01 ? "<0.01" : ratio.toFixed(2)}×`
+          : "N/A";
+    cell.title = r === row ? "Comparison baseline" : `Relative to ${row.label}`;
+  }
+  const rivals = rows.filter((x) => x !== row);
+  const other =
+    rivals.find((x) => x.id === comparison) ??
+    rivals.find((x) => ["blood", "blood-wasm", "bgrep"].includes(x.id)) ??
+    rivals.find((x) => x.id.startsWith("gilt")) ??
+    rivals[0];
+  const value = (r) => `${fmt(r.value)}${unit ? " " + unit : ""}`;
+  const name = current.name.split(" / ")[0];
+  const measurement = $("measure")
+    .textContent.toLowerCase()
+    .replace("ram", "RAM");
+  const description = metric === "execute" ? "runtime" : measurement;
+  $("headline").textContent =
+    view === "local"
+      ? `${name}: median ${description}`
+      : `${name}: ${measurement}`;
+  if (view === "local") {
+    const diff = other?.value ? 100 * (row.value / other.value - 1) : null;
+    let change = "";
+    if (diff !== null) {
+      const direction =
+        unit === "ms"
+          ? diff > 0
+            ? "longer"
+            : "less time"
+          : diff > 0
+            ? "more"
+            : "less";
+      change =
+        Math.abs(diff) < 0.05
+          ? "Within 0.05% of each other. "
+          : `${row.label} ${unit === "ms" ? "took" : "used"} ${Math.abs(diff).toFixed(1)}% ${direction}. `;
+    }
+    const hardware = document.createElement("span");
+    hardware.textContent = ` on ${local.cpu.replace(" 6-Core Processor", "")}`;
+    $("subtitle").replaceChildren(
+      `${change}${row.samples.length} local rounds`,
+      hardware,
+      ".",
+    );
+  }
+  $("baseValue").textContent = value(row);
+  $("comparison").hidden = $("versus").hidden = !other;
+  $("rivalValue").textContent = other ? value(other) : "";
+  for (const [id, list, active] of [
+    ["base", rows, row],
+    ["rival", rivals, other],
+  ]) {
+    const el = $(id);
+    options(
+      el,
+      list.map((x) => [x.id, x.label]),
+      active?.id,
+    );
+    el.disabled = list.length <= 1;
+    el.style.width = `${(active?.label.length ?? 0) + (el.disabled ? 0 : 1.55)}ch`;
+  }
+  return other;
+}
+function compare(targets) {
+  const hide = view === "published";
+  $("matrixTitle").hidden = $("matrixKey").hidden = $("matrix").hidden = hide;
+  if (hide) return;
+  $("matrixTitle").textContent =
+    view === "local" ? "Local medians" : "Trial totals";
+  const rank = (id) =>
+    id.startsWith("gilt")
+      ? 0
+      : ["blood", "blood-wasm", "bgrep"].includes(id)
+        ? 1
+        : 2;
+  const participants = targets
+    .filter(([, r]) => view === "agents" || Object.keys(r.summary ?? {}).length)
+    .sort(
+      ([a, x], [b, y]) =>
+        Number(!!y.summary?.execute) - Number(!!x.summary?.execute) ||
+        Number(webTargets.has(a)) - Number(webTargets.has(b)) ||
+        rank(a) - rank(b),
+    );
+  const headers = ["Target"];
+  const lines = participants.map(
+    ([id]) => `<th scope="row">${text(title(id))}</th>`,
+  );
+  const sortKeys = new Map();
+  function column(label, values, unit = "", numbers = values) {
+    if (values.every((v) => v == null)) return;
+    const numeric = numbers.filter(Number.isFinite);
+    const maximum = Math.max(...numeric);
+    const heading = text(label) + (unit ? `<small>${unit}</small>` : "");
+    if (numeric.length > 1) sortKeys.set(headers.length, numbers);
+    headers.push(numeric.length > 1 ? `<button>${heading}</button>` : heading);
+    values.forEach((v, i) => {
+      const meter = Number.isFinite(numbers[i])
+        ? `<div class="meter" aria-hidden="true"><i style="width:${maximum > 0 ? (100 * numbers[i]) / maximum : 0}%"></i></div>`
+        : "";
+      lines[i] +=
+        `<td>${v == null ? "<span>N/A</span>" : Number.isFinite(v) ? fmt(v) : text(v)}${meter}</td>`;
+    });
+  }
+  if (view === "local") {
+    const measures = [
+      "execute",
+      "compile_clean",
+      "check_edit",
+      "compile_clean:rss",
+      "artifact_bytes",
+      "workspace_bytes",
+      "compile_edit",
+      "check_clean",
+      "check_noop",
+      "prove",
+      "execute:rss",
+    ];
+    if (!measures.includes(metric)) measures.push(metric);
+    for (const id of measures) {
+      const [key, rss] = id.split(":");
+      const size = key.endsWith("_bytes");
+      const values = participants.map(([, r]) => {
+        const s = r.summary?.[key];
+        if (!s) return null;
+        if (size) return s.median / 1024;
+        return rss ? s.max_rss_kib.median / 1024 : s.ms.median;
+      });
+      const label = rss
+        ? `${key === "compile_clean" ? "Build" : key === "execute" ? "Run" : phases[key]} RAM`
+        : phases[key];
+      const short = {
+        execute: "Run",
+        compile_clean: "Build",
+        artifact_bytes: "Artifact",
+        workspace_bytes: "Project",
+      };
+      column(short[id] ?? label, values, rss ? "MiB" : size ? "KiB" : "ms");
+    }
+    if (current === localGroups.publish)
+      column(
+        "Policy proof in build",
+        participants.map(([id, r]) =>
+          !r.summary.compile_clean
+            ? null
+            : ["gilt", "gilt-js", "verus"].includes(id)
+              ? "Yes"
+              : "No",
+        ),
+      );
+  } else {
+    const { output, missed_defects, turns, ...rest } = agentMeasures;
+    for (const [key, label] of entries({
+      output,
+      missed_defects,
+      turns,
+      scheduled: "Scheduled",
+      ...rest,
+    })) {
+      const values = participants.map(([, r]) =>
+        key === "missed_defects"
+          ? r.defects
+            ? `${r.missed_defects} / ${r.defects}`
+            : null
+          : (r[key] ?? r.known_tokens[key]),
+      );
+      if (key === "missed_defects")
+        column(
+          label,
+          values,
+          "",
+          participants.map(([, r]) =>
+            r.defects ? r.missed_defects / r.defects : null,
+          ),
+        );
+      else column(label, values);
+    }
+  }
+  const table = $("matrix").querySelector("table");
+  table.innerHTML = `<thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${lines.map((line, i) => `<tr data-id="${text(participants[i][0])}">${line}</tr>`).join("")}</tbody>`;
+  $("matrix").scrollLeft = 0;
+  const body = table.tBodies[0];
+  const original = Array.from(body.rows);
+  for (const button of table.querySelectorAll("thead button")) {
+    button.onclick = () => {
+      const header = button.closest("th");
+      const direction =
+        header.ariaSort === "ascending"
+          ? "descending"
+          : header.ariaSort === "descending"
+            ? null
+            : "ascending";
+      table.querySelector("[aria-sort]")?.removeAttribute("aria-sort");
+      if (!direction) {
+        body.replaceChildren(...original);
+        return;
+      }
+      header.ariaSort = direction;
+      const values = sortKeys.get(header.cellIndex);
+      const order = original
+        .map((_, i) => i)
+        .sort((a, b) => {
+          const x = values[a],
+            y = values[b];
+          if (x == null || y == null)
+            return Number(x == null) - Number(y == null);
+          return direction === "ascending" ? x - y : y - x;
+        });
+      body.replaceChildren(...order.map((i) => original[i]));
+    };
+  }
+}
+$("base").onchange = () => {
+  if ($("base").value === $("rival").value) comparison = selected;
+  selected = $("base").value;
+  render();
+};
+$("rival").onchange = () => {
+  comparison = $("rival").value;
+  detail();
+};
+function detail() {
+  const row = rows.find((r) => r.id === selected);
+  if (!row) {
+    $("headline").textContent = "No measurements for this workload.";
+    $("matchup").hidden = true;
+    $("details").textContent = "No target selected.";
+    return;
+  }
+  const r = row.raw;
+  $("matchup").hidden = false;
+  const rival = highlight(row);
+  for (const tr of $("matrix").querySelectorAll("tbody tr"))
+    tr.classList.toggle("baseline", tr.dataset.id === selected);
+  const facts = [];
+  let caption = "",
+    graph = "";
+  if (view === "local") {
+    const max = Math.max(...row.samples) || 1;
+    graph = `<div class="rounds" role="img" aria-label="Samples: ${row.samples.map(fmt).join(", ")} ${unit}">${row.samples.map((n, i) => `<span title="Round ${i + 1}: ${fmt(n)} ${unit}" style="height:${(100 * n) / max}%"></span>`).join("")}</div>`;
+    facts.push(
+      ["Rounds", row.samples.length],
+      ["95th percentile", `${fmt(row.p95)} ${unit}`],
+      ["Minimum", `${fmt(Math.min(...row.samples))} ${unit}`],
+    );
+    if (rival?.value)
+      facts.push([
+        `Relative to ${rival.label}`,
+        `${fmt(row.value / rival.value)}×`,
+      ]);
+    const key = metric.split(":")[0];
+    const index = key.startsWith("check") ? 0 : key === "execute" ? 2 : 1;
+    caption =
+      key === "prove"
+        ? (current.proofCommand ??
+          "gilt prove policy.gilt --baseline trusted.json")
+        : r.commands?.[index] || r.command || log.pattern;
+    if (r.binary_bytes)
+      facts.push(["Executable", `${fmt(r.binary_bytes / 1024)} KiB`]);
+    if (row.id === "mojo") caption += " (object emission)";
+  } else if (view === "agents") {
+    facts.push(
+      ["Scheduled", r.scheduled],
+      ["First passes", r.first_pass],
+      ["Final passes", r.final_pass],
+      ["Repairs", r.repair_requests],
+      ["No response", r.no_response],
+      ["Unknown usage", r.unknown_usage],
+      [
+        "Missed defects",
+        r.defects ? `${r.missed_defects} of ${r.defects}` : "No audit",
+      ],
+    );
+    caption = r.model.id
+      ? `${r.model.id} ${r.model.variant ?? ""}`
+      : JSON.stringify(r.model);
+  } else {
+    const other = rows.find((x) => x !== row);
+    facts.push(
+      [other.label, `${fmt(other.value)} ${unit}`],
+      ["Relative to " + other.label, `${fmt(row.value / other.value)}×`],
+    );
+    caption = row.id;
+  }
+  $("details").innerHTML =
+    `<h2>${text(row.label)}</h2><div class="value">${fmt(row.value)} <small>${unit}</small></div>${graph}<dl>${facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl><code>${text(caption)}</code>`;
+}
+for (const b of document.querySelectorAll("nav button"))
+  b.onclick = () => switchView(b.value);
+for (const b of $("targets").querySelectorAll("button"))
+  b.onclick = () => {
+    platform = b.value;
+    switchMetric();
+  };
+$("order").onclick = () => {
+  asc = !asc;
+  render();
+};
+$("task").onchange = switchTask;
+$("metric").onchange = switchMetric;
+$("info").onclick = () => document.querySelector("dialog").showModal();
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("theme").title = `Switch to ${theme === "dark" ? "light" : "dark"} mode`;
+  $("theme").setAttribute("aria-label", $("theme").title);
+}
+setTheme(systemTheme.matches ? "dark" : "light");
+systemTheme.onchange = () => setTheme(systemTheme.matches ? "dark" : "light");
+$("theme").onclick = () =>
+  setTheme(
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+  );
+$("machine").textContent =
+  `${local.cpu}. ${local.platform}. Policy run started ${local.started_utc}. Kernel run started ${local.kernel_start ?? local.started_utc}.`;
+$("source").href =
+  `https://github.com/anomalyco/blood-benchmarks/tree/${published.pin}/results/v${published.version}`;
+$("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(
+      [
+        JSON.stringify(
+          {
+            collection: view,
+            workload: current.name,
+            platform: $("targets").hidden ? undefined : platform,
+            metric,
+            unit,
+            baseline: selected,
+            comparison: $("rival").value || undefined,
+            rows,
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+  );
+  a.download = `split-${view}-${metric.replace(":", "-")}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+switchView("local");

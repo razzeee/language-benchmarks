@@ -1,0 +1,233 @@
+import argparse
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from workloads import digest
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def schedule(root):
+    for study in (
+        "frontend-search-matrix",
+        "blood-maintenance",
+        "native-transfer-maintenance",
+        "search-author",
+        "finance-author",
+        "bend-author",
+    ):
+        folder = root / study
+        meta = load(folder / "freeze.json")
+        for row in meta.get("schedule", []):
+            name = "-".join(map(str, row))
+            lang = row[0] if study == "native-transfer-maintenance" else row[2]
+            if study == "blood-maintenance":
+                lang = "blood-" + lang
+            yield folder / name, study, row[1], lang, meta["model"], []
+        if study == "search-author":
+            for lang in meta["arms"]:
+                for i in range(2):
+                    yield (
+                        folder / f"{lang}-{i}",
+                        study,
+                        "search",
+                        lang,
+                        meta["model"],
+                        meta["faults"],
+                    )
+        if study == "finance-author":
+            for task in ("ledger", "transfer"):
+                faults = meta["faults"] + (
+                    meta["additional_ledger"] if task == "ledger" else []
+                )
+                for lang in ["blood", "rust", "verus"] + (
+                    ["proof-lang"] if task == "transfer" else []
+                ):
+                    for i in range(2):
+                        yield (
+                            folder / f"{task}-{lang}-{i}",
+                            study,
+                            task,
+                            lang,
+                            meta["model"],
+                            faults,
+                        )
+        if study == "bend-author":
+            for i in range(2):
+                yield (
+                    folder / str(i),
+                    study,
+                    "search",
+                    "bend+lean",
+                    meta["model"],
+                    meta["faults"],
+                )
+
+
+def outcome(grade):
+    stage = grade["stage"]
+    if stage == "executed":
+        if grade["public"] is False:
+            return "public-fail"
+        if grade["public"] is True and grade["hidden"] is False:
+            return "hidden-fail"
+        if grade["public"] is True and grade["hidden"] is True:
+            return "pass"
+        raise ValueError(grade)
+    if stage in ("pass", "passed", "verified"):
+        return "pass"
+    if stage in ("timeout", "transport"):
+        return stage
+    if stage in ("compile", "proof", "scope", "runtime", "rejected"):
+        return "public-fail"
+    raise ValueError(grade)
+
+
+def historical(root):
+    for d, study, task, lang, model, faults in schedule(root):
+        trial = {
+            "study": study,
+            "task": task,
+            "language": {"proof-lang": "gilt", "proof-web": "gilt-web"}.get(lang, lang),
+            "model": model,
+            "id": d.name,
+            "turns": [],
+            "faults": {},
+        }
+        usage = "transport" if study == "frontend-search-matrix" else "usage"
+        for n in (1, 2):
+            grade = d / f"grade-{n}.json"
+            if (
+                n == 2
+                and not grade.exists()
+                and not (d / f"prompt-{n}.json").exists()
+                and not (d / f"prompt-{n}.txt").exists()
+            ):
+                break
+            state = outcome(load(grade)) if grade.exists() else "missing"
+            receipt = d / f"{usage}-{n}.json"
+            record = load(receipt) if receipt.exists() else {}
+            tokens = record.get("known_usage") if record.get("usage_complete") else None
+            if state == "pass" and not (d / f"response-{n}.json").is_file():
+                raise ValueError(f"{d}: pass without response")
+            trial["turns"].append(
+                {
+                    "outcome": state,
+                    "tokens": tokens,
+                    "grade_sha256": digest(grade.read_bytes())
+                    if grade.exists()
+                    else None,
+                }
+            )
+        if faults and trial["turns"][-1]["outcome"] == "pass":
+            audit = load(d / "audit.json")
+            controls = {
+                "search-author": ["correct", "execution"],
+                "finance-author": ["reference", "independent"],
+                "bend-author": ["original"],
+            }[study]
+            if any(audit[k]["stage"] != "pass" for k in controls):
+                raise ValueError(f"failed reference: {d}")
+            if study == "bend-author" and not (
+                audit["execution"]["js"] and audit["execution"]["native"]
+            ):
+                raise ValueError(f"failed execution: {d}")
+            for fault in faults:
+                status = audit[fault]["stage"]
+                if status not in ("pass", "reject"):
+                    raise ValueError(f"inconclusive fault: {d} {fault}")
+                trial["faults"][fault] = "caught" if status == "reject" else "missed"
+        yield trial
+
+
+def aggregate(trials):
+    groups = defaultdict(list)
+    seen = set()
+    for t in trials:
+        key = (
+            t["study"],
+            t["task"],
+            json.dumps(t["model"], sort_keys=True),
+            t["language"],
+        )
+        if (key, t["id"]) in seen or not t["turns"]:
+            raise ValueError("duplicate or empty trial")
+        seen.add((key, t["id"]))
+        groups[key].append(t)
+    results = []
+    for (study, task, model, lang), rows in sorted(groups.items()):
+        turns = [a for t in rows for a in t["turns"]]
+        faults = [v for t in rows for v in t["faults"].values()]
+        states = [a["outcome"] for a in turns]
+        if set(states) - {
+            "pass",
+            "public-fail",
+            "hidden-fail",
+            "missing",
+            "timeout",
+            "transport",
+        } or set(faults) - {"caught", "missed"}:
+            raise ValueError("unknown outcome")
+        counts = defaultdict(int)
+        for a in turns:
+            if a["tokens"] is None:
+                continue
+            receipt = a["tokens"]
+            for name in ("input", "output", "reasoning"):
+                value = receipt[name]
+                if type(value) is not int or value < 0:
+                    raise ValueError("invalid token count")
+                counts[name] += value
+            for name in ("read", "write"):
+                value = receipt.get("cache", {}).get(name, 0)
+                if type(value) is not int or value < 0:
+                    raise ValueError("invalid cache token count")
+                counts["cache_" + name] += value
+        results.append(
+            {
+                "study": study,
+                "task": task,
+                "language": lang,
+                "model": json.loads(model),
+                "scheduled": len(rows),
+                "first_pass": sum(t["turns"][0]["outcome"] == "pass" for t in rows),
+                "final_pass": sum(t["turns"][-1]["outcome"] == "pass" for t in rows),
+                "turns": len(turns),
+                "repair_requests": len(turns) - len(rows),
+                "rejected": states.count("public-fail"),
+                "hidden_fail": states.count("hidden-fail"),
+                "no_response": states.count("transport") + states.count("missing"),
+                "timeouts": states.count("timeout"),
+                "unknown_usage": sum(a["tokens"] is None for a in turns),
+                "known_tokens": dict(counts),
+                "defects": len(faults),
+                "missed_defects": faults.count("missed"),
+            }
+        )
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--evidence", type=Path)
+    source.add_argument("--trials", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    trials = (
+        list(historical(args.evidence))
+        if args.evidence
+        else load(args.trials)["trials"]
+    )
+    report = {
+        "schema": 1,
+        "source": "historical" if args.evidence else "import",
+        "summary": aggregate(trials),
+        "trials": trials,
+    }
+    with args.output.open("x") as f:
+        json.dump(report, f, indent=2)
+        f.write("\n")

@@ -1,0 +1,203 @@
+import os
+import re
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from agents import aggregate
+from bench import POLICY, ROOT, benchmark, measure, summarize
+from blood import PATTERN, make_log
+from dashboard import build
+from loops import SOURCE, compare
+from report import verify
+from scale import FUNCTIONS, sources
+from workloads import corpus, policy
+
+
+class Benchmarks(unittest.TestCase):
+    def test_dashboard(self):
+        page = build(ROOT / "results")
+        for marker in [
+            "STYLE_DATA",
+            "RESULT_DATA",
+            "FONT_DATA",
+            "APP_DATA",
+            "FONT_LICENSE",
+            "MONO_DATA",
+            "WATCH_DATA",
+            "MONO_LICENSE",
+        ]:
+            self.assertNotIn(marker, page)
+        self.assertIn("gilt-fixed", page)
+        self.assertIn("runtime main.gilt", page)
+        self.assertIn("Prefix reversal", page)
+        self.assertIn("runtime reverse.gilt --verify", page)
+        self.assertNotIn("<script src=", page)
+        self.assertIn("data:image/webp;base64,", page)
+        self.assertEqual(page.count("data:font/woff2;base64,"), 2)
+
+    @unittest.skipUnless(
+        shutil.which("gilt")
+        and shutil.which(os.getenv("GILT_Z3", os.getenv("PROOF_Z3", "z3"))),
+        "requires gilt runtime and Z3",
+    )
+    def test_reverse(self):
+        receipt = compare(1)
+        self.assertIn("prove", receipt["rows"]["gilt-verified"]["summary"])
+        self.assertNotIn("prove", receipt["rows"]["gilt-runtime"]["summary"])
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for i, bad in enumerate(
+                ["order[end] = order[i];", "order[end] = first + 1;"]
+            ):
+                (d / "bad.gilt").write_text(
+                    SOURCE.read_text().replace("order[end] = first;", bad)
+                )
+                measure(d, f"gilt runtime bad.gilt --out mutant{i}")
+                with self.assertRaisesRegex(RuntimeError, "assertion failed"):
+                    measure(d, f"mutant{i}/program 2 1")
+                with self.assertRaisesRegex(
+                    RuntimeError,
+                    "(cannot prove|solver inconclusive for) loop invariant after an iteration",
+                ):
+                    measure(d, "gilt runtime bad.gilt --verify --out broken")
+                self.assertFalse((d / "broken").exists())
+
+    @unittest.skipUnless(shutil.which("gilt"), "requires gilt runtime")
+    def test_gilt_kernels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for name in ("log", "fannkuch"):
+                shutil.copyfile(ROOT / f"kernels/{name}.gilt", d / f"{name}.gilt")
+                measure(d, f"gilt runtime {name}.gilt --out {name}")
+            for n, checksum, maximum in [
+                (1, 0, 0),
+                (2, -1, 1),
+                (3, 2, 2),
+                (7, 228, 16),
+                (10, 73196, 38),
+            ]:
+                measure(
+                    d,
+                    f"fannkuch/program {n}",
+                    expected=f"{checksum}\nPfannkuchen({n}) = {maximum}\n".encode(),
+                )
+            lines = [
+                f"svc-{s:02}ms={ms}\n"
+                for s in range(32)
+                for ms in (79, 799, 800, 899, 900, 999, 1000, 8999)
+            ]
+            lines += [
+                "svc-16svc-00 ms=7ms=999\n",
+                "ms=999svc-00\n",
+                "svc-15ms=88X\n",
+                "svc-00ms=800",
+            ]
+            (d / "sample").write_text("".join(lines))
+            expected = "".join(line for line in lines if re.search(PATTERN, line))
+            measure(d, f"log/program -j1 {PATTERN} sample", expected=expected.encode())
+            with self.assertRaises(RuntimeError):
+                measure(d, "log/program -j1 other sample")
+
+    def test_scale_edit(self):
+        for lang, (filename, _) in FUNCTIONS.items():
+            before = sources(lang, 100, "active && (epoch == ticket)")[filename]
+            after = sources(lang, 100, "undefinedbenchmarkname")[filename]
+            self.assertEqual(before.splitlines()[:-1], after.splitlines()[:-1])
+            self.assertIn("rule99", after.splitlines()[-1])
+            self.assertIn("undefinedbenchmarkname", after.splitlines()[-1])
+
+    def test_domain(self):
+        data, expected = corpus()
+        cases = dict(zip(data.splitlines(), expected.splitlines(), strict=True))
+        self.assertEqual(len(cases), 131072)
+        self.assertEqual(expected.count(b"1"), 256)
+        for n in (0, 255):
+            self.assertEqual(cases[f"0 1 {n} {n}".encode()], b"1")
+            self.assertEqual(cases[f"0 0 {n} {n}".encode()], b"0")
+            self.assertEqual(cases[f"0 1 {n} {255 - n}".encode()], b"0")
+
+    def test_edit(self):
+        for lang in POLICY:
+            with self.subTest(lang=lang):
+                before, after = policy(lang), policy(lang, True)
+                self.assertEqual(before.keys(), after.keys())
+                self.assertEqual(sum(before[k] != after[k] for k in before), 1)
+                self.assertEqual(before.get("trusted.json"), after.get("trusted.json"))
+
+    def test_exact_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            measure(d, "cat", b"1\n", b"1\n")
+            with self.assertRaisesRegex(ValueError, "output mismatch"):
+                measure(d, "cat", b"1", b"1\n")
+
+    def test_missing(self):
+        with patch("bench.version", return_value=None):
+            rows = benchmark("publish", ["lean", "rattle"], 1, None, 41)["rows"]
+        self.assertEqual(rows["lean"]["status"], "missing-tool")
+        self.assertEqual(rows["rattle"]["status"], "no-adapter")
+
+    def test_log(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = make_log(Path(d) / "log")
+            self.assertEqual(output.count(b"\n"), 28166)
+
+    def test_tampering(self):
+        samples = [{"execute": {"ms": n, "max_rss_kib": 4}} for n in range(1, 11)]
+        row = {"samples": samples, "summary": summarize(samples), "status": "matched"}
+        self.assertEqual(verify(row, 10)["execute"]["ms"], {"median": 5.5, "p95": 10})
+        with self.assertRaises(ValueError):
+            verify(row, 11)
+        samples[0]["execute"]["ms"] = 100
+        with self.assertRaises(ValueError):
+            verify(row, 10)
+
+
+def trial(*states):
+    return {
+        "study": "example",
+        "task": "publish",
+        "model": "test",
+        "language": "c",
+        "id": "1",
+        "faults": {"inactive": "missed", "stale": "caught"},
+        "turns": [{"outcome": state, "tokens": None} for state in states],
+    }
+
+
+class Agents(unittest.TestCase):
+    def test_repairs(self):
+        t = trial("public-fail", "hidden-fail", "pass")
+        t["turns"][2]["tokens"] = {"input": 20, "output": 12, "reasoning": 3}
+        row = aggregate([t])[0]
+        self.assertEqual(row["first_pass"], 0)
+        self.assertEqual(row["final_pass"], 1)
+        self.assertEqual(row["repair_requests"], 2)
+        self.assertEqual(row["rejected"], 1)
+        self.assertEqual(row["hidden_fail"], 1)
+        self.assertEqual(row["unknown_usage"], 2)
+        self.assertEqual(row["known_tokens"]["output"], 12)
+        self.assertEqual(row["missed_defects"], 1)
+
+    def test_absences(self):
+        row = aggregate([trial("timeout", "transport", "missing")])[0]
+        self.assertEqual(row["timeouts"], 1)
+        self.assertEqual(row["no_response"], 2)
+        self.assertEqual(row["rejected"], 0)
+        self.assertEqual(row["known_tokens"], {})
+
+    def test_invalid_trials(self):
+        t = trial("pass")
+        for rows in ([t, t], [trial()], [trial("unknown")]):
+            with self.assertRaises(ValueError):
+                aggregate(rows)
+        t["turns"][0]["tokens"] = {
+            "input": 1,
+            "output": 0,
+            "reasoning": 0,
+            "cache": {"read": -1},
+        }
+        with self.assertRaises(ValueError):
+            aggregate([t])
