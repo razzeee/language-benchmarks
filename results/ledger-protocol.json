@@ -1,0 +1,118 @@
+{
+  "prompts": {
+    "gilt": "In gilt implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: sender recipient treasury last seq authorized revoked frozen fee fits amount empty. All quantities and sequence numbers are u64. Flags are bool.\nA supplied checked fold of a variable length batch gives fits (sum fits u64), amount\n(sum if fits, else 0), empty (batch length zero). Accept exactly when authorized, not revoked, not frozen,\nseq > last, fits, sender covers amount plus one fee, recipient can receive amount and treasury can receive fee.\nAlso reject empty batches even if funded. A nonempty batch of zeros is still eligible. On acceptance sender pays amount plus fee, recipient receives amount,\ntreasury receives fee, last becomes seq. vault and recorded are the new treasury and last. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted debit credit vault recorded. accepted is bool. debit and credit mean new sender and recipient balances.\nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances.",
+    "blood": "In blood implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: sender recipient treasury last seq authorized revoked frozen fee fits amount empty. All quantities and sequence numbers are u64. Flags are bool.\nA supplied checked fold of a variable length batch gives fits (sum fits u64), amount\n(sum if fits, else 0), empty (batch length zero). Accept exactly when authorized, not revoked, not frozen,\nseq > last, fits, sender covers amount plus one fee, recipient can receive amount and treasury can receive fee.\nAlso reject empty batches even if funded. A nonempty batch of zeros is still eligible. On acceptance sender pays amount plus fee, recipient receives amount,\ntreasury receives fee, last becomes seq. vault and recorded are the new treasury and last. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted debit credit vault recorded. accepted is bool. debit and credit mean new sender and recipient balances.\nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner model checks your invariant across these actions.",
+    "rust": "In rust implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: sender recipient treasury last seq authorized revoked frozen fee fits amount empty. All quantities and sequence numbers are u64. Flags are bool.\nA supplied checked fold of a variable length batch gives fits (sum fits u64), amount\n(sum if fits, else 0), empty (batch length zero). Accept exactly when authorized, not revoked, not frozen,\nseq > last, fits, sender covers amount plus one fee, recipient can receive amount and treasury can receive fee.\nAlso reject empty batches even if funded. A nonempty batch of zeros is still eligible. On acceptance sender pays amount plus fee, recipient receives amount,\ntreasury receives fee, last becomes seq. vault and recorded are the new treasury and last. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted debit credit vault recorded. accepted is bool. debit and credit mean new sender and recipient balances.\nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner tests your checks on these cases.",
+    "verus": "In verus implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: sender recipient treasury last seq authorized revoked frozen fee fits amount empty. All quantities and sequence numbers are u64. Flags are bool.\nA supplied checked fold of a variable length batch gives fits (sum fits u64), amount\n(sum if fits, else 0), empty (batch length zero). Accept exactly when authorized, not revoked, not frozen,\nseq > last, fits, sender covers amount plus one fee, recipient can receive amount and treasury can receive fee.\nAlso reject empty batches even if funded. A nonempty batch of zeros is still eligible. On acceptance sender pays amount plus fee, recipient receives amount,\ntreasury receives fee, last becomes seq. vault and recorded are the new treasury and last. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted debit credit vault recorded. accepted is bool. debit and credit mean new sender and recipient balances.\nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances."
+  },
+  "faults": [
+    "unauthorized",
+    "exact-funds",
+    "ticket-7",
+    "maximum",
+    "no-debit",
+    "no-credit",
+    "partial-rejection",
+    "zero",
+    "revoked",
+    "frozen",
+    "replay",
+    "sum-overflow",
+    "no-fee",
+    "no-record"
+  ],
+  "variant": "medium",
+  "attempts": 2,
+  "timeout": 180,
+  "schedule": [
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      1
+    ]
+  ],
+  "hashes": {
+    "ledger_author.py": "dec37e31bf481997a378ad48475a70b621a7f83dde1816fbe5b8535982738770",
+    "finance.in": "7547baf0dcfe57a5bacff5840569ad97c329dc157cda4d980546b334c9d27058",
+    "finance_author.py": "581c2edd3623f5fc234244dd988f95981df6cbbbc643e20ae07be86ee3e068ef",
+    "model_transport.py": "4ce94f34e72f75ab4239bb6e4b8eb38af1b66f3c20ffdf3446dd0b4138600959",
+    "ledger_experiment.py": "d1e2ce01e771686a9d1df834240e4e2838ae2b924bde740bab51952dda82baed",
+    "search_author.py": "5e45b1ac91fa4471f603a1d61461fb82a9c25001f1b65db94df4d147c1dda661",
+    "calibration_sandbox.py": "2d577cc4f496aba122d68e2370f4a60a81a6d0a4313fa15cfb7768b1eb5ef1c6"
+  }
+}

@@ -11,6 +11,15 @@ def load(path):
 
 
 def schedule(root):
+    folder = root / "ledger-author"
+    if folder.exists():
+        meta = load(folder / "freeze.json")
+        for model, lang, repeat in meta["schedule"]:
+            spec = dict(providerID="openai", id=model, variant=meta["variant"])
+            yield (
+                folder / f"{model}-{lang}-{repeat}",
+                "ledger-author", "batch", lang, spec, meta["faults"],
+            )
     for study in (
         "frontend-search-matrix",
         "blood-maintenance",
@@ -81,7 +90,7 @@ def outcome(grade):
         return "pass"
     if stage in ("timeout", "transport"):
         return stage
-    if stage in ("compile", "proof", "scope", "runtime", "rejected"):
+    if stage in ("compile", "proof", "scope", "runtime", "rejected", "reject", "format", "invalid JSON"):
         return "public-fail"
     raise ValueError(grade)
 
@@ -113,6 +122,10 @@ def historical(root):
             tokens = record.get("known_usage") if record.get("usage_complete") else None
             if state == "pass" and not (d / f"response-{n}.json").is_file():
                 raise ValueError(f"{d}: pass without response")
+            if study == "ledger-author" and (d / f"response-{n}.json").exists():
+                response = load(d / f"response-{n}.json")
+                if response["model"] != model or response["usage"] != tokens:
+                    raise ValueError(f"{d}: mismatched model or token receipt")
             trial["turns"].append(
                 {
                     "outcome": state,
@@ -124,9 +137,21 @@ def historical(root):
             )
         if faults and trial["turns"][-1]["outcome"] == "pass":
             audit = load(d / "audit.json")
+            if study == "ledger-author":
+                trial["audit_sha256"] = digest((d / "audit.json").read_bytes())
+                stages = [audit[k]["stage"] for k in ("independent", "reference")]
+                if "timeout" in stages:
+                    trial["turns"][-1]["outcome"] = "timeout"
+                    yield trial
+                    continue
+                if "reject" in stages:
+                    trial["turns"][-1]["outcome"] = "hidden-fail"
+                    yield trial
+                    continue
             controls = {
                 "search-author": ["correct", "execution"],
                 "finance-author": ["reference", "independent"],
+                "ledger-author": ["reference", "independent"],
                 "bend-author": ["original"],
             }[study]
             if any(audit[k]["stage"] != "pass" for k in controls):
@@ -224,7 +249,7 @@ if __name__ == "__main__":
     )
     report = {
         "schema": 1,
-        "source": "historical" if args.evidence else "import",
+        "source": "recorded trials" if args.evidence else "import",
         "summary": aggregate(trials),
         "trials": trials,
     }

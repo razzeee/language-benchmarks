@@ -114,7 +114,11 @@ Local times include draining 28,166 matching lines. Blood's published measuremen
 
 Model 1: `{"id": "gpt-6.2-astra", "providerID": "openai", "variant": "medium"}`
 
-Source: historical. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions.
+Model 2: `{"id": "gpt-6.2-sol", "providerID": "openai", "variant": "medium"}`
+
+Model 3: `{"id": "gpt-6.3-astra", "providerID": "openai", "variant": "medium"}`
+
+Source: recorded trials. First and final passes use scheduled tasks as the denominator. Tokens include repairs and exclude unknown usage. Defect counts measure separate seeded regressions.
 
 | Study | Task | Language | Model | Planned | First | Final | Retries | Rejected | Hidden failures | Timeouts | No response | Unknown usage | Input | Output | Reasoning | Missed defects |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -150,6 +154,14 @@ Source: historical. First and final passes use scheduled tasks as the denominato
 | frontend-search-matrix | publish | typescript | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3430 | 44 | 16 |  |
 | frontend-search-matrix | publish | valen | 1 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 5273 | 57 | 67 |  |
 | frontend-search-matrix | publish | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3452 | 30 | 16 |  |
+| ledger-author | batch | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4768 | 2158 | 250 | 2/28 |
+| ledger-author | batch | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 592 | 336 | 0/28 |
+| ledger-author | batch | rust | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 1938 | 224 | 2/28 |
+| ledger-author | batch | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4666 | 514 | 243 | 0/28 |
+| ledger-author | batch | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4772 | 2108 | 39 | 2/28 |
+| ledger-author | batch | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4662 | 552 | 56 | 0/28 |
+| ledger-author | batch | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4766 | 2110 | 15 | 2/28 |
+| ledger-author | batch | verus | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4668 | 514 | 67 | 0/28 |
 | native-transfer-maintenance | overflow | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4200 | 56 | 7 |  |
 | native-transfer-maintenance | overflow | verus | 1 | 2 | 0 | 0 | 2 | 0 | 0 | 2 | 2 | 2 | 4194 | 48 | 22 |  |
 | native-transfer-maintenance | refactor | gilt | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4288 | 77 | 18 |  |

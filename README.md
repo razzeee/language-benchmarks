@@ -54,7 +54,7 @@ The report and dashboard prefer `kernels.json` for Fannkuch and `log.json` for l
 
 ## Agent evidence
 
-`python3 agents.py --evidence PATH agents.json` reads the six archived study directories. `--trials FILE` accepts normalized observations like this:
+`python3 agents.py --evidence PATH agents.json` reads the six archived study directories and the optional `ledger-author` study. `--trials FILE` accepts normalized observations like this:
 
 ```json
 {"trials":[{"study":"maintenance","task":"publish","model":"model and settings","language":"rust","id":"1","turns":[{"outcome":"public-fail","tokens":null},{"outcome":"pass","tokens":{"input":630,"output":40,"reasoning":12,"cache":{"read":0,"write":0}}}],"faults":{"inactive":"caught","stale":"missed"}}]}
@@ -62,4 +62,12 @@ The report and dashboard prefer `kernels.json` for Fannkuch and `log.json` for l
 
 Record every scheduled trial, including failed requests. Outcomes are `pass`, `public-fail`, `hidden-fail`, `timeout`, `transport` or `missing`. Use `null` for incomplete token usage. Every turn after the first counts as a requested repair. No response combines transport and missing outcomes. Timeouts stay separate. A missed defect means the agent's checks accepted a seeded regression. Use an empty faults object when no mutation audit ran.
 
-The archive contains 80 trials and 85 requests. Two Verus grading timeouts preceded failed repair requests. The unchanged proposals passed later rechecks. One gilt web request received no response. The original outcomes remain in the data. Compare only matched tasks and protocols. For new trials, freeze the model, settings, task text, allowed context, grading rules, repair budget and defect set before collecting responses. The importer does not call a model.
+The original archive contains 80 trials and 85 requests. Two Verus grading timeouts preceded failed repair requests. The unchanged proposals passed later rechecks. One gilt web request received no response. The original outcomes remain in the data. Compare only matched tasks and protocols. For new trials, freeze the model, settings, task text, allowed context, grading rules, repair budget and defect set before collecting responses. The importer does not call a model.
+
+### Batch ledger
+
+The [protocol](results/ledger-protocol.json) schedules two fresh trials per language for GPT-6.3 Astra and GPT-6.2 Sol at medium reasoning. Each session has no tools and a 180 second deadline. A public rejection allows one repair. Hidden checks never supply feedback.
+
+Each model writes five expressions and their checks. A supplied batch sum feeds a transfer with a fee, sequence number, revocation and freeze flags. The implementation must reject empty batches, allow funded nonempty batches of zeros and preserve all four fields on rejection. The independent oracle checks 1,648 transitions drawn from 106 traces. The runner supplies each starting state.
+
+gilt and Verus prove the submitted checks over scalar inputs. Rust tests and Blood's finite model use up to 24 cases chosen by the author. Those cases cost output tokens. After checking the reference, the runner substitutes 14 faulty implementations per solution. A miss means the submitted checks accepted that substitution. A clean audit cannot establish that the checks cover every requirement. The protocol measures constrained expression writing and excludes the supplied batch fold, scaffolding and verifier setup.

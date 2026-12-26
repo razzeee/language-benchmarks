@@ -146,7 +146,10 @@ function switchView(next) {
     entries(groups[view]).map(([id, g]) => [id, g.name]),
     {
       local: "publish",
-      agents: Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
+      agents: Object.keys(trials).find((k) => {
+        const [study, , model] = JSON.parse(k);
+        return study === "ledger-author" && model.id === "gpt-6.3-astra";
+      }) ?? Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
     }[view],
   );
   switchTask();

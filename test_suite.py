@@ -168,6 +168,13 @@ def trial(*states):
 
 
 class Agents(unittest.TestCase):
+    def test_matched_models_stay_separate(self):
+        a = dict(trial("pass"), model={"id": "astra", "variant": "medium"})
+        b = dict(trial("hidden-fail"), model={"id": "sol", "variant": "medium"}, faults={})
+        rows = aggregate([a, b])
+        self.assertEqual([r["final_pass"] for r in rows], [1, 0])
+        self.assertEqual([r["defects"] for r in rows], [2, 0])
+
     def test_repairs(self):
         t = trial("public-fail", "hidden-fail", "pass")
         t["turns"][2]["tokens"] = {"input": 20, "output": 12, "reasoning": 3}
