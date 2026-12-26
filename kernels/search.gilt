@@ -1,0 +1,25 @@
+program {
+    let count = arg_is(1, "-c");
+    let numbered = arg_is(1, "-n");
+    files(3) {
+        let hits = 0;
+        matching(2) {
+            if count {
+                hits = hits + 1;
+            } else {
+                if numbered {
+                    path;
+                    write(":");
+                    write(line_number);
+                    write(":");
+                }
+                emit;
+            }
+        }
+        if hits > 0 {
+            path;
+            write(":");
+            print(hits);
+        }
+    }
+}

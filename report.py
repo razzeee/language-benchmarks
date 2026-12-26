@@ -44,6 +44,9 @@ def load_results(directory):
         return json.loads((directory / f"{name}.json").read_text())
 
     local = read("local")
+    for name in ("search", "stream", "million", "catalog"):
+        if (directory / f"{name}.json").exists():
+            local[name] = read(name)
     if (directory / "loops.json").exists():
         local["loops"] = read("loops")
     if (directory / "kernels.json").exists():
@@ -98,9 +101,10 @@ def report(local, grep, agent, published, scale):
             summary = verify(row, suite["rounds"])
             if not policy and row["status"] == "no-adapter" and lang != "gilt":
                 continue
+            label = "gilt native" if lang == "gilt" else lang
             rows.append(
                 [
-                    lang,
+                    label,
                     row["status"],
                     *(
                         phase(summary, k)
@@ -119,7 +123,7 @@ def report(local, grep, agent, published, scale):
             if summary:
                 costs.append(
                     [
-                        lang,
+                        label,
                         phase(summary, "check_edit", stat="p95"),
                         phase(summary, "compile_clean", stat="p95"),
                         phase(summary, "execute", stat="p95"),
@@ -247,6 +251,71 @@ def report(local, grep, agent, published, scale):
             ]
         )
     yield from table(["Tool", "Status", "Median", "p95", "Peak RSS KiB"], rows)
+    for key, heading, note in (
+        (
+            "search",
+            "General search",
+            "gilt uses one worker and PCRE2 or literal search. In mt cases rivals choose their worker count. Compiler inputs use Blood 0.0.21.",
+        ),
+        (
+            "stream",
+            "JSON traversal",
+            "Each invocation traverses the document three times. The oracle checks counts, decoded string hashes and number bits.",
+        ),
+    ):
+        if key not in local:
+            continue
+        yield f"## {heading}"
+        yield ""
+        yield note
+        yield ""
+        rows = []
+        for task, group in local[key]["groups"].items():
+            for name, row in group["rows"].items():
+                summary = verify(row, group["rounds"])
+                rows.append(
+                    [
+                        task,
+                        name,
+                        phase(summary, "execute"),
+                        phase(summary, "execute", stat="p95"),
+                        phase(summary, "execute", "max_rss_kib"),
+                    ]
+                )
+        yield from table(
+            ["Task", "Target", "Median ms", "p95 ms", "Peak KiB, median"], rows
+        )
+    if "million" in local:
+        m = local["million"]
+        yield "## Incremental type checking"
+        yield ""
+        yield f"{m['lines']:,} lines in {m['files']:,} files. One cold run took {m['cold_ms']:.2f} ms. Peak RSS was {m['peak_kib']:,} KiB. Warm edits use explicit notifications. Proof and code generation are excluded."
+        yield ""
+        yield from table(
+            ["Edit", "Median ms", "p95 ms"],
+            (
+                [k, round(s["median"], 4), round(s["p95"], 4)]
+                for k, s in m["summary_ms"].items()
+            ),
+        )
+    if "catalog" in local:
+        yield "## Imported Blood receipts"
+        yield ""
+        yield "These [upstream measurements](catalog.json) ran on separate hardware. Each row below counts whole invocations across the version's timing documents."
+        yield ""
+        rows = []
+        for version, docs in local["catalog"]["versions"].items():
+            arms = [a for d in docs for a in d["arms"]]
+            rows.append(
+                [
+                    version,
+                    len(docs),
+                    sum(bool(d["checked"] and d["parity"]) for d in docs),
+                    len(arms),
+                    sum(bool(a["noisy"]) for a in arms),
+                ]
+            )
+        yield from table(["Version", "Documents", "Parity", "Commands", "Noisy"], rows)
     if aggregate(agent["trials"]) != agent["summary"]:
         raise ValueError("incorrect agent totals")
     yield "## Recorded agent trials"

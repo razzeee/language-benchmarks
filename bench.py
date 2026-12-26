@@ -26,6 +26,12 @@ POLICY = {
         "out/program",
         "out/program",
     ),
+    "gilt-wasm": (
+        "gilt samples policy.gilt",
+        GILT + " wasm --out out",
+        "node host.mjs",
+        "out/program.wasm host.mjs",
+    ),
     "gilt-js": (
         "gilt samples policy.gilt",
         GILT + " web --out out",
@@ -95,13 +101,13 @@ def write_files(directory, files):
             file.write_text(text)
 
 
-def measure(directory, command, data=b"", expected=None):
+def measure(directory, command, data=b"", expected=None, *, unordered=False):
     elapsed = peak = 0
-    for step in command.split(";"):
+    for step in command.split(";") if isinstance(command,str) else [command]:
         with tempfile.NamedTemporaryFile() as rss:
             start = time.perf_counter_ns()
             child = subprocess.Popen(
-                ["/usr/bin/time", "-f", "%M", "-o", rss.name, *step.split()],
+                ["/usr/bin/time", "-f", "%M", "-o", rss.name, *(step.split() if isinstance(step,str) else step)],
                 cwd=directory,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -120,6 +126,8 @@ def measure(directory, command, data=b"", expected=None):
                     f"{step}: {(stderr + stdout).decode(errors='replace')[-750:]}"
                 )
             peak = max(peak, int(rss.read()))
+    if unordered:
+        stdout = b"".join(sorted(stdout.splitlines(keepends=True)))
     if expected is not None and stdout != expected:
         raise ValueError(
             f"{command}: output mismatch {digest(stdout)} != {digest(expected)}"

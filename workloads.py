@@ -94,6 +94,10 @@ def policy(lang, edit=False):
             "ensures result == (active && (epoch == ticket));\n{ " + expr + " }\n"
         )
         files = {"policy.gilt": src, "trusted.json": json.dumps(CONTRACT)}
+        if lang == "gilt-wasm":
+            files["host.mjs"] = policy("blood-wasm", edit)["host.mjs"].replace(
+                "policy.wasm", "out/program.wasm"
+            )
         if lang == "gilt-js":
             files["host.mjs"] = (
                 "import {publish} from './out/program.mjs';\n"

@@ -4,9 +4,12 @@ const [local, log, agents, published, scale] = JSON.parse(
 );
 const names = {
   gilt: "gilt",
+  "gilt-pcre2": "gilt search",
+  simdjson: "simdjson",
   "gilt-verified": "gilt verified",
   "gilt-runtime": "gilt runtime",
   "gilt-js": "gilt JS",
+  "gilt-wasm": "gilt Wasm",
   "gilt-web": "gilt web",
   "gilt-fixed": "gilt fixed",
   cpp: "C++",
@@ -35,7 +38,7 @@ const text = (s) =>
 const fmt = (n) =>
   n.toLocaleString("en-US", { maximumFractionDigits: n > 0 && n < 1 ? 4 : 2 });
 const entries = Object.entries;
-const webTargets = new Set(["blood-wasm", "gilt-js", "typescript", "elm"]);
+const webTargets = new Set(["blood-wasm", "gilt-js", "gilt-wasm", "typescript", "elm"]);
 const phases = {
   execute: "Execution",
   compile_clean: "Clean build",
@@ -94,11 +97,34 @@ for (const group of scale.results) {
     note: "Each checker rejected an undefined name in the last function. Checks exclude proof.",
   };
 }
+for (const [suite, prefix] of [["search", "Search"], ["stream", "JSON"]]) {
+  for (const [task, group] of entries(local[suite]?.groups ?? {})) {
+    localGroups[suite + task] = {
+      name: `${prefix} / ${task.replaceAll("_", " ")}`,
+      rows: group.rows,
+      note: suite === "stream"
+        ? `${local.stream.iterations} passes per run. Counts, decoded string hashes and number bits checked against Python.`
+        : `gilt uses one worker with PCRE2 or literal search. ${task.includes("_mt") ? "Rivals choose their worker count." : "All tools use one worker."} Compiler files come from Blood 0.0.21.`,
+    };
+  }
+}
+if (local.million) {
+  const m = local.million;
+  localGroups.million = {
+    name: "Million-line workspace",
+    note: `${fmt(m.lines)} lines, ${fmt(m.files)} files. Cold: ${fmt(m.cold_ms)} ms, ${fmt(m.peak_kib)} KiB peak. Each bar is a different edit in the same warm gilt type checker. Explicit notifications, no proof or build.`,
+    rows: Object.fromEntries(entries(m.samples_ms).map(([id, samples]) => [id, {
+      summary: {check_edit: {ms: m.summary_ms[id]}},
+      samples: samples.map(ms => ({check_edit: {ms}})),
+      command: "gilt workspace modules.json",
+    }])),
+  };
+}
 const trials = {};
 for (const a of agents.summary) {
   const key = JSON.stringify([a.study, a.task, a.model]);
   trials[key] ??= {
-    name: `${title(a.task)} / ${title(a.study)} / ${a.model.id ?? JSON.stringify(a.model)}`,
+    name: `${a.study === "escrow-author" ? "" : "Archive / "}${title(a.task)} / ${title(a.study)} / ${a.model.id ?? JSON.stringify(a.model)}`,
     rows: {},
   };
   trials[key].rows[a.language] = a;
@@ -118,7 +144,19 @@ for (const r of published.wasm.rows)
     note: "Compressed module size for six workloads.",
     unit: "bytes",
   });
+for (const [version, docs] of entries(local.catalog?.versions ?? {}).reverse()) {
+  for (const doc of docs) {
+    targets.push({
+      name: `${version} / ${doc.file.split("/").pop().replace(".json", "")} / ${doc.path.join(" / ")}`,
+      rows: Object.fromEntries(doc.arms.map((a, i) => [`${i + 1}. ${a.name}${a.noisy ? " (noisy)" : ""}${a.disqualified ? " (disqualified)" : ""}`, a.ms])),
+      note: `Imported Blood receipt. Whole invocation. Output parity: ${!doc.checked ? "unchecked" : doc.parity ? "passed" : "failed"}.`,
+      unit: "ms",
+      invocation: true,
+    });
+  }
+}
 const groups = { local: localGroups, agents: trials, published: targets };
+const targetName = (id) => id === "gilt" && view === "local" ? "gilt native" : title(id);
 let view = "local",
   platform = "all",
   current,
@@ -139,7 +177,7 @@ function switchView(next) {
   $("subtitle").textContent = {
     local: "",
     agents: `${agents.trials.length} archived trials. Compare matching tasks and model settings.`,
-    published: `Blood ${published.version} timings and ${published.wasm.blood} Wasm sizes. Published on separate hardware.`,
+    published: "Blood results come from separate hardware. Imported timings include all passes in each command.",
   }[view];
   options(
     $("task"),
@@ -148,7 +186,7 @@ function switchView(next) {
       local: "publish",
       agents: Object.keys(trials).find((k) => {
         const [study, , model] = JSON.parse(k);
-        return study === "ledger-author" && model.id === "gpt-6.3-astra";
+        return study === "escrow-author" && model.id === "gpt-6.3-astra";
       }) ?? Object.keys(trials).find((k) => JSON.parse(k)[1] === "transfer"),
     }[view],
   );
@@ -162,7 +200,7 @@ function switchTask() {
     for (const [key, label] of entries(phases)) {
       if (!Object.values(current.rows).some((r) => r.summary?.[key])) continue;
       items.push([key, label]);
-      if (!key.endsWith("_bytes"))
+      if (!key.endsWith("_bytes") && Object.values(current.rows).some(r => r.summary?.[key]?.max_rss_kib))
         items.push([key + ":rss", label + " peak RAM"]);
     }
   } else if (view === "agents") {
@@ -173,7 +211,7 @@ function switchTask() {
     );
   } else
     items = [
-      ["published", current.unit === "ms" ? "Time per pass" : "Gzip size"],
+      ["published", current.invocation ? "Time per invocation" : current.unit === "ms" ? "Time per pass" : "Gzip size"],
     ];
   options($("metric"), items, $("metric").value);
   $("metric").disabled = items.length === 1;
@@ -210,7 +248,7 @@ function switchMetric() {
   );
   compare(targets);
   for (const [id, r] of targets) {
-    const base = { id, label: title(id), raw: r };
+    const base = { id, label: targetName(id), raw: r };
     if (view === "local") {
       const summary = r.summary?.[key];
       if (!summary) {
@@ -309,7 +347,7 @@ function highlight(row) {
     rivals.find((x) => x.id.startsWith("gilt")) ??
     rivals[0];
   const value = (r) => `${fmt(r.value)}${unit ? " " + unit : ""}`;
-  const name = current.name.split(" / ")[0];
+  const name = current.invocation ? current.name.split(" / ")[1] : current.name.split(" / ")[0];
   const measurement = $("measure")
     .textContent.toLowerCase()
     .replace("ram", "RAM");
@@ -383,7 +421,7 @@ function compare(targets) {
     );
   const headers = ["Target"];
   const lines = participants.map(
-    ([id]) => `<th scope="row">${text(title(id))}</th>`,
+    ([id]) => `<th scope="row">${text(targetName(id))}</th>`,
   );
   const sortKeys = new Map();
   function column(label, values, unit = "", numbers = values) {
@@ -423,7 +461,7 @@ function compare(targets) {
         const s = r.summary?.[key];
         if (!s) return null;
         if (size) return s.median / 1024;
-        return rss ? s.max_rss_kib.median / 1024 : s.ms.median;
+        return rss ? (s.max_rss_kib ? s.max_rss_kib.median / 1024 : null) : s.ms.median;
       });
       const label = rss
         ? `${key === "compile_clean" ? "Build" : key === "execute" ? "Run" : phases[key]} RAM`
@@ -442,7 +480,7 @@ function compare(targets) {
         participants.map(([id, r]) =>
           !r.summary.compile_clean
             ? null
-            : ["gilt", "gilt-js", "verus"].includes(id)
+            : ["gilt", "gilt-js", "gilt-wasm", "verus"].includes(id)
               ? "Yes"
               : "No",
         ),
@@ -575,7 +613,7 @@ function detail() {
       : JSON.stringify(r.model);
   } else {
     const other = rows.find((x) => x !== row);
-    facts.push(
+    if (other) facts.push(
       [other.label, `${fmt(other.value)} ${unit}`],
       ["Relative to " + other.label, `${fmt(row.value / other.value)}×`],
     );

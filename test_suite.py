@@ -10,6 +10,7 @@ from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import PATTERN, make_log
 from dashboard import build
+from json_stream import oracle
 from loops import SOURCE, compare
 from report import verify
 from scale import FUNCTIONS, sources
@@ -17,6 +18,12 @@ from workloads import corpus, policy
 
 
 class Benchmarks(unittest.TestCase):
+    def test_json_event_oracle(self):
+        result = oracle(b'{"x":-0,"x":"\\ud83d\\ude00"}', 1)
+        self.assertIn(b"keys=2 strs=1 nums=1", result)
+        self.assertIn(b"key_bytes=2 str_bytes=4", result)
+        self.assertIn(b"num_bits_sum=8000000000000000", result)
+
     def test_dashboard(self):
         page = build(ROOT / "results")
         for marker in [

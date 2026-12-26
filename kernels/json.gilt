@@ -1,0 +1,46 @@
+program {
+    let runs = arg(2);
+    let n[9];
+    let keys = 0;
+    let strings = 0;
+    let kh = 0;
+    let sh = 0;
+    let bits = 0;
+    document(1) {
+        let i = 0;
+        while i < runs {
+            json {
+                if json_kind <= 8 {
+                    n[json_kind] = n[json_kind] + 1;
+                    if json_kind == 3 {
+                        keys = keys + json_size;
+                        kh = wrapping_add(kh, json_hash);
+                    }
+                    if json_kind == 4 {
+                        strings = strings + json_size;
+                        sh = wrapping_add(sh, json_hash);
+                    }
+                    if json_kind == 5 {
+                        bits = wrapping_add(bits, json_bits);
+                    }
+                }
+            }
+            i = i + 1;
+        }
+    }
+    write("iters="); write(runs);
+    write(" objs="); write(n[1]);
+    write(" arrs="); write(n[2]);
+    write(" keys="); write(n[3]);
+    write(" strs="); write(n[4]);
+    write(" nums="); write(n[5]);
+    write(" trues="); write(n[6]);
+    write(" falses="); write(n[7]);
+    write(" nulls="); write(n[8]);
+    write(" key_bytes="); write(keys);
+    write(" str_bytes="); write(strings);
+    write(" key_hash="); hex(kh);
+    write(" str_hash="); hex(sh);
+    write(" num_bits_sum="); hex(bits);
+    print("");
+}

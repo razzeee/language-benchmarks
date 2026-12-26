@@ -50,11 +50,30 @@ The program initializes the selected prefix with ascending indices, reverses it 
 
 The report and dashboard prefer `kernels.json` for Fannkuch and `log.json` for log search when present. Each includes fresh competitor measurements. The earlier `grep.json` predates gilt's runtime mode. The gilt compiler uses GCC with `-O1` for the policy runner and `-O2` for runtime programs. Both use `-pipe -s`. The resulting binaries omit symbol tables. Other compilers use their recorded flags, so artifact sizes reflect those choices too.
 
-`blood.py targets` extracts 25 runtime comparisons from [Blood's pinned receipts](https://github.com/anomalyco/blood-benchmarks/tree/a093f1b164ce82a11b5e2d418816631dace3a19e/results/v0.0.17) and three gzip sizes from [the site's WebAssembly data](https://github.com/anomalyco/blood/blob/v0.0.21/site/wasm-sizes.json). These are reference values. Only the 50 MB regex case was rerun locally among those 25 comparisons.
+`blood.py targets` extracts 25 runtime comparisons from [Blood's pinned receipts](https://github.com/anomalyco/blood-benchmarks/tree/a093f1b164ce82a11b5e2d418816631dace3a19e/results/v0.0.17) and three gzip sizes from [the site's WebAssembly data](https://github.com/anomalyco/blood/blob/v0.0.21/site/wasm-sizes.json). Those timings are per pass. The [full catalog](results/catalog.json) records whole commands, including noisy and disqualified rows. An unchecked result has no confirmed output parity.
+
+## Additional local runs and upstream receipts
+
+Use an unmodified [benchmark checkout](https://github.com/anomalyco/blood-benchmarks/tree/0e90979cd3e180ba52350dc0aea21c9154237f90) at `UPSTREAM` and Blood 0.0.21 sources at `BLOOD_SRC`. Run these before generating the report and dashboard:
+
+```sh
+python3 catalog.py "$UPSTREAM" run/catalog.json
+python3 search.py "$BLOOD_SRC" run/search.json
+python3 million.py run/million.json
+python3 json_stream.py "$JSON_DIR" run/stream.json
+```
+
+The catalog imports published observations. Local general search needs `bgrep`, `rg` and PCRE2 development files. It checks every output line and ignores traversal order for directories. The `mt` workloads allow rivals to choose their worker count. gilt uses one worker. The compiler source snapshot differs from the original 0.0.17 run.
+
+For JSON, follow the [upstream setup](https://github.com/anomalyco/blood-benchmarks/blob/0e90979cd3e180ba52350dc0aea21c9154237f90/benches/json/run.sh). Put the four pinned corpora and the `blood-json-rel` executable renamed to `blood-json`, `go-json` and `simdjson-bench` in `JSON_DIR`. The runner checks corpus hashes and compares three traversals against a Python oracle. It measures event traversal only. gilt loads the whole input, then parses events in C. The results exclude DOM construction and typed decoding.
+
+The workspace test creates 90 chains of 50 files each. It measures one cold type check, then times notifications through receipt of each response. File writes, proofs and builds are outside those edit timings. Breaking a signature blocks 49 dependents. Restoration checks the entire chain. This is a separate workload from Blood's compile-scale suite.
 
 ## Agent evidence
 
-`python3 agents.py --evidence PATH agents.json` reads the six archived study directories and the optional `ledger-author` study. `--trials FILE` accepts normalized observations like this:
+The [escrow protocol](results/escrow-protocol.json) adds 16 trials. Each model supplied three expressions and checks in one response. The grader replayed 737 hidden transitions and substituted 18 defects per passing solution. Two responses needed a scope or format repair. All 16 eventually passed. The two repetitions per model and language give little evidence about failure rates on unrestricted code changes.
+
+`python3 agents.py --evidence PATH agents.json` reads the six archived study directories and the optional `ledger-author` and `escrow-author` studies. `--trials FILE` accepts normalized observations like this:
 
 ```json
 {"trials":[{"study":"maintenance","task":"publish","model":"model and settings","language":"rust","id":"1","turns":[{"outcome":"public-fail","tokens":null},{"outcome":"pass","tokens":{"input":630,"output":40,"reasoning":12,"cache":{"read":0,"write":0}}}],"faults":{"inactive":"caught","stale":"missed"}}]}
