@@ -22,6 +22,12 @@ The public CI job checks the recorded source, contract and module hashes. It tes
 
 ## Reproduce a run
 
+For the basic publication check, run `python3 smoke.py --gilt-root ../gilt`
+with your compiler checkout. This builds the locked release, records its
+Git revision, tracked change status and binary hash, then runs the existing
+benchmark. All four languages must match every input in all three rounds.
+Use `--output FILE` for a new receipt or read the temporary path it prints.
+
 Use Linux x86-64 with Python 3.11 or newer and GNU time at `/usr/bin/time`. The C Fannkuch build requires x86-64-v3. Put the compilers you want to test on `PATH`. See [the recorded tools and commands](results/local.json) for versions and flags. The Python scripts use the standard library. The first run downloads pinned files from GitHub and verifies their SHA-256 digests before use. Review upstream sources before executing them. Temporary directories isolate builds but provide no sandbox.
 
 ```sh
