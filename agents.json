@@ -1,0 +1,3661 @@
+{
+  "schema": 1,
+  "source": "historical",
+  "summary": [
+    {
+      "study": "bend-author",
+      "task": "search",
+      "language": "bend+lean",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5063,
+        "output": 732,
+        "reasoning": 39,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 24,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-model",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4204,
+        "output": 62,
+        "reasoning": 18,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-plain",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4208,
+        "output": 61,
+        "reasoning": 26,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-model",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4340,
+        "output": 38,
+        "reasoning": 22,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-plain",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4342,
+        "output": 38,
+        "reasoning": 18,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-model",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4314,
+        "output": 30,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-plain",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4308,
+        "output": 34,
+        "reasoning": 19,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-model",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4286,
+        "output": 74,
+        "reasoning": 21,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-plain",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4284,
+        "output": 74,
+        "reasoning": 18,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "blood",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5501,
+        "output": 1672,
+        "reasoning": 46,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 28,
+      "missed_defects": 0
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5608,
+        "output": 1880,
+        "reasoning": 46,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 28,
+      "missed_defects": 2
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4860,
+        "output": 507,
+        "reasoning": 63,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 28,
+      "missed_defects": 0
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "blood",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4781,
+        "output": 586,
+        "reasoning": 36,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 16,
+      "missed_defects": 2
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "gilt",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4551,
+        "output": 284,
+        "reasoning": 29,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 16,
+      "missed_defects": 0
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4786,
+        "output": 624,
+        "reasoning": 46,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 16,
+      "missed_defects": 2
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4555,
+        "output": 284,
+        "reasoning": 33,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 16,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "elm",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3442,
+        "output": 72,
+        "reasoning": 35,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "gilt-web",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3458,
+        "output": 36,
+        "reasoning": 8,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "mojo",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3440,
+        "output": 38,
+        "reasoning": 20,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "roc",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3468,
+        "output": 66,
+        "reasoning": 95,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3442,
+        "output": 64,
+        "reasoning": 17,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "typescript",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3462,
+        "output": 52,
+        "reasoning": 16,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "valen",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 0,
+      "final_pass": 0,
+      "turns": 4,
+      "repair_requests": 2,
+      "rejected": 4,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 7166,
+        "output": 104,
+        "reasoning": 99,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3492,
+        "output": 36,
+        "reasoning": 7,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "elm",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3408,
+        "output": 68,
+        "reasoning": 36,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "gilt-web",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 1,
+      "final_pass": 1,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 1,
+      "timeouts": 0,
+      "unknown_usage": 1,
+      "known_tokens": {
+        "input": 1709,
+        "output": 15,
+        "reasoning": 9,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "mojo",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3408,
+        "output": 34,
+        "reasoning": 17,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "roc",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3434,
+        "output": 60,
+        "reasoning": 93,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "rust",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3412,
+        "output": 58,
+        "reasoning": 8,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "typescript",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3430,
+        "output": 44,
+        "reasoning": 16,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "valen",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 1,
+      "final_pass": 2,
+      "turns": 3,
+      "repair_requests": 1,
+      "rejected": 1,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5273,
+        "output": 57,
+        "reasoning": 67,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 3452,
+        "output": 30,
+        "reasoning": 16,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "gilt",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4200,
+        "output": 56,
+        "reasoning": 7,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 0,
+      "final_pass": 0,
+      "turns": 4,
+      "repair_requests": 2,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 2,
+      "timeouts": 2,
+      "unknown_usage": 2,
+      "known_tokens": {
+        "input": 4194,
+        "output": 48,
+        "reasoning": 22,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "gilt",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4288,
+        "output": 77,
+        "reasoning": 18,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4262,
+        "output": 60,
+        "reasoning": 7,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 0,
+      "missed_defects": 0
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "blood",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4872,
+        "output": 645,
+        "reasoning": 26,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 24,
+      "missed_defects": 2
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "gilt-web",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4747,
+        "output": 555,
+        "reasoning": 27,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 24,
+      "missed_defects": 0
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "typescript",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 5028,
+        "output": 1258,
+        "reasoning": 24,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 24,
+      "missed_defects": 2
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "verus",
+      "model": {
+        "id": "gpt-6.2-astra",
+        "providerID": "openai",
+        "variant": "medium"
+      },
+      "scheduled": 2,
+      "first_pass": 2,
+      "final_pass": 2,
+      "turns": 2,
+      "repair_requests": 0,
+      "rejected": 0,
+      "hidden_fail": 0,
+      "no_response": 0,
+      "timeouts": 0,
+      "unknown_usage": 0,
+      "known_tokens": {
+        "input": 4730,
+        "output": 575,
+        "reasoning": 22,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "defects": 24,
+      "missed_defects": 0
+    }
+  ],
+  "trials": [
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "elm",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-elm",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1705,
+            "output": 34,
+            "reasoning": 14,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-typescript",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1717,
+            "output": 22,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-proof-web",
+      "turns": [
+        {
+          "outcome": "transport",
+          "tokens": null,
+          "grade_sha256": "3655ddaa08c4c52c359393716dcd31311909b840181d93ebc4228de73a3ac6b2"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-rust",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1706,
+            "output": 30,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-verus",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1726,
+            "output": 15,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "roc",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-roc",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1717,
+            "output": 30,
+            "reasoning": 32,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "9801980f2653781fd10d3a69943b759004559ff653e83f83af3cd5a0ac980ff1"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "mojo",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-mojo",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1703,
+            "output": 17,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "valen",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-valen",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1725,
+            "output": 17,
+            "reasoning": 26,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "elm",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-elm",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1720,
+            "output": 36,
+            "reasoning": 16,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-typescript",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1730,
+            "output": 26,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-proof-web",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1729,
+            "output": 17,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-rust",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1721,
+            "output": 32,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-verus",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1748,
+            "output": 19,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "roc",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-roc",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1734,
+            "output": 32,
+            "reasoning": 73,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "9801980f2653781fd10d3a69943b759004559ff653e83f83af3cd5a0ac980ff1"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "mojo",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-mojo",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1720,
+            "output": 19,
+            "reasoning": 12,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "valen",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-valen",
+      "turns": [
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 1742,
+            "output": 19,
+            "reasoning": 16,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "24c535e360bff3164006966b89af201de853eafc3ddfc0c0ed0458bfd3ecb297"
+        },
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 1840,
+            "output": 33,
+            "reasoning": 34,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "16bf3a91903529f3e04e1b90f37ca794e4e02549f0747c637d6da5d54e3afbb5"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "elm",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-elm",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1703,
+            "output": 34,
+            "reasoning": 22,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-typescript",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1713,
+            "output": 22,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-proof-web",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1709,
+            "output": 15,
+            "reasoning": 9,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-rust",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1706,
+            "output": 28,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-verus",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1726,
+            "output": 15,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "roc",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-roc",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1717,
+            "output": 30,
+            "reasoning": 61,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "9801980f2653781fd10d3a69943b759004559ff653e83f83af3cd5a0ac980ff1"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "mojo",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-mojo",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1705,
+            "output": 17,
+            "reasoning": 9,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "publish",
+      "language": "valen",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-valen",
+      "turns": [
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 1725,
+            "output": 17,
+            "reasoning": 15,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "24c535e360bff3164006966b89af201de853eafc3ddfc0c0ed0458bfd3ecb297"
+        },
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1823,
+            "output": 23,
+            "reasoning": 26,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "elm",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-elm",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1722,
+            "output": 36,
+            "reasoning": 19,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-typescript",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1732,
+            "output": 26,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-proof-web",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1729,
+            "output": 19,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-rust",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1721,
+            "output": 32,
+            "reasoning": 9,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-verus",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1744,
+            "output": 17,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "roc",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-roc",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1734,
+            "output": 34,
+            "reasoning": 22,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "9801980f2653781fd10d3a69943b759004559ff653e83f83af3cd5a0ac980ff1"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "mojo",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-mojo",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 1720,
+            "output": 19,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e51108e76356b1ce98dbee697885e0d3358da07476d6ad276ad70ae2d55a6848"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "frontend-search-matrix",
+      "task": "pending",
+      "language": "valen",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-valen",
+      "turns": [
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 1744,
+            "output": 19,
+            "reasoning": 12,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "24c535e360bff3164006966b89af201de853eafc3ddfc0c0ed0458bfd3ecb297"
+        },
+        {
+          "outcome": "public-fail",
+          "tokens": {
+            "input": 1840,
+            "output": 33,
+            "reasoning": 37,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "16bf3a91903529f3e04e1b90f37ca794e4e02549f0747c637d6da5d54e3afbb5"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2157,
+            "output": 17,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e32a8825c497287b81e05ac4fd33d913a826b0672f7d488fd9fcc48c8a44a0c2"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-publish-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2159,
+            "output": 15,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "948f1a67ef16e4dbcab34df35feacd4d6afebdb567c8902d3ef8a511ed0bbb2d"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2168,
+            "output": 19,
+            "reasoning": 14,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "a4b43c157662417807e8dd9f0cb1f6c4531cf2cb7cba87f6cc099bdef9e20db2"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-pending-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2170,
+            "output": 19,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "9618878ebedcfc1e1ffcbd00491da575b5e5d60c8f88347225f5a18b5e0203c7"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-overflow-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2105,
+            "output": 30,
+            "reasoning": 14,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "62d1b016f5c82346a3259be9cef5cc07e17f7782ffb4452608f2f893f51e48e2"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-overflow-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2103,
+            "output": 31,
+            "reasoning": 10,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "1e288e1f641fafaba1e5b740da6b9a7a1e32b19e7ea19c18732debe22849809c"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-refactor-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2143,
+            "output": 37,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "aecce8e17f54cddee3a86cc0a1eab65fffb5116e65cfba27cec7e40bd7eec63d"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0-refactor-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2141,
+            "output": 37,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "5e96f9d074169f804179954fd951b559c23cf99906d9fda9397dea45f5949814"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2155,
+            "output": 15,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "7e766d412e9feb242cddce7d4b1589dfe321296ff40eaaa66fbaf9847c86bcc7"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "publish",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-publish-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2151,
+            "output": 17,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "f47ae733b76ec34879ebbceb7e9d697a17a5115fa15f79515b91aed76815b2ba"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2172,
+            "output": 19,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "7c7d87eca0a3287db7ea58a49e3bfcd2a0ce28c138e61cbb7ce5cf976f790142"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "pending",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-pending-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2172,
+            "output": 19,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "95b64c3b6e9db970a5bae070457e2f6eb3966c729f1a49ed0da3125fed8082c4"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-overflow-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2101,
+            "output": 31,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "642b7b1836e87e6612f407350a00ce48834da0f4e507158a08366f9a19a6f70f"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "overflow",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-overflow-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2103,
+            "output": 31,
+            "reasoning": 12,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "7a6407d9711ddfc6265d79a94a6a13a7744f3e506ccb0accd5570d053b76f71b"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-plain",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-refactor-plain",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2143,
+            "output": 37,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "6063e81f4482808ab24bfa549077d27538e79816f95843be63084d53889d7b90"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "blood-maintenance",
+      "task": "refactor",
+      "language": "blood-model",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1-refactor-model",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2143,
+            "output": 37,
+            "reasoning": 10,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "74ac196bc678a739bbeb9c011c0143363f88a5b6fe7a971c07fe80d239522bac"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-lang-overflow-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2100,
+            "output": 27,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "76a7295703343f766a82fdea8c0649d865b18a2f60c79e76d0dcf218ad8b9b24"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-lang-overflow-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2100,
+            "output": 29,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "34d7925513081c01bbb864d43daff627c8b1daaef7d08873c655715cf830df9c"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-lang-refactor-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2145,
+            "output": 38,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "2a3bd82aafcb778829438b22e22a2ee417552bc39ede480b37ec292fa4ed1b9a"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-lang-refactor-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2143,
+            "output": 39,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "aa518d0de042e8fbcf8b2360352e52c7ece21ed538002f4a0b5c9d40654f86c2"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-overflow-0",
+      "turns": [
+        {
+          "outcome": "timeout",
+          "tokens": {
+            "input": 2098,
+            "output": 24,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "3335f0a3683699115fd4507ee3f08ea21cc2549adf9f1fcb4c033f36a520075a"
+        },
+        {
+          "outcome": "transport",
+          "tokens": null,
+          "grade_sha256": "0bf4fcb31333f5579aea0054aab7309986bc0f00fdf5e7db8c608d20a3953bfe"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "overflow",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-overflow-1",
+      "turns": [
+        {
+          "outcome": "timeout",
+          "tokens": {
+            "input": 2096,
+            "output": 24,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c4faa29bfa4f40367e58a82a6136f4633ef180ba3779343448110e37bf6eaac5"
+        },
+        {
+          "outcome": "transport",
+          "tokens": null,
+          "grade_sha256": "f76225fb0b4e37bfb6e407d89fd145c59a5c810dd3a2f5ea0979ae607f4cd4c6"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-refactor-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2130,
+            "output": 31,
+            "reasoning": 7,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "6e9ef9f0c6a80926aa000fe57c32b24227628da245dfb1838077223146ed39a3"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "native-transfer-maintenance",
+      "task": "refactor",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-refactor-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2132,
+            "output": 29,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "8797b944b2f07ad26de301916b38de4c77a6715175f788ea83bdcbd7f548c4da"
+        }
+      ],
+      "faults": {}
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "typescript-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2229,
+            "output": 561,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "398d954de846202a680d6281addc9b08ef2d8600bb6658d180ba960713e2f6a5"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "missed",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "typescript",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "typescript-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2799,
+            "output": 697,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e6f9a04baffe2933df08518f01a8dc84f7148651edc7e95c283c420bcd66f596"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "missed",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "blood-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2286,
+            "output": 288,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "8708d392ab0c57859649e2c68c4bf8bde119ac4a278ce86ec32f7e8906dadc9d"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "missed",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "blood-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2586,
+            "output": 357,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "7f35672becaebc51fbb0037d85be3797d98a9ee6c968ca0d8b151de0a32cd336"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "missed",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2225,
+            "output": 259,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "92bb697240a3f9b1c97626e1dcb351a88f9b566003bd7c6e38480c3d27228589"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "verus-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2505,
+            "output": 316,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "e980685da12d3281016f658344ce9200e0e7befbfcee2f34d4398a99df7a0c1d"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-web-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2240,
+            "output": 248,
+            "reasoning": 14,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "fef1af30bac80407e1e553894a6624e2cf7ea42a891f238e24ea33aaaa7dc77e"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "search-author",
+      "task": "search",
+      "language": "gilt-web",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "proof-web-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2507,
+            "output": 307,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "66b5c2b5b148d129bb6350fc98c4bed6a601d71a5edd2dda9ca123d430f06cd5"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-blood-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2355,
+            "output": 802,
+            "reasoning": 33,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c4b1cafdc66e2e5269e1c8109e43ff80787bd5204cdc039f115eb06ad00cd3e7"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-blood-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 3146,
+            "output": 870,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c8b77ba4a3a524e84e338884c0fe29bf6a3fe13e8ad75a4830c56914d18f132a"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-rust-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2354,
+            "output": 916,
+            "reasoning": 29,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "ce68f120168e028f39c9c956bb203e35731e93166a848668bea454933428bb67"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-rust-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 3254,
+            "output": 964,
+            "reasoning": 17,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "7209f9a606ca46ba0d1dd88a9301b1d9a59bdc6465cb9687742569ac0d8e040e"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-verus-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2301,
+            "output": 251,
+            "reasoning": 50,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "5858667ef612c732bd3defdf8cce474ab9f6e9a025ace8d783a18b6ab23e76da"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "ledger",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "ledger-verus-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2559,
+            "output": 256,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "4b55f140ba9fcfe17cf513225e55753275ed9f6d811bbeecbc51b117fd5b6358"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught",
+        "revoked": "caught",
+        "frozen": "caught",
+        "replay": "caught",
+        "sum-overflow": "caught",
+        "no-fee": "caught",
+        "no-record": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-blood-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2261,
+            "output": 276,
+            "reasoning": 25,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "0abd1298db00606e0ce21699d7791b3c85ce488e25a9fbdaf33910e764f7b68e"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "blood",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-blood-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2520,
+            "output": 310,
+            "reasoning": 11,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "c3725241f21037c7f67002345965274c6c2d3f8d59ff26ca565a2f612dd7ed03"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-rust-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2260,
+            "output": 285,
+            "reasoning": 12,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "07b16532cfd7415770766ba85c2d488e80ba2656f271202af7dc2a4a8dc3f9cc"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "rust",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-rust-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2526,
+            "output": 339,
+            "reasoning": 34,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "068cd0d05d689e07d75a7a9dc7d1900d81cf8c913b6ce739020f37e521242636"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "missed",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-verus-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2211,
+            "output": 137,
+            "reasoning": 25,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "157f70c802da91af39475e998314ff84e9e31d37a4f7d6a6ea12a6d6ac81e04c"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "verus",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-verus-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2344,
+            "output": 147,
+            "reasoning": 8,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "22e50f92efddb90b6e01d06f1620a415d9e2b62dd832f55d5fe873d0b7d811d4"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-proof-lang-0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2205,
+            "output": 137,
+            "reasoning": 16,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "0df4388f28f45b9070023fc3b10b66eab18021dfd9c60e6894aac80e783a8f9f"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "finance-author",
+      "task": "transfer",
+      "language": "gilt",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "transfer-proof-lang-1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2346,
+            "output": 147,
+            "reasoning": 13,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "3f091047fc4aed8299cdb0d3f202b1d769d09609bf0a365655a66f50ded2c55b"
+        }
+      ],
+      "faults": {
+        "unauthorized": "caught",
+        "exact-funds": "caught",
+        "ticket-7": "caught",
+        "maximum": "caught",
+        "no-debit": "caught",
+        "no-credit": "caught",
+        "partial-rejection": "caught",
+        "zero": "caught"
+      }
+    },
+    {
+      "study": "bend-author",
+      "task": "search",
+      "language": "bend+lean",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "0",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2360,
+            "output": 322,
+            "reasoning": 30,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "adf3cd1a6411ed43d6426531ad53d9c25033ef3a4ff0aa6c53799d6fbf085dbc"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    },
+    {
+      "study": "bend-author",
+      "task": "search",
+      "language": "bend+lean",
+      "model": {
+        "providerID": "openai",
+        "id": "gpt-6.2-astra",
+        "variant": "medium"
+      },
+      "id": "1",
+      "turns": [
+        {
+          "outcome": "pass",
+          "tokens": {
+            "input": 2703,
+            "output": 410,
+            "reasoning": 9,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "grade_sha256": "3eb1d6fcbd2beb7ede548830a44648e6015e5696271a06cb2dff5ba51f743fc1"
+        }
+      ],
+      "faults": {
+        "start-idle": "caught",
+        "cancel-live": "caught",
+        "idle-success": "caught",
+        "stale-success": "caught",
+        "stale-close": "caught",
+        "retry-close": "caught",
+        "failure-publish": "caught",
+        "ticket-7": "caught",
+        "ticket-255": "caught",
+        "unknown": "caught",
+        "cancel-value": "caught",
+        "retry-value": "caught"
+      }
+    }
+  ]
+}
