@@ -4,6 +4,7 @@ import math
 import os
 import platform
 import random
+import resource
 import shutil
 import signal
 import statistics
@@ -12,6 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from efficiency import counters, joules
 from workloads import REV, corpus, digest, policy, upstream
 
 ROOT = Path(__file__).resolve().parent
@@ -101,10 +103,14 @@ def write_files(directory, files):
             file.write_text(text)
 
 
-def measure(directory, command, data=b"", expected=None, *, unordered=False):
+def measure(directory, command, data=b"", expected=None, *, unordered=False, zones=None):
     elapsed = peak = 0
+    cpu = energy = 0
     for step in command.split(";") if isinstance(command,str) else [command]:
         with tempfile.NamedTemporaryFile() as rss:
+            if zones is not None:
+                usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+                before = counters(zones)
             start = time.perf_counter_ns()
             child = subprocess.Popen(
                 ["/usr/bin/time", "-f", "%M", "-o", rss.name, *(step.split() if isinstance(step,str) else step)],
@@ -121,6 +127,10 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False):
                 child.communicate()
                 raise
             elapsed += time.perf_counter_ns() - start
+            if zones is not None:
+                energy += joules(zones, before, counters(zones))
+                end = resource.getrusage(resource.RUSAGE_CHILDREN)
+                cpu += end.ru_utime - usage.ru_utime + end.ru_stime - usage.ru_stime
             if child.returncode:
                 raise RuntimeError(
                     f"{step}: {(stderr + stdout).decode(errors='replace')[-750:]}"
@@ -132,7 +142,12 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False):
         raise ValueError(
             f"{command}: output mismatch {digest(stdout)} != {digest(expected)}"
         )
-    return {"ms": elapsed / 1e6, "max_rss_kib": peak}
+    result = {"ms": elapsed / 1e6, "max_rss_kib": peak}
+    if zones is not None:
+        result["cpu_ms"] = cpu * 1000
+    if zones:
+        result["package_j"] = energy
+    return result
 
 
 def trial(lang, spec, files, inputs, answers, is_policy):
@@ -183,9 +198,16 @@ def summarize(samples):
         if key.endswith("_bytes"):
             phases[key] = stats([s[key] for s in samples])
         else:
-            phases[key] = {
-                m: stats([s[key][m] for s in samples]) for m in ("ms", "max_rss_kib")
-            }
+            metrics = ["ms", "max_rss_kib"]
+            for metric in ("cpu_ms", "package_j"):
+                if any(metric in s[key] for s in samples):
+                    metrics.append(metric)
+            phases[key] = {}
+            for metric in metrics:
+                values = [s[key].get(metric) for s in samples]
+                if any(v is None or not math.isfinite(v) or v < 0 for v in values):
+                    raise ValueError(f"invalid {metric} observations")
+                phases[key][metric] = stats(values)
     return phases
 
 

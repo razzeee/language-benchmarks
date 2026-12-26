@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bench import ROOT, measure, summarize, version
 from blood import LOG_ID, PATTERN, make_log
+from efficiency import packages
 from workloads import digest
 
 
@@ -27,6 +28,7 @@ def tree(root):
 
 
 def timed(root, commands, expected, unordered, rng, rounds):
+    zones = packages()
     rows = {
         k: {"status": "matched", "command": " ".join(cmd), "samples": []}
         for k, cmd in commands.items()
@@ -37,7 +39,7 @@ def timed(root, commands, expected, unordered, rng, rounds):
         order.append(names)
         for name in names:
             sample = measure(
-                root, commands[name], expected=expected, unordered=unordered
+                root, commands[name], expected=expected, unordered=unordered, zones=zones
             )
             if i >= 0:
                 rows[name]["samples"].append({"execute": sample})
@@ -46,6 +48,7 @@ def timed(root, commands, expected, unordered, rng, rounds):
     return {
         "rows": rows,
         "order": order,
+        "package_ranges_uj": {name: limit for name, (_, limit) in zones.items()},
         "rounds": rounds,
         "warmups": 1,
         "sorted": unordered,

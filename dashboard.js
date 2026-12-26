@@ -216,6 +216,11 @@ function switchTask() {
       items.push([key, label]);
       if (!key.endsWith("_bytes") && Object.values(current.rows).some(r => r.summary?.[key]?.max_rss_kib))
         items.push([key + ":rss", label + " peak RAM"]);
+      if (key === "execute") {
+        for (const [field, title] of entries(runMetrics))
+          if (Object.values(current.rows).some(r => r.summary?.execute?.[field]))
+            items.push([`execute:${field}`, title.label]);
+      }
     }
   } else if (view === "agents") {
     items = entries(agentMeasures).filter(
@@ -231,9 +236,14 @@ function switchTask() {
   $("metric").disabled = items.length === 1;
   switchMetric();
 }
+const runMetrics = {
+  cpu_ms: { label: "CPU time", unit: "ms" },
+  package_j: { label: "Package energy", unit: "J" },
+};
 function switchMetric() {
   metric = $("metric").value;
-  const [key, rss] = metric.split(":");
+  const [key, suffix] = metric.split(":");
+  const rss = suffix === "rss";
   const size = key.endsWith("_bytes");
   unit =
     view === "published"
@@ -242,8 +252,8 @@ function switchMetric() {
         ? ""
         : rss || size
           ? "KiB"
-          : "ms";
-  const field = rss ? "max_rss_kib" : "ms";
+          : runMetrics[suffix]?.unit ?? "ms";
+  const field = rss ? "max_rss_kib" : suffix ?? "ms";
   const grouped =
     view === "local" &&
     $("task").value === "publish" &&
@@ -262,7 +272,7 @@ function switchMetric() {
     const base = { id, label: targetName(id), raw: r };
     if (view === "local") {
       const summary = r.summary?.[key];
-      if (!summary) {
+      if (!summary || (!size && !summary[field])) {
         excluded.push(
           `${title(id)}: ${r.status === "matched" ? "measure unavailable" : r.status.replaceAll("-", " ")}`,
         );
@@ -362,7 +372,8 @@ function highlight(row) {
   const name = current.invocation ? current.name.split(" / ")[1] : current.name.split(" / ")[0];
   const measurement = $("measure")
     .textContent.toLowerCase()
-    .replace("ram", "RAM");
+    .replace("ram", "RAM")
+    .replace("cpu", "CPU");
   const description = metric === "execute" ? "runtime" : measurement;
   $("headline").textContent =
     view === "local"
@@ -454,6 +465,7 @@ function compare(targets) {
   if (view === "local") {
     const measures = [
       "execute",
+      ...Object.keys(runMetrics).map(field => `execute:${field}`),
       "compile_clean",
       "check_edit",
       "compile_clean:rss",
@@ -467,12 +479,15 @@ function compare(targets) {
     ];
     if (!measures.includes(metric)) measures.push(metric);
     for (const id of measures) {
-      const [key, rss] = id.split(":");
+      const [key, suffix] = id.split(":");
+      const rss = suffix === "rss";
+      const extra = runMetrics[suffix];
       const size = key.endsWith("_bytes");
       const values = participants.map(([, r]) => {
         const s = r.summary?.[key];
         if (!s) return null;
         if (size) return s.median / 1024;
+        if (extra) return s[suffix]?.median ?? null;
         return rss ? (s.max_rss_kib ? s.max_rss_kib.median / 1024 : null) : s.ms.median;
       });
       const label = rss
@@ -484,7 +499,7 @@ function compare(targets) {
         artifact_bytes: "Artifact",
         workspace_bytes: "Project",
       };
-      column(short[id] ?? label, values, rss ? "MiB" : size ? "KiB" : "ms");
+      column(extra?.label ?? short[id] ?? label, values, extra?.unit ?? (rss ? "MiB" : size ? "KiB" : "ms"));
     }
     if (current === localGroups.publish)
       column(

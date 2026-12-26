@@ -12,6 +12,7 @@ from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import PATTERN, make_log
 from dashboard import build
+from efficiency import counters, joules, packages, paired_times
 from json_stream import oracle
 from loops import SOURCE, compare
 from report import verify
@@ -20,6 +21,55 @@ from workloads import corpus, policy
 
 
 class Benchmarks(unittest.TestCase):
+    def test_round_pairs(self):
+        def row(values):
+            return {
+                "status": "matched",
+                "samples": [{"execute": {"ms": v}} for v in values],
+            }
+
+        group = {
+            "rounds": 10,
+            "warmups": 1,
+            "order": [["a", "b"], ["b", "a"]] * 5 + [["a", "b"]],
+            "rows": {"a": row([i * i for i in range(1, 11)]), "b": row(range(1, 11))},
+        }
+        self.assertEqual(paired_times(group, "a", "b"), (5.5, (2, 9)))
+        group["order"][1] = ["a", "a"]
+        with self.assertRaises(ValueError):
+            paired_times(group, "a", "b")
+        group["order"][1] = ["a", "b"]
+        group["rows"]["a"] = row([0] * 10)
+        with self.assertRaises(ValueError):
+            paired_times(group, "a", "b")
+
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "1"})
+    def test_package_energy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(RuntimeError):
+                packages(root)
+            for suffix in ("0", "1", "0:0"):
+                zone = root / f"intel-rapl:{suffix}"
+                zone.mkdir()
+                (zone / "name").write_text(f"package-{suffix}")
+                (zone / "max_energy_range_uj").write_text("1000000")
+                (zone / "energy_uj").write_text("900000")
+            zones = packages(root)
+            before = counters(zones)
+            self.assertEqual(len(before), 2)
+            with self.assertRaises(ValueError):
+                joules(zones, before, before)
+            for path, _ in zones.values():
+                path.write_text("100000")
+            self.assertEqual(joules(zones, before, counters(zones)), 0.4)
+            with patch("bench.counters", side_effect=[before, counters(zones)]):
+                sample = measure(root, "cat", b"a", b"a", zones=zones)
+            self.assertEqual(sample["package_j"], 0.4)
+            self.assertGreaterEqual(sample["cpu_ms"], 0)
+            with self.assertRaises(ValueError):
+                summarize([{"execute": sample}, {"execute": measure(root, "true")}])
+
     @unittest.skipUnless(shutil.which("node"), "requires Node")
     def test_dashboard_javascript(self):
         subprocess.run(["node", ROOT / "checks/dashboard.mjs"], check=True, timeout=30)

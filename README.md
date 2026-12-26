@@ -80,6 +80,35 @@ python3 verification.py run/verification.json
 python3 json_stream.py "$JSON_DIR" run/stream.json
 ```
 
+### Compare the cost of a completed run
+
+The search and JSON tables pair each tool's elapsed time with gilt's in the
+same randomized round. The report takes the median of those ratios.
+For the confidence interval, discard the same number of observations from
+each end of the sorted ratios. Choose the largest count that leaves at most
+2.5% in each tail of a fair binomial distribution. With ten independent
+rounds, the second and ninth observations give 97.85% coverage for a
+continuous population median. Shared machine load can correlate rounds.
+The intervals describe individual comparisons, without correction for
+multiple comparisons. Repeat close calls on a quiet machine.
+
+New search and JSON runs record child user and system CPU time together in
+milliseconds, including the timing wrapper. Workers can consume more CPU
+time than the elapsed time. For package energy, set `SPLIT_ENERGY=1` before
+running either command. This requires readable
+[Linux powercap](https://docs.kernel.org/power/powercap/powercap.html)
+package counters. The runner sums package joules per invocation and skips
+nested domains to avoid counting the same energy twice. Missing or unreadable
+counters and stagnant readings stop the run. Leave the option unset on
+unsupported machines. Older receipts have neither measurement.
+
+Measure on an idle, dedicated host. Package readings include other processes
+and exclude some system components. They allow one counter wrap per sample.
+Use enough work to span several counter updates and keep the interval well
+below the wrap period. For JSON, keep the same `--iterations` for all tools
+and divide joules by that count for energy per traversal. Watts measure
+the rate of energy use. A lower wattage can still cost more joules.
+
 The catalog imports published observations. Local general search needs `bgrep`, `rg`, GCC with OpenMP and PCRE2 development files. It checks every output line and ignores traversal order for directories. On `mt` workloads gilt requests eight workers and rivals choose their worker count. All tools use one worker on `1t` workloads. The compiler source snapshot differs from the original 0.0.17 run.
 
 For JSON, follow the [upstream setup](https://github.com/anomalyco/blood-benchmarks/blob/0e90979cd3e180ba52350dc0aea21c9154237f90/benches/json/run.sh). Put the four pinned corpora and the `blood-json-rel` executable renamed to `blood-json`, `go-json` and `simdjson-bench` in `JSON_DIR`. The runner checks corpus hashes and compares three traversals against a Python oracle. It measures event traversal only. gilt loads the whole input, then parses events in C. The results exclude DOM construction and typed decoding.

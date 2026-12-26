@@ -5,6 +5,7 @@ from pathlib import Path
 from agents import aggregate
 from bench import summarize
 from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
+from efficiency import paired_times
 from workloads import corpus, digest
 
 
@@ -276,10 +277,22 @@ def report(local, grep, agent, published, scale):
         yield ""
         yield note
         yield ""
+        reference = "gilt-pcre2" if key == "search" else "gilt"
+        yield "Each ratio divides the target time by gilt time in the same round. Below 1 means faster. The interval covers the median ratio with at least 95% confidence under independent, identically distributed rounds. A range spanning 1 leaves the ordering uncertain. Intervals require six rounds and exclude self-comparisons. CPU time sums user and system time across workers."
+        yield ""
         rows = []
+        metrics = {}
         for task, group in local[key]["groups"].items():
             for name, row in group["rows"].items():
                 summary = verify(row, group["rounds"])
+                ratio, interval = paired_times(group, name, reference)
+                if bool(group.get("package_ranges_uj")) != (
+                    "package_j" in summary["execute"]
+                ):
+                    raise ValueError("package counter metadata mismatch")
+                for metric, label in (("cpu_ms", "CPU ms"), ("package_j", "Package J")):
+                    if metric in summary["execute"]:
+                        metrics[metric] = label
                 rows.append(
                     [
                         task,
@@ -287,10 +300,31 @@ def report(local, grep, agent, published, scale):
                         phase(summary, "execute"),
                         phase(summary, "execute", stat="p95"),
                         phase(summary, "execute", "max_rss_kib"),
+                        f"{ratio:.3f}",
+                        f"{interval[0]:.3f} to {interval[1]:.3f}"
+                        if interval and name != reference
+                        else "",
+                        summary["execute"],
                     ]
                 )
+        for row in rows:
+            execution = row.pop()
+            row.extend(
+                f"{execution[m]['median']:.4f}" if m in execution else ""
+                for m in metrics
+            )
         yield from table(
-            ["Task", "Target", "Median ms", "p95 ms", "Peak KiB, median"], rows
+            [
+                "Task",
+                "Target",
+                "Median ms",
+                "p95 ms",
+                "Peak KiB, median",
+                "Median ratio",
+                "Interval",
+                *metrics.values(),
+            ],
+            rows,
         )
     if "verification" in local:
         yield "## Verification of a byte policy"
