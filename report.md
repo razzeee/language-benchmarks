@@ -1,6 +1,6 @@
 # Language benchmark results
 
-Exploratory run on AMD Ryzen 5 3600XT 6-Core Processor, Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. Started 2026-12-26T02:27:45Z. Times are in milliseconds. Blank cells mean no measurement.
+Exploratory run on AMD Ryzen 5 3600XT 6-Core Processor, Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. Started 2026-12-26T02:46:59Z. Times are in milliseconds. Blank cells mean no measurement.
 
 ## Search publication
 
@@ -10,21 +10,22 @@ The reference and equivalent edit each had to match 131,072 answers. Check comma
 
 | Language | Status | Check | No edit | Edit check | Separate proof | Build | Edit build | Run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gilt | matched | 2.36 | 1.81 | 1.79 | 18.61 | 76.53 | 64.80 | 5.13 |
-| gilt-js | matched | 2.07 | 1.81 | 1.78 | 18.66 | 18.47 | 18.86 | 134.78 |
-| blood | matched | 394.91 | 6.68 | 57.36 |  | 760.13 | 269.81 | 33.29 |
-| blood-wasm | matched | 331.32 | 6.25 | 57.50 |  | 1,080.31 | 166.50 | 127.08 |
-| rust | matched | 35.00 | 33.65 | 33.12 |  | 349.80 | 150.33 | 9.37 |
-| verus | matched | 646.01 | 547.62 | 548.40 |  | 766.22 | 728.12 | 9.37 |
-| c | matched | 12.01 | 11.43 | 11.42 |  | 40.11 | 38.55 | 32.69 |
-| cpp | matched | 24.43 | 13.42 | 13.36 |  | 83.09 | 78.21 | 33.69 |
-| go | matched | 90.46 | 53.30 | 67.36 |  | 161.88 | 146.95 | 105.24 |
-| typescript | matched | 350.06 | 347.21 | 342.02 |  | 353.43 | 371.09 | 120.53 |
-| elm | matched | 819.55 | 13.56 | 13.22 |  | 771.24 | 23.44 | 225.11 |
-| roc | check-only | 156.66 | 6.86 | 6.80 |  |  |  |  |
-| bend | check-only | 135.44 | 117.52 | 120.70 |  |  |  |  |
-| mojo | check-only | 879.17 | 811.49 | 824.68 |  |  |  |  |
-| valen | matched |  |  |  |  | 2,134.44 | 2,046.97 | 44.63 |
+| gilt native | matched | 2.17 | 1.88 | 1.90 | 18.66 | 68.91 | 64.98 | 5.40 |
+| gilt-wasm | matched | 2.19 | 1.81 | 1.82 | 19.79 | 19.56 | 19.75 | 127.07 |
+| gilt-js | matched | 2.11 | 1.96 | 1.87 | 19.13 | 19.55 | 19.67 | 135.72 |
+| blood | matched | 321.02 | 5.98 | 56.71 |  | 687.83 | 254.07 | 34.77 |
+| blood-wasm | matched | 322.25 | 6.04 | 55.32 |  | 1,131.72 | 167.74 | 126.72 |
+| rust | matched | 62.99 | 32.89 | 32.49 |  | 164.78 | 148.77 | 8.86 |
+| verus | matched | 691.62 | 561.14 | 559.49 |  | 758.24 | 741.82 | 9.26 |
+| c | matched | 12.10 | 11.60 | 11.78 |  | 40.07 | 38.86 | 32.66 |
+| cpp | matched | 28.62 | 13.56 | 13.43 |  | 76.32 | 76.77 | 33.52 |
+| go | matched | 76.06 | 54.11 | 67.23 |  | 150.56 | 148.00 | 104.49 |
+| typescript | matched | 347.71 | 341.65 | 340.08 |  | 350.41 | 351.85 | 120.53 |
+| elm | matched | 797.60 | 13.51 | 13.39 |  | 757.01 | 23.51 | 229.73 |
+| roc | check-only | 17.65 | 6.63 | 6.62 |  |  |  |  |
+| bend | check-only | 139.73 | 115.51 | 116.18 |  |  |  |  |
+| mojo | check-only | 888.35 | 834.92 | 812.58 |  |  |  |  |
+| valen | matched |  |  |  |  | 2,113.57 | 2,042.83 | 44.41 |
 | lean | missing-tool |  |  |  |  |  |  |  |
 | rattle | no-adapter |  |  |  |  |  |  |  |
 
@@ -32,21 +33,22 @@ Peak RSS is the median of each command's maximum RSS in KiB. File sizes are in K
 
 | Language | Edit check p95 | Build p95 | Run p95 | Edit check RSS | Build RSS | Run RSS | Artifact | Workspace |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gilt | 2.22 | 3,517.15 | 6.98 | 3,840.00 | 33,164.00 | 1,582.00 | 10.9 | 14.6 |
-| gilt-js | 2.07 | 21.66 | 145.09 | 3,844.00 | 33,188.00 | 86,394.00 | 1.0 | 2.9 |
-| blood | 87.02 | 1,353.26 | 35.82 | 39,986.00 | 159,428.00 | 1,908.00 | 76.6 | 77,995.2 |
-| blood-wasm | 60.73 | 4,761.68 | 153.45 | 40,036.00 | 152,236.00 | 86,388.00 | 2.7 | 77,345.5 |
-| rust | 34.90 | 1,268.92 | 11.92 | 90,112.00 | 119,676.00 | 3,880.00 | 4,402.3 | 4,402.8 |
-| verus | 603.96 | 2,062.98 | 10.28 | 297,530.00 | 317,572.00 | 3,932.00 | 4,414.8 | 4,415.4 |
-| c | 14.61 | 47.34 | 35.84 | 15,804.00 | 29,174.00 | 1,840.00 | 12.4 | 12.7 |
-| cpp | 15.54 | 146.58 | 36.08 | 18,168.00 | 31,396.00 | 4,332.00 | 12.4 | 12.7 |
-| go | 75.33 | 195.02 | 117.68 | 25,902.00 | 64,934.00 | 2,832.00 | 2,436.7 | 2,437.1 |
-| typescript | 380.20 | 407.73 | 137.03 | 152,618.00 | 151,920.00 | 85,224.00 | 0.4 | 0.5 |
-| elm | 13.83 | 812.64 | 238.92 | 12,770.00 | 170,274.00 | 127,904.00 | 62.3 | 254.1 |
-| roc | 140.93 |  |  | 42,236.00 |  |  |  |  |
-| bend | 133.93 |  |  | 76,154.00 |  |  |  |  |
-| mojo | 900.76 |  |  | 159,486.00 |  |  |  |  |
-| valen |  | 2,694.58 | 50.46 |  | 55,774.00 | 2,292.00 | 28.0 | 46.1 |
+| gilt native | 2.44 | 1,557.45 | 6.57 | 3,840.00 | 33,416.00 | 1,584.00 | 10.9 | 14.6 |
+| gilt-wasm | 2.09 | 20.38 | 160.71 | 3,780.00 | 33,292.00 | 86,290.00 | 0.4 | 2.4 |
+| gilt-js | 2.05 | 21.75 | 147.20 | 3,818.00 | 33,440.00 | 86,140.00 | 1.0 | 2.9 |
+| blood | 62.81 | 1,324.98 | 40.46 | 40,058.00 | 159,728.00 | 1,908.00 | 76.6 | 77,995.2 |
+| blood-wasm | 58.83 | 1,755.40 | 134.04 | 40,406.00 | 153,356.00 | 86,276.00 | 2.7 | 77,345.5 |
+| rust | 34.75 | 848.61 | 9.21 | 89,966.00 | 119,744.00 | 3,890.00 | 4,402.3 | 4,402.8 |
+| verus | 601.75 | 2,927.63 | 9.83 | 297,814.00 | 318,106.00 | 3,814.00 | 4,414.8 | 4,415.4 |
+| c | 12.63 | 140.19 | 38.72 | 15,718.00 | 29,314.00 | 1,838.00 | 12.4 | 12.7 |
+| cpp | 14.60 | 216.13 | 39.17 | 18,138.00 | 31,378.00 | 4,294.00 | 12.4 | 12.7 |
+| go | 87.13 | 190.47 | 109.89 | 25,924.00 | 64,888.00 | 2,832.00 | 2,436.7 | 2,437.1 |
+| typescript | 356.95 | 373.74 | 139.47 | 151,502.00 | 151,750.00 | 85,008.00 | 0.4 | 0.5 |
+| elm | 13.51 | 842.59 | 243.32 | 12,798.00 | 170,150.00 | 127,810.00 | 62.3 | 254.1 |
+| roc | 683.65 |  |  | 42,476.00 |  |  |  |  |
+| bend | 129.66 |  |  | 75,300.00 |  |  |  |  |
+| mojo | 949.67 |  |  | 154,616.00 |  |  |  |  |
+| valen |  | 3,300.20 | 52.60 |  | 55,372.00 | 2,324.00 | 28.0 | 46.1 |
 
 ## Fannkuch redux, N = 10
 
@@ -56,7 +58,7 @@ Run started 2026-12-26T02:27:10Z. gilt uses runtime checks only. Implementations
 
 | Language | Status | Check | No edit | Edit check | Separate proof | Build | Edit build | Run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gilt | matched |  |  |  |  | 84.12 |  | 183.51 |
+| gilt native | matched |  |  |  |  | 84.12 |  | 183.51 |
 | blood | matched |  |  |  |  | 617.92 |  | 195.50 |
 | c | matched |  |  |  |  | 98.59 |  | 205.13 |
 
@@ -64,7 +66,7 @@ Peak RSS is the median of each command's maximum RSS in KiB. File sizes are in K
 
 | Language | Edit check p95 | Build p95 | Run p95 | Edit check RSS | Build RSS | Run RSS | Artifact | Workspace |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gilt |  | 90.41 | 213.87 |  | 32,814.00 | 1,776.00 | 10.9 | 18.5 |
+| gilt native |  | 90.41 | 213.87 |  | 32,814.00 | 1,776.00 | 10.9 | 18.5 |
 | blood |  | 1,566.83 | 230.56 |  | 160,422.00 | 1,980.00 | 144.6 | 78,041.6 |
 | c |  | 151.78 | 240.48 |  | 102,916.00 | 1,776.00 | 12.7 | 17.7 |
 
@@ -110,6 +112,80 @@ Local times include draining 28,166 matching lines. Blood's published measuremen
 | grep | matched | 88.19 | 96.62 | 2,324.00 |
 | gilt-fixed | matched | 27.51 | 29.80 | 1,708.00 |
 
+## General search
+
+gilt uses one worker and PCRE2 or literal search. In mt cases rivals choose their worker count. Compiler inputs use Blood 0.0.21.
+
+| Task | Target | Median ms | p95 ms | Peak KiB, median |
+| --- | --- | --- | --- | --- |
+| corpus_log_regex_1t_pipe | gilt-pcre2 | 50.43 | 51.83 | 2,358.00 |
+| corpus_log_regex_1t_pipe | bgrep | 28.16 | 29.68 | 55,396.00 |
+| corpus_log_regex_1t_pipe | rg | 53.69 | 54.57 | 55,062.00 |
+| corpus_tree_count_mt_nosort | gilt-pcre2 | 65.14 | 69.13 | 2,166.00 |
+| corpus_tree_count_mt_nosort | bgrep | 11.09 | 11.80 | 7,154.00 |
+| corpus_tree_count_mt_nosort | rg | 16.35 | 19.30 | 7,552.00 |
+| compiler_pub_fn_mt | gilt-pcre2 | 41.95 | 50.56 | 2,238.00 |
+| compiler_pub_fn_mt | bgrep | 10.66 | 11.35 | 11,362.00 |
+| compiler_pub_fn_mt | rg | 14.75 | 16.27 | 7,760.00 |
+| compiler_pub_fn_1t_pipe | gilt-pcre2 | 43.35 | 47.64 | 2,270.00 |
+| compiler_pub_fn_1t_pipe | bgrep | 27.62 | 30.66 | 6,388.00 |
+| compiler_pub_fn_1t_pipe | rg | 44.37 | 49.32 | 6,096.00 |
+| compiler_lineage_mt | gilt-pcre2 | 38.68 | 39.07 | 2,302.00 |
+| compiler_lineage_mt | bgrep | 8.58 | 10.47 | 10,970.00 |
+| compiler_lineage_mt | rg | 11.03 | 12.21 | 7,470.00 |
+| compiler_rare_mt | gilt-pcre2 | 38.09 | 41.50 | 2,272.00 |
+| compiler_rare_mt | bgrep | 8.19 | 10.79 | 10,852.00 |
+| compiler_rare_mt | rg | 10.86 | 12.44 | 7,348.00 |
+
+## JSON traversal
+
+Each invocation traverses the document three times. The oracle checks counts, decoded string hashes and number bits.
+
+| Task | Target | Median ms | p95 ms | Peak KiB, median |
+| --- | --- | --- | --- | --- |
+| canada.json | gilt | 17.26 | 17.82 | 3,864.00 |
+| canada.json | blood | 12.16 | 12.33 | 4,476.00 |
+| canada.json | go | 61.90 | 64.19 | 6,496.00 |
+| canada.json | simdjson | 13.16 | 13.93 | 7,568.00 |
+| citm_catalog.json | gilt | 7.17 | 7.66 | 3,416.00 |
+| citm_catalog.json | blood | 5.81 | 7.04 | 4,040.00 |
+| citm_catalog.json | go | 24.02 | 25.86 | 6,766.00 |
+| citm_catalog.json | simdjson | 6.75 | 7.55 | 6,416.00 |
+| gsoc-2018.json | gilt | 14.18 | 14.40 | 4,984.00 |
+| gsoc-2018.json | blood | 15.03 | 15.25 | 5,572.00 |
+| gsoc-2018.json | go | 43.62 | 45.05 | 11,758.00 |
+| gsoc-2018.json | simdjson | 17.67 | 18.14 | 10,478.00 |
+| twitter.json | gilt | 4.54 | 4.81 | 2,296.00 |
+| twitter.json | blood | 3.90 | 4.16 | 2,998.00 |
+| twitter.json | go | 14.22 | 14.80 | 5,856.00 |
+| twitter.json | simdjson | 4.89 | 5.10 | 5,200.00 |
+
+## Incremental type checking
+
+1,039,500 lines in 4,500 files. One cold run took 657.10 ms. Peak RSS was 25,200 KiB. Warm edits use explicit notifications. Proof and code generation are excluded.
+
+| Edit | Median ms | p95 ms |
+| --- | --- | --- |
+| body | 0.1536 | 0.1747 |
+| signature | 0.3122 | 0.3402 |
+| restore | 6.8608 | 7.5302 |
+| invalid | 0.1787 | 0.1863 |
+| repair | 0.1801 | 0.1939 |
+
+## Imported Blood receipts
+
+These [upstream measurements](catalog.json) ran on separate hardware. Each row below counts whole invocations across the version's timing documents.
+
+| Version | Documents | Parity | Commands | Noisy |
+| --- | --- | --- | --- | --- |
+| v0.0.12 | 73 | 58 | 292 | 206 |
+| v0.0.12-main-std | 0 | 0 | 0 | 0 |
+| v0.0.13 | 128 | 115 | 428 | 366 |
+| v0.0.14 | 183 | 153 | 720 | 568 |
+| v0.0.15 | 216 | 186 | 749 | 480 |
+| v0.0.16 | 199 | 199 | 797 | 467 |
+| v0.0.17 | 235 | 233 | 887 | 564 |
+
 ## Recorded agent trials
 
 Model 1: `{"id": "gpt-6.2-astra", "providerID": "openai", "variant": "medium"}`
@@ -131,6 +207,14 @@ Source: recorded trials. First and final passes use scheduled tasks as the denom
 | blood-maintenance | publish | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4308 | 34 | 19 |  |
 | blood-maintenance | refactor | blood-model | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4286 | 74 | 21 |  |
 | blood-maintenance | refactor | blood-plain | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4284 | 74 | 18 |  |
+| escrow-author | escrow | blood | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3843 | 700 | 9/36 |
+| escrow-author | escrow | gilt | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1683 | 578 | 0/36 |
+| escrow-author | escrow | rust | 2 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 10471 | 5595 | 791 | 5/36 |
+| escrow-author | escrow | verus | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5636 | 1584 | 694 | 0/36 |
+| escrow-author | escrow | blood | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5742 | 3793 | 153 | 6/36 |
+| escrow-author | escrow | gilt | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5632 | 1675 | 55 | 0/36 |
+| escrow-author | escrow | rust | 3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5738 | 3702 | 80 | 6/36 |
+| escrow-author | escrow | verus | 3 | 2 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 9227 | 2296 | 123 | 0/36 |
 | finance-author | ledger | blood | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5501 | 1672 | 46 | 0/28 |
 | finance-author | ledger | rust | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 5608 | 1880 | 46 | 2/28 |
 | finance-author | ledger | verus | 1 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 4860 | 507 | 63 | 0/28 |

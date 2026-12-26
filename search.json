@@ -1,0 +1,1826 @@
+{
+  "tier": "exploratory",
+  "groups": {
+    "corpus_log_regex_1t_pipe": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -p svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2} log50m.txt",
+          "samples": [
+            {
+              "execute": {
+                "ms": 51.022702,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 51.614753,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 49.9321,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 49.542208,
+                "max_rss_kib": 2332
+              }
+            },
+            {
+              "execute": {
+                "ms": 51.834924,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 50.4762,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 50.37548,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 48.944597,
+                "max_rss_kib": 2416
+              }
+            },
+            {
+              "execute": {
+                "ms": 51.242442,
+                "max_rss_kib": 2356
+              }
+            },
+            {
+              "execute": {
+                "ms": 48.753827,
+                "max_rss_kib": 2292
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 50.42584,
+                "p95": 51.834924
+              },
+              "max_rss_kib": {
+                "median": 2358.0,
+                "p95": 2416
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -j1 svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2} log50m.txt",
+          "samples": [
+            {
+              "execute": {
+                "ms": 27.762931,
+                "max_rss_kib": 55400
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.831201,
+                "max_rss_kib": 55488
+              }
+            },
+            {
+              "execute": {
+                "ms": 29.682335,
+                "max_rss_kib": 55352
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.958514,
+                "max_rss_kib": 55112
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.988081,
+                "max_rss_kib": 55436
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.208582,
+                "max_rss_kib": 55436
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.116611,
+                "max_rss_kib": 55352
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.554023,
+                "max_rss_kib": 55244
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.027031,
+                "max_rss_kib": 55532
+              }
+            },
+            {
+              "execute": {
+                "ms": 28.389232,
+                "max_rss_kib": 55392
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 28.1625965,
+                "p95": 29.682335
+              },
+              "max_rss_kib": {
+                "median": 55396.0,
+                "p95": 55532
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -j1 svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2} log50m.txt",
+          "samples": [
+            {
+              "execute": {
+                "ms": 53.662397,
+                "max_rss_kib": 54956
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.089196,
+                "max_rss_kib": 55160
+              }
+            },
+            {
+              "execute": {
+                "ms": 54.227059,
+                "max_rss_kib": 55052
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.616057,
+                "max_rss_kib": 55060
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.308667,
+                "max_rss_kib": 54844
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.959978,
+                "max_rss_kib": 55204
+              }
+            },
+            {
+              "execute": {
+                "ms": 54.156659,
+                "max_rss_kib": 55064
+              }
+            },
+            {
+              "execute": {
+                "ms": 54.568159,
+                "max_rss_kib": 55104
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.588397,
+                "max_rss_kib": 55104
+              }
+            },
+            {
+              "execute": {
+                "ms": 53.711748,
+                "max_rss_kib": 54960
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 53.6870725,
+                "p95": 54.568159
+              },
+              "max_rss_kib": {
+                "median": 55062.0,
+                "p95": 55204
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": false,
+      "output_sha256": "ddf22ccd0ed11ebbf06c36470c816a7ebd2d9a10dd953b90d7ec583e90e2e0d5",
+      "output_bytes": 2835982
+    },
+    "corpus_tree_count_mt_nosort": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -c NEEDLE_A tree",
+          "samples": [
+            {
+              "execute": {
+                "ms": 67.248958,
+                "max_rss_kib": 2160
+              }
+            },
+            {
+              "execute": {
+                "ms": 65.942764,
+                "max_rss_kib": 2120
+              }
+            },
+            {
+              "execute": {
+                "ms": 64.558481,
+                "max_rss_kib": 2136
+              }
+            },
+            {
+              "execute": {
+                "ms": 64.445022,
+                "max_rss_kib": 2192
+              }
+            },
+            {
+              "execute": {
+                "ms": 65.944274,
+                "max_rss_kib": 2168
+              }
+            },
+            {
+              "execute": {
+                "ms": 63.011888,
+                "max_rss_kib": 2196
+              }
+            },
+            {
+              "execute": {
+                "ms": 69.134261,
+                "max_rss_kib": 2116
+              }
+            },
+            {
+              "execute": {
+                "ms": 59.80648,
+                "max_rss_kib": 2196
+              }
+            },
+            {
+              "execute": {
+                "ms": 58.260807,
+                "max_rss_kib": 2164
+              }
+            },
+            {
+              "execute": {
+                "ms": 65.724184,
+                "max_rss_kib": 2196
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 65.1413325,
+                "p95": 69.134261
+              },
+              "max_rss_kib": {
+                "median": 2166.0,
+                "p95": 2196
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -c NEEDLE_A tree",
+          "samples": [
+            {
+              "execute": {
+                "ms": 11.104914,
+                "max_rss_kib": 6912
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.796106,
+                "max_rss_kib": 7276
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.066684,
+                "max_rss_kib": 7140
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.517623,
+                "max_rss_kib": 7396
+              }
+            },
+            {
+              "execute": {
+                "ms": 9.901882,
+                "max_rss_kib": 7144
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.375593,
+                "max_rss_kib": 7164
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.414255,
+                "max_rss_kib": 7400
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.671885,
+                "max_rss_kib": 7288
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.366145,
+                "max_rss_kib": 7080
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.698624,
+                "max_rss_kib": 7036
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 11.085799000000002,
+                "p95": 11.796106
+              },
+              "max_rss_kib": {
+                "median": 7154.0,
+                "p95": 7400
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -c NEEDLE_A tree",
+          "samples": [
+            {
+              "execute": {
+                "ms": 17.194947,
+                "max_rss_kib": 7460
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.903844,
+                "max_rss_kib": 7432
+              }
+            },
+            {
+              "execute": {
+                "ms": 19.300212,
+                "max_rss_kib": 7912
+              }
+            },
+            {
+              "execute": {
+                "ms": 16.591176,
+                "max_rss_kib": 7624
+              }
+            },
+            {
+              "execute": {
+                "ms": 16.096275,
+                "max_rss_kib": 7372
+              }
+            },
+            {
+              "execute": {
+                "ms": 16.554427,
+                "max_rss_kib": 7724
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.045673,
+                "max_rss_kib": 7608
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.180403,
+                "max_rss_kib": 7496
+              }
+            },
+            {
+              "execute": {
+                "ms": 16.152705,
+                "max_rss_kib": 7732
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.385428,
+                "max_rss_kib": 7472
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 16.353566,
+                "p95": 19.300212
+              },
+              "max_rss_kib": {
+                "median": 7552.0,
+                "p95": 7912
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": true,
+      "output_sha256": "19450d5399d106317bad72e8685204abb0554bfe04a12fe033257332902b7adb",
+      "output_bytes": 6639
+    },
+    "compiler_pub_fn_mt": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 50.20911,
+                "max_rss_kib": 2292
+              }
+            },
+            {
+              "execute": {
+                "ms": 41.270451,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 49.213298,
+                "max_rss_kib": 2248
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.158997,
+                "max_rss_kib": 2316
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.579003,
+                "max_rss_kib": 2244
+              }
+            },
+            {
+              "execute": {
+                "ms": 40.814729,
+                "max_rss_kib": 2192
+              }
+            },
+            {
+              "execute": {
+                "ms": 41.02174,
+                "max_rss_kib": 2196
+              }
+            },
+            {
+              "execute": {
+                "ms": 40.591029,
+                "max_rss_kib": 2196
+              }
+            },
+            {
+              "execute": {
+                "ms": 41.327841,
+                "max_rss_kib": 2232
+              }
+            },
+            {
+              "execute": {
+                "ms": 50.563291,
+                "max_rss_kib": 2152
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 41.953422,
+                "p95": 50.563291
+              },
+              "max_rss_kib": {
+                "median": 2238.0,
+                "p95": 2316
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 10.817604,
+                "max_rss_kib": 11588
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.388083,
+                "max_rss_kib": 11276
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.510213,
+                "max_rss_kib": 11528
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.348765,
+                "max_rss_kib": 11328
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.378712,
+                "max_rss_kib": 11392
+              }
+            },
+            {
+              "execute": {
+                "ms": 9.986272,
+                "max_rss_kib": 10892
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.480993,
+                "max_rss_kib": 11796
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.046145,
+                "max_rss_kib": 11756
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.078524,
+                "max_rss_kib": 11212
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.105424,
+                "max_rss_kib": 11332
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 10.6639085,
+                "p95": 11.348765
+              },
+              "max_rss_kib": {
+                "median": 11362.0,
+                "p95": 11796
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 14.122871,
+                "max_rss_kib": 7752
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.625642,
+                "max_rss_kib": 7468
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.809083,
+                "max_rss_kib": 7648
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.790682,
+                "max_rss_kib": 7984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.842903,
+                "max_rss_kib": 7768
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.361992,
+                "max_rss_kib": 7556
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.93016,
+                "max_rss_kib": 7828
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.708622,
+                "max_rss_kib": 7888
+              }
+            },
+            {
+              "execute": {
+                "ms": 16.272426,
+                "max_rss_kib": 7508
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.317383,
+                "max_rss_kib": 7880
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 14.749652000000001,
+                "p95": 16.272426
+              },
+              "max_rss_kib": {
+                "median": 7760.0,
+                "p95": 7984
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": true,
+      "output_sha256": "fdf0bfd59e5ca78051cda096a8b898ed3badb4067f761b46eb00505bc76176e5",
+      "output_bytes": 1711266
+    },
+    "compiler_pub_fn_1t_pipe": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 43.455785,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 47.486624,
+                "max_rss_kib": 2152
+              }
+            },
+            {
+              "execute": {
+                "ms": 41.723821,
+                "max_rss_kib": 2152
+              }
+            },
+            {
+              "execute": {
+                "ms": 40.085878,
+                "max_rss_kib": 2244
+              }
+            },
+            {
+              "execute": {
+                "ms": 47.642804,
+                "max_rss_kib": 2320
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.250224,
+                "max_rss_kib": 2164
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.915144,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.087667,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.769576,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.533033,
+                "max_rss_kib": 2236
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 43.3530045,
+                "p95": 47.642804
+              },
+              "max_rss_kib": {
+                "median": 2270.0,
+                "p95": 2360
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -j1 -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 29.150324,
+                "max_rss_kib": 6420
+              }
+            },
+            {
+              "execute": {
+                "ms": 30.655567,
+                "max_rss_kib": 6400
+              }
+            },
+            {
+              "execute": {
+                "ms": 26.969939,
+                "max_rss_kib": 6336
+              }
+            },
+            {
+              "execute": {
+                "ms": 29.323294,
+                "max_rss_kib": 6284
+              }
+            },
+            {
+              "execute": {
+                "ms": 29.669405,
+                "max_rss_kib": 6420
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.876021,
+                "max_rss_kib": 6464
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.083029,
+                "max_rss_kib": 6376
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.179749,
+                "max_rss_kib": 6320
+              }
+            },
+            {
+              "execute": {
+                "ms": 26.954759,
+                "max_rss_kib": 6464
+              }
+            },
+            {
+              "execute": {
+                "ms": 27.37059,
+                "max_rss_kib": 6376
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 27.6233055,
+                "p95": 30.655567
+              },
+              "max_rss_kib": {
+                "median": 6388.0,
+                "p95": 6464
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -j1 -n pub fn compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 42.105002,
+                "max_rss_kib": 6192
+              }
+            },
+            {
+              "execute": {
+                "ms": 47.240303,
+                "max_rss_kib": 6204
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.238137,
+                "max_rss_kib": 6096
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.658594,
+                "max_rss_kib": 6292
+              }
+            },
+            {
+              "execute": {
+                "ms": 49.315018,
+                "max_rss_kib": 5900
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.702328,
+                "max_rss_kib": 6096
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.198957,
+                "max_rss_kib": 6072
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.960017,
+                "max_rss_kib": 6100
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.503637,
+                "max_rss_kib": 6012
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.693898,
+                "max_rss_kib": 6044
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 44.370886999999996,
+                "p95": 49.315018
+              },
+              "max_rss_kib": {
+                "median": 6096.0,
+                "p95": 6292
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": true,
+      "output_sha256": "fdf0bfd59e5ca78051cda096a8b898ed3badb4067f761b46eb00505bc76176e5",
+      "output_bytes": 1711266
+    },
+    "compiler_lineage_mt": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -n Lineage compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 38.652154,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.973035,
+                "max_rss_kib": 2236
+              }
+            },
+            {
+              "execute": {
+                "ms": 39.074286,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.238714,
+                "max_rss_kib": 2320
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.717234,
+                "max_rss_kib": 2196
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.424494,
+                "max_rss_kib": 2036
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.832725,
+                "max_rss_kib": 2104
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.318054,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.764575,
+                "max_rss_kib": 2316
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.410084,
+                "max_rss_kib": 2288
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 38.684694,
+                "p95": 39.074286
+              },
+              "max_rss_kib": {
+                "median": 2302.0,
+                "p95": 2324
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -n Lineage compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 8.540069,
+                "max_rss_kib": 10728
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.469542,
+                "max_rss_kib": 10992
+              }
+            },
+            {
+              "execute": {
+                "ms": 9.46594,
+                "max_rss_kib": 11248
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.315128,
+                "max_rss_kib": 10948
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.051082,
+                "max_rss_kib": 10684
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.333138,
+                "max_rss_kib": 11188
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.340478,
+                "max_rss_kib": 10604
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.535728,
+                "max_rss_kib": 11056
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.747469,
+                "max_rss_kib": 11200
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.624529,
+                "max_rss_kib": 10748
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 8.582299,
+                "p95": 10.469542
+              },
+              "max_rss_kib": {
+                "median": 10970.0,
+                "p95": 11248
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -n Lineage compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 10.950304,
+                "max_rss_kib": 7420
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.126624,
+                "max_rss_kib": 7560
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.102355,
+                "max_rss_kib": 7336
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.855304,
+                "max_rss_kib": 7516
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.085314,
+                "max_rss_kib": 7492
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.757023,
+                "max_rss_kib": 7292
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.435155,
+                "max_rss_kib": 7464
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.214396,
+                "max_rss_kib": 7480
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.896394,
+                "max_rss_kib": 7476
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.983134,
+                "max_rss_kib": 7216
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 11.034224,
+                "p95": 12.214396
+              },
+              "max_rss_kib": {
+                "median": 7470.0,
+                "p95": 7560
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "rg",
+          "gilt-pcre2"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": true,
+      "output_sha256": "6fa0213a87791688900dd7595571dafbfc61d769ce3b72aa991de5e5b945bd32",
+      "output_bytes": 195696
+    },
+    "compiler_rare_mt": {
+      "rows": {
+        "gilt-pcre2": {
+          "status": "matched",
+          "command": "out/program -n VM_MAX_BYTES compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 37.652803,
+                "max_rss_kib": 2164
+              }
+            },
+            {
+              "execute": {
+                "ms": 37.292672,
+                "max_rss_kib": 2312
+              }
+            },
+            {
+              "execute": {
+                "ms": 37.763732,
+                "max_rss_kib": 2280
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.841365,
+                "max_rss_kib": 2120
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.166104,
+                "max_rss_kib": 2280
+              }
+            },
+            {
+              "execute": {
+                "ms": 37.634893,
+                "max_rss_kib": 2248
+              }
+            },
+            {
+              "execute": {
+                "ms": 38.009023,
+                "max_rss_kib": 2320
+              }
+            },
+            {
+              "execute": {
+                "ms": 40.648369,
+                "max_rss_kib": 2264
+              }
+            },
+            {
+              "execute": {
+                "ms": 40.638399,
+                "max_rss_kib": 2324
+              }
+            },
+            {
+              "execute": {
+                "ms": 41.498121,
+                "max_rss_kib": 2240
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 38.0875635,
+                "p95": 41.498121
+              },
+              "max_rss_kib": {
+                "median": 2272.0,
+                "p95": 2324
+              }
+            }
+          }
+        },
+        "bgrep": {
+          "status": "matched",
+          "command": "bgrep -n VM_MAX_BYTES compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 8.052028,
+                "max_rss_kib": 11128
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.198328,
+                "max_rss_kib": 10520
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.071428,
+                "max_rss_kib": 10888
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.504228,
+                "max_rss_kib": 10744
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.186078,
+                "max_rss_kib": 10924
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.123678,
+                "max_rss_kib": 10816
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.034927,
+                "max_rss_kib": 11076
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.785704,
+                "max_rss_kib": 11204
+              }
+            },
+            {
+              "execute": {
+                "ms": 8.429209,
+                "max_rss_kib": 10692
+              }
+            },
+            {
+              "execute": {
+                "ms": 9.019069,
+                "max_rss_kib": 10616
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 8.192203,
+                "p95": 10.785704
+              },
+              "max_rss_kib": {
+                "median": 10852.0,
+                "p95": 11204
+              }
+            }
+          }
+        },
+        "rg": {
+          "status": "matched",
+          "command": "rg -n VM_MAX_BYTES compiler",
+          "samples": [
+            {
+              "execute": {
+                "ms": 10.989254,
+                "max_rss_kib": 7356
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.475073,
+                "max_rss_kib": 7420
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.665754,
+                "max_rss_kib": 7336
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.400763,
+                "max_rss_kib": 7340
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.792033,
+                "max_rss_kib": 7592
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.519655,
+                "max_rss_kib": 7356
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.292742,
+                "max_rss_kib": 7328
+              }
+            },
+            {
+              "execute": {
+                "ms": 10.934444,
+                "max_rss_kib": 7184
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.121855,
+                "max_rss_kib": 7360
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.444907,
+                "max_rss_kib": 7256
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 10.8632385,
+                "p95": 12.444907
+              },
+              "max_rss_kib": {
+                "median": 7348.0,
+                "p95": 7592
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "rg",
+          "gilt-pcre2",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "rg",
+          "bgrep"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ],
+        [
+          "bgrep",
+          "gilt-pcre2",
+          "rg"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "rg",
+          "bgrep",
+          "gilt-pcre2"
+        ],
+        [
+          "gilt-pcre2",
+          "bgrep",
+          "rg"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": true,
+      "output_sha256": "4db4f362bb8844e84c6eabac2da8eb4767840f4a114af741f8adf65261f29ced",
+      "output_bytes": 26263
+    }
+  },
+  "build": {
+    "ms": 429.785151,
+    "max_rss_kib": 42008
+  },
+  "source": "a8ee5b7cc77b4ac4138d268cd1ad6e6132aca377b64b8c0bc0a3721b5d4d2c63",
+  "compiler_tree": "cd6ad1913d42caaf58e14f8d70338d9cac2e5b0fd7bd7beac17639ebd3148a06",
+  "binary_bytes": 19608,
+  "tools": {
+    "gilt": "sha256:be92cd6b1916cdad3ddbc5795a1e20391f0106ddc65add4fe83147be12f4e94c",
+    "bgrep": [
+      "bgrep 0.1.9"
+    ],
+    "rg": [
+      "ripgrep 15.2.0",
+      "",
+      "features:+pcre2"
+    ],
+    "pcre2-config": [
+      "10.49"
+    ]
+  }
+}

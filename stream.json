@@ -1,0 +1,1593 @@
+{
+  "tier": "exploratory",
+  "groups": {
+    "canada.json": {
+      "rows": {
+        "gilt": {
+          "status": "matched",
+          "command": "json-out/program canada.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 17.285498,
+                "max_rss_kib": 3832
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.104287,
+                "max_rss_kib": 3832
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.239727,
+                "max_rss_kib": 3832
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.541248,
+                "max_rss_kib": 3960
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.281398,
+                "max_rss_kib": 3832
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.198068,
+                "max_rss_kib": 3832
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.628958,
+                "max_rss_kib": 3896
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.018008,
+                "max_rss_kib": 3960
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.032378,
+                "max_rss_kib": 3896
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.815879,
+                "max_rss_kib": 3896
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 17.2605625,
+                "p95": 17.815879
+              },
+              "max_rss_kib": {
+                "median": 3864.0,
+                "p95": 3960
+              }
+            }
+          }
+        },
+        "blood": {
+          "status": "matched",
+          "command": "./blood-json pull canada.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 12.175706,
+                "max_rss_kib": 4440
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.328397,
+                "max_rss_kib": 4504
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.225267,
+                "max_rss_kib": 4392
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.023576,
+                "max_rss_kib": 4568
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.253538,
+                "max_rss_kib": 4572
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.938576,
+                "max_rss_kib": 4520
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.149187,
+                "max_rss_kib": 4444
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.181047,
+                "max_rss_kib": 4448
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.850716,
+                "max_rss_kib": 4576
+              }
+            },
+            {
+              "execute": {
+                "ms": 11.793025,
+                "max_rss_kib": 4420
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 12.1624465,
+                "p95": 12.328397
+              },
+              "max_rss_kib": {
+                "median": 4476.0,
+                "p95": 4576
+              }
+            }
+          }
+        },
+        "go": {
+          "status": "matched",
+          "command": "./go-json decoder canada.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 64.18717,
+                "max_rss_kib": 6496
+              }
+            },
+            {
+              "execute": {
+                "ms": 63.215088,
+                "max_rss_kib": 6400
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.380944,
+                "max_rss_kib": 6624
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.995126,
+                "max_rss_kib": 6652
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.698685,
+                "max_rss_kib": 6400
+              }
+            },
+            {
+              "execute": {
+                "ms": 62.069216,
+                "max_rss_kib": 6624
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.892825,
+                "max_rss_kib": 6496
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.521035,
+                "max_rss_kib": 6496
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.520375,
+                "max_rss_kib": 6780
+              }
+            },
+            {
+              "execute": {
+                "ms": 61.906175,
+                "max_rss_kib": 6240
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 61.8995,
+                "p95": 64.18717
+              },
+              "max_rss_kib": {
+                "median": 6496.0,
+                "p95": 6780
+              }
+            }
+          }
+        },
+        "simdjson": {
+          "status": "matched",
+          "command": "./simdjson-bench ondemand-reuse canada.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 13.496349,
+                "max_rss_kib": 7568
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.139848,
+                "max_rss_kib": 7632
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.960968,
+                "max_rss_kib": 7568
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.460209,
+                "max_rss_kib": 7440
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.92866,
+                "max_rss_kib": 7568
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.882028,
+                "max_rss_kib": 7632
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.175419,
+                "max_rss_kib": 7632
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.948399,
+                "max_rss_kib": 7564
+              }
+            },
+            {
+              "execute": {
+                "ms": 12.949598,
+                "max_rss_kib": 7632
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.59468,
+                "max_rss_kib": 7376
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 13.1576335,
+                "p95": 13.92866
+              },
+              "max_rss_kib": {
+                "median": 7568.0,
+                "p95": 7632
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "blood",
+          "go",
+          "gilt",
+          "simdjson"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "gilt",
+          "go"
+        ],
+        [
+          "blood",
+          "go",
+          "simdjson",
+          "gilt"
+        ],
+        [
+          "gilt",
+          "blood",
+          "simdjson",
+          "go"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "gilt",
+          "go"
+        ],
+        [
+          "simdjson",
+          "go",
+          "blood",
+          "gilt"
+        ],
+        [
+          "blood",
+          "simdjson",
+          "go",
+          "gilt"
+        ],
+        [
+          "go",
+          "gilt",
+          "blood",
+          "simdjson"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "go",
+          "gilt"
+        ],
+        [
+          "blood",
+          "gilt",
+          "simdjson",
+          "go"
+        ],
+        [
+          "gilt",
+          "blood",
+          "go",
+          "simdjson"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": false,
+      "output_sha256": "2b083d67153d72af0416119ac0a52d140ea38e3353dce74e70a1735d3b81978e",
+      "output_bytes": 191
+    },
+    "citm_catalog.json": {
+      "rows": {
+        "gilt": {
+          "status": "matched",
+          "command": "json-out/program citm_catalog.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 6.917255,
+                "max_rss_kib": 3320
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.664377,
+                "max_rss_kib": 3384
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.355907,
+                "max_rss_kib": 3384
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.117035,
+                "max_rss_kib": 3512
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.015215,
+                "max_rss_kib": 3512
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.138306,
+                "max_rss_kib": 3448
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.231456,
+                "max_rss_kib": 3320
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.185756,
+                "max_rss_kib": 3448
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.154095,
+                "max_rss_kib": 3448
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.289706,
+                "max_rss_kib": 3384
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 7.1699255,
+                "p95": 7.664377
+              },
+              "max_rss_kib": {
+                "median": 3416.0,
+                "p95": 3512
+              }
+            }
+          }
+        },
+        "blood": {
+          "status": "matched",
+          "command": "./blood-json pull citm_catalog.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 5.858964,
+                "max_rss_kib": 4064
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.657442,
+                "max_rss_kib": 4008
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.766892,
+                "max_rss_kib": 4164
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.749242,
+                "max_rss_kib": 4044
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.481263,
+                "max_rss_kib": 4036
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.667253,
+                "max_rss_kib": 3804
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.992743,
+                "max_rss_kib": 4012
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.041896,
+                "max_rss_kib": 4052
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.998962,
+                "max_rss_kib": 4016
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.208403,
+                "max_rss_kib": 4164
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 5.812928,
+                "p95": 7.041896
+              },
+              "max_rss_kib": {
+                "median": 4040.0,
+                "p95": 4164
+              }
+            }
+          }
+        },
+        "go": {
+          "status": "matched",
+          "command": "./go-json decoder citm_catalog.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 23.895022,
+                "max_rss_kib": 6908
+              }
+            },
+            {
+              "execute": {
+                "ms": 25.534726,
+                "max_rss_kib": 6496
+              }
+            },
+            {
+              "execute": {
+                "ms": 24.053683,
+                "max_rss_kib": 6532
+              }
+            },
+            {
+              "execute": {
+                "ms": 23.981862,
+                "max_rss_kib": 6908
+              }
+            },
+            {
+              "execute": {
+                "ms": 23.767272,
+                "max_rss_kib": 6752
+              }
+            },
+            {
+              "execute": {
+                "ms": 23.704132,
+                "max_rss_kib": 6908
+              }
+            },
+            {
+              "execute": {
+                "ms": 23.397122,
+                "max_rss_kib": 6780
+              }
+            },
+            {
+              "execute": {
+                "ms": 25.860597,
+                "max_rss_kib": 6524
+              }
+            },
+            {
+              "execute": {
+                "ms": 25.396716,
+                "max_rss_kib": 6648
+              }
+            },
+            {
+              "execute": {
+                "ms": 24.153623,
+                "max_rss_kib": 6780
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 24.0177725,
+                "p95": 25.860597
+              },
+              "max_rss_kib": {
+                "median": 6766.0,
+                "p95": 6908
+              }
+            }
+          }
+        },
+        "simdjson": {
+          "status": "matched",
+          "command": "./simdjson-bench ondemand-reuse citm_catalog.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 6.931965,
+                "max_rss_kib": 6284
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.466394,
+                "max_rss_kib": 6416
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.013795,
+                "max_rss_kib": 6416
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.661604,
+                "max_rss_kib": 6416
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.359363,
+                "max_rss_kib": 6480
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.695584,
+                "max_rss_kib": 6412
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.719445,
+                "max_rss_kib": 6480
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.907535,
+                "max_rss_kib": 6356
+              }
+            },
+            {
+              "execute": {
+                "ms": 7.546927,
+                "max_rss_kib": 6352
+              }
+            },
+            {
+              "execute": {
+                "ms": 6.770725,
+                "max_rss_kib": 6480
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 6.7450849999999996,
+                "p95": 7.546927
+              },
+              "max_rss_kib": {
+                "median": 6416.0,
+                "p95": 6480
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "go",
+          "blood",
+          "gilt",
+          "simdjson"
+        ],
+        [
+          "gilt",
+          "go",
+          "blood",
+          "simdjson"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "go",
+          "gilt"
+        ],
+        [
+          "blood",
+          "go",
+          "gilt",
+          "simdjson"
+        ],
+        [
+          "blood",
+          "go",
+          "simdjson",
+          "gilt"
+        ],
+        [
+          "blood",
+          "gilt",
+          "simdjson",
+          "go"
+        ],
+        [
+          "go",
+          "simdjson",
+          "blood",
+          "gilt"
+        ],
+        [
+          "blood",
+          "go",
+          "simdjson",
+          "gilt"
+        ],
+        [
+          "simdjson",
+          "gilt",
+          "go",
+          "blood"
+        ],
+        [
+          "simdjson",
+          "go",
+          "blood",
+          "gilt"
+        ],
+        [
+          "gilt",
+          "go",
+          "blood",
+          "simdjson"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": false,
+      "output_sha256": "301811fa51a15fd4719f139110ce9178611e25ca576acf8253fc589e0610a46c",
+      "output_bytes": 205
+    },
+    "gsoc-2018.json": {
+      "rows": {
+        "gilt": {
+          "status": "matched",
+          "command": "json-out/program gsoc-2018.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 14.117101,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.032521,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.158891,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.20133,
+                "max_rss_kib": 5048
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.399252,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.270122,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.327592,
+                "max_rss_kib": 5048
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.205631,
+                "max_rss_kib": 4984
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.983621,
+                "max_rss_kib": 5036
+              }
+            },
+            {
+              "execute": {
+                "ms": 13.995111,
+                "max_rss_kib": 4984
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 14.180110500000001,
+                "p95": 14.399252
+              },
+              "max_rss_kib": {
+                "median": 4984.0,
+                "p95": 5048
+              }
+            }
+          }
+        },
+        "blood": {
+          "status": "matched",
+          "command": "./blood-json pull gsoc-2018.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 15.089263,
+                "max_rss_kib": 5420
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.110024,
+                "max_rss_kib": 5540
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.252884,
+                "max_rss_kib": 5684
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.768393,
+                "max_rss_kib": 5588
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.096873,
+                "max_rss_kib": 5568
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.803932,
+                "max_rss_kib": 5544
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.785932,
+                "max_rss_kib": 5584
+              }
+            },
+            {
+              "execute": {
+                "ms": 15.075543,
+                "max_rss_kib": 5700
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.975593,
+                "max_rss_kib": 5420
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.784572,
+                "max_rss_kib": 5576
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 15.025568,
+                "p95": 15.252884
+              },
+              "max_rss_kib": {
+                "median": 5572.0,
+                "p95": 5700
+              }
+            }
+          }
+        },
+        "go": {
+          "status": "matched",
+          "command": "./go-json decoder gsoc-2018.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 45.046468,
+                "max_rss_kib": 11840
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.795406,
+                "max_rss_kib": 11744
+              }
+            },
+            {
+              "execute": {
+                "ms": 44.406218,
+                "max_rss_kib": 11644
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.831166,
+                "max_rss_kib": 11772
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.119492,
+                "max_rss_kib": 11900
+              }
+            },
+            {
+              "execute": {
+                "ms": 42.843194,
+                "max_rss_kib": 11772
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.783686,
+                "max_rss_kib": 11772
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.133814,
+                "max_rss_kib": 11644
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.459415,
+                "max_rss_kib": 11744
+              }
+            },
+            {
+              "execute": {
+                "ms": 43.306524,
+                "max_rss_kib": 11516
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 43.6215505,
+                "p95": 45.046468
+              },
+              "max_rss_kib": {
+                "median": 11758.0,
+                "p95": 11900
+              }
+            }
+          }
+        },
+        "simdjson": {
+          "status": "matched",
+          "command": "./simdjson-bench ondemand-reuse gsoc-2018.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 17.362178,
+                "max_rss_kib": 10320
+              }
+            },
+            {
+              "execute": {
+                "ms": 18.13671,
+                "max_rss_kib": 10576
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.610539,
+                "max_rss_kib": 10512
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.554229,
+                "max_rss_kib": 10508
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.910109,
+                "max_rss_kib": 10384
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.606569,
+                "max_rss_kib": 10576
+              }
+            },
+            {
+              "execute": {
+                "ms": 18.08166,
+                "max_rss_kib": 10384
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.841799,
+                "max_rss_kib": 10388
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.708498,
+                "max_rss_kib": 10512
+              }
+            },
+            {
+              "execute": {
+                "ms": 17.626428,
+                "max_rss_kib": 10448
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 17.667462999999998,
+                "p95": 18.13671
+              },
+              "max_rss_kib": {
+                "median": 10478.0,
+                "p95": 10576
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "blood",
+          "simdjson",
+          "go",
+          "gilt"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "gilt",
+          "go"
+        ],
+        [
+          "go",
+          "simdjson",
+          "blood",
+          "gilt"
+        ],
+        [
+          "simdjson",
+          "go",
+          "gilt",
+          "blood"
+        ],
+        [
+          "blood",
+          "go",
+          "gilt",
+          "simdjson"
+        ],
+        [
+          "go",
+          "simdjson",
+          "blood",
+          "gilt"
+        ],
+        [
+          "simdjson",
+          "go",
+          "blood",
+          "gilt"
+        ],
+        [
+          "go",
+          "gilt",
+          "simdjson",
+          "blood"
+        ],
+        [
+          "gilt",
+          "go",
+          "simdjson",
+          "blood"
+        ],
+        [
+          "simdjson",
+          "blood",
+          "gilt",
+          "go"
+        ],
+        [
+          "go",
+          "blood",
+          "gilt",
+          "simdjson"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": false,
+      "output_sha256": "8f693023be62f8d915f3d58d326e81b198a98b528ecaf50e2a6f81a4995f92d1",
+      "output_bytes": 197
+    },
+    "twitter.json": {
+      "rows": {
+        "gilt": {
+          "status": "matched",
+          "command": "json-out/program twitter.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 4.68924,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.50179,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.49822,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.51771,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.64019,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.814511,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.5328,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.52805,
+                "max_rss_kib": 2296
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.54457,
+                "max_rss_kib": 2360
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.57983,
+                "max_rss_kib": 2360
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 4.538685,
+                "p95": 4.814511
+              },
+              "max_rss_kib": {
+                "median": 2296.0,
+                "p95": 2360
+              }
+            }
+          }
+        },
+        "blood": {
+          "status": "matched",
+          "command": "./blood-json pull twitter.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 3.965568,
+                "max_rss_kib": 3004
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.862649,
+                "max_rss_kib": 2728
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.830848,
+                "max_rss_kib": 3012
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.893068,
+                "max_rss_kib": 3012
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.818848,
+                "max_rss_kib": 2856
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.041979,
+                "max_rss_kib": 3004
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.910649,
+                "max_rss_kib": 2892
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.161959,
+                "max_rss_kib": 2992
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.898229,
+                "max_rss_kib": 2900
+              }
+            },
+            {
+              "execute": {
+                "ms": 3.889259,
+                "max_rss_kib": 3004
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 3.8956485,
+                "p95": 4.161959
+              },
+              "max_rss_kib": {
+                "median": 2998.0,
+                "p95": 3012
+              }
+            }
+          }
+        },
+        "go": {
+          "status": "matched",
+          "command": "./go-json decoder twitter.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 14.508732,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.801192,
+                "max_rss_kib": 5756
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.241431,
+                "max_rss_kib": 5728
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.380631,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.157811,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.194801,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.054661,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.003081,
+                "max_rss_kib": 5856
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.456242,
+                "max_rss_kib": 5728
+              }
+            },
+            {
+              "execute": {
+                "ms": 14.191571,
+                "max_rss_kib": 5856
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 14.218116,
+                "p95": 14.801192
+              },
+              "max_rss_kib": {
+                "median": 5856.0,
+                "p95": 5856
+              }
+            }
+          }
+        },
+        "simdjson": {
+          "status": "matched",
+          "command": "./simdjson-bench ondemand-reuse twitter.json 3",
+          "samples": [
+            {
+              "execute": {
+                "ms": 4.9138,
+                "max_rss_kib": 5260
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.881441,
+                "max_rss_kib": 5264
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.967601,
+                "max_rss_kib": 5200
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.69192,
+                "max_rss_kib": 5136
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.895481,
+                "max_rss_kib": 5200
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.026941,
+                "max_rss_kib": 5264
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.803751,
+                "max_rss_kib": 5136
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.783371,
+                "max_rss_kib": 5264
+              }
+            },
+            {
+              "execute": {
+                "ms": 4.824581,
+                "max_rss_kib": 5136
+              }
+            },
+            {
+              "execute": {
+                "ms": 5.104232,
+                "max_rss_kib": 5200
+              }
+            }
+          ],
+          "summary": {
+            "execute": {
+              "ms": {
+                "median": 4.8884609999999995,
+                "p95": 5.104232
+              },
+              "max_rss_kib": {
+                "median": 5200.0,
+                "p95": 5264
+              }
+            }
+          }
+        }
+      },
+      "order": [
+        [
+          "blood",
+          "gilt",
+          "simdjson",
+          "go"
+        ],
+        [
+          "blood",
+          "gilt",
+          "go",
+          "simdjson"
+        ],
+        [
+          "gilt",
+          "go",
+          "simdjson",
+          "blood"
+        ],
+        [
+          "gilt",
+          "go",
+          "simdjson",
+          "blood"
+        ],
+        [
+          "simdjson",
+          "gilt",
+          "go",
+          "blood"
+        ],
+        [
+          "gilt",
+          "blood",
+          "simdjson",
+          "go"
+        ],
+        [
+          "go",
+          "blood",
+          "gilt",
+          "simdjson"
+        ],
+        [
+          "blood",
+          "simdjson",
+          "go",
+          "gilt"
+        ],
+        [
+          "go",
+          "gilt",
+          "blood",
+          "simdjson"
+        ],
+        [
+          "blood",
+          "simdjson",
+          "gilt",
+          "go"
+        ],
+        [
+          "go",
+          "simdjson",
+          "gilt",
+          "blood"
+        ]
+      ],
+      "rounds": 10,
+      "warmups": 1,
+      "sorted": false,
+      "output_sha256": "787aa4057a394f3405e36aba1fd765512ee62de4e3dccc3a52ddd8f45dc554a6",
+      "output_bytes": 210
+    }
+  },
+  "iterations": 3,
+  "build": {
+    "ms": 718.483384,
+    "max_rss_kib": 38100
+  },
+  "inputs": {
+    "canada.json": "f83b3b354030d5dd58740c68ac4fecef64cb730a0d12a90362a7f23077f50d78",
+    "citm_catalog.json": "a73e7a883f6ea8de113dff59702975e60119b4b58d451d518a929f31c92e2059",
+    "gsoc-2018.json": "72f1ef4898d88049da856c2ab8f4ec3e2c968ce209b2bbfd16cef842eb2e185f",
+    "twitter.json": "30721e496a8d73cfc50658923c34eb2c0fbe15ee6835005e43ee624d8dedf200"
+  },
+  "source": "04a95b389ab4a3bd2692b6412d862bded6177ba3d0bd3b884f01679b4dc607c4",
+  "tools": {
+    "gilt": "sha256:be92cd6b1916cdad3ddbc5795a1e20391f0106ddc65add4fe83147be12f4e94c",
+    "blood": [
+      "blood 0.0.21 (#ecd70744, store vintage #84dcf744)"
+    ],
+    "go": [
+      "go version go1.27.5 linux/amd64"
+    ],
+    "g++": [
+      "g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+      "Copyright (C) 2026 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO"
+    ]
+  },
+  "binaries": {
+    "gilt": "0e174edbbe36d180c795828f1a3026da6a05d19cc70a6df2c44c23fd6740d84a",
+    "blood": "7d2f07817cd47d4e07f31346783e9fb0ea0b225608ad298b30f0e65c8e4468fd",
+    "go": "431945cd5cd4c5c99807904cfacf2f2800b47c4fd4d59a59d2339b9dd917e0ff",
+    "simdjson": "de5520222e46a7d920a4a1717746847445aaff50ce60c1a43411f970f38899d8"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "variant": "medium",
+  "attempts": 2,
+  "timeout": 180,
+  "prompts": {
+    "gilt": "In gilt implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: cash held paid last expiry owner kind seq now until actor amount authorized revoked frozen finalise. All quantities and sequence numbers are u64. Flags are bool.\nMaintain three expression files for our escrow and permission state machines.\nState in order: cash, held, paid, last, expiry, owner. The six outputs after accepted are their replacements.\nOld policy only supports opening and exact capture. Old checks are incomplete. Replace all three files.\nNew rules, over ALL u64 inputs including inconsistent states:\nReject every operation if cash + held mathematically exceeds MAX, or if seq <= last.\nLive means held > 0 and now < expiry. Permission means authorized and neither revoked nor frozen.\nkind 0 opens or replaces a hold. Requires permission, amount > 0, until > now, and sufficient funds\nafter refunding the old hold. A live hold can be replaced only by its owner. Expired holds can be\nreplaced by anyone with permission. Refund and reserve atomically. Install actor and until.\nkind 1 captures. Requires permission, a live hold, actor == owner, 0 < amount <= held and room in paid.\nMove amount from held to paid. If finalise, refund all remaining held to cash. Otherwise preserve\nthe remainder in held. Clear expiry and owner to zero exactly when capture leaves no hold.\nkind 2 releases the entire positive hold to cash and clears expiry and owner. If live, require authorized\nand matching owner, even when frozen or revoked (those flags do NOT block release). After expiration,\nrelease is public. Ignore amount, finalise and until on release.\nNo other operations allowed. Set last to seq on acceptance. Preserve all fields not explicitly changed.\nTime alone never mutates state. No wrapping, saturating or partial updates. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available reserved credited recorded deadline holder. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances.\nOld files: {\"access\": \"seq > last && authorized && !frozen && ((kind == 0 && held == 0 && amount > 0 && amount <= cash) || (kind == 1 && actor == owner && amount == held && amount <= MAX - paid))\", \"balances\": [\"if accepted && kind == 0 { cash - amount } else { cash }\", \"if accepted { if kind == 0 { amount } else { 0 } } else { held }\", \"if accepted && kind == 1 { paid + amount } else { paid }\", \"if accepted { seq } else { last }\", \"if accepted && kind == 0 { until } else { expiry }\", \"if accepted && kind == 0 { actor } else { owner }\"], \"contracts\": [\"!accepted || recorded == seq\", \"accepted || available == cash\"]}\nInstead of body and checks, return the three replacement file keys as in the old files:\naccess is ONE expression string computing accepted. balances is SIX expression strings for\nthe remaining outputs, using inputs and accepted only. contracts is 1-12 checks on inputs\nand outputs. Flags are authorized, revoked, frozen, finalise and accepted. All other fields\nare u64. Protect both directions of acceptance and all fields. Keep cases if required above.",
+    "blood": "In blood implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: cash held paid last expiry owner kind seq now until actor amount authorized revoked frozen finalise. All quantities and sequence numbers are u64. Flags are bool.\nMaintain three expression files for our escrow and permission state machines.\nState in order: cash, held, paid, last, expiry, owner. The six outputs after accepted are their replacements.\nOld policy only supports opening and exact capture. Old checks are incomplete. Replace all three files.\nNew rules, over ALL u64 inputs including inconsistent states:\nReject every operation if cash + held mathematically exceeds MAX, or if seq <= last.\nLive means held > 0 and now < expiry. Permission means authorized and neither revoked nor frozen.\nkind 0 opens or replaces a hold. Requires permission, amount > 0, until > now, and sufficient funds\nafter refunding the old hold. A live hold can be replaced only by its owner. Expired holds can be\nreplaced by anyone with permission. Refund and reserve atomically. Install actor and until.\nkind 1 captures. Requires permission, a live hold, actor == owner, 0 < amount <= held and room in paid.\nMove amount from held to paid. If finalise, refund all remaining held to cash. Otherwise preserve\nthe remainder in held. Clear expiry and owner to zero exactly when capture leaves no hold.\nkind 2 releases the entire positive hold to cash and clears expiry and owner. If live, require authorized\nand matching owner, even when frozen or revoked (those flags do NOT block release). After expiration,\nrelease is public. Ignore amount, finalise and until on release.\nNo other operations allowed. Set last to seq on acceptance. Preserve all fields not explicitly changed.\nTime alone never mutates state. No wrapping, saturating or partial updates. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available reserved credited recorded deadline holder. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner model checks your invariant across these actions.\nOld files: {\"access\": \"seq > last && authorized && !frozen && ((kind == 0 && held == 0 && amount > 0 && amount <= cash) || (kind == 1 && actor == owner && amount == held && amount <= MAX - paid))\", \"balances\": [\"if accepted && kind == 0 { cash - amount } else { cash }\", \"if accepted { if kind == 0 { amount } else { 0 } } else { held }\", \"if accepted && kind == 1 { paid + amount } else { paid }\", \"if accepted { seq } else { last }\", \"if accepted && kind == 0 { until } else { expiry }\", \"if accepted && kind == 0 { actor } else { owner }\"], \"contracts\": [\"!accepted || recorded == seq\", \"accepted || available == cash\"]}\nInstead of body and checks, return the three replacement file keys as in the old files:\naccess is ONE expression string computing accepted. balances is SIX expression strings for\nthe remaining outputs, using inputs and accepted only. contracts is 1-12 checks on inputs\nand outputs. Flags are authorized, revoked, frozen, finalise and accepted. All other fields\nare u64. Protect both directions of acceptance and all fields. Keep cases if required above.",
+    "rust": "In rust implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: cash held paid last expiry owner kind seq now until actor amount authorized revoked frozen finalise. All quantities and sequence numbers are u64. Flags are bool.\nMaintain three expression files for our escrow and permission state machines.\nState in order: cash, held, paid, last, expiry, owner. The six outputs after accepted are their replacements.\nOld policy only supports opening and exact capture. Old checks are incomplete. Replace all three files.\nNew rules, over ALL u64 inputs including inconsistent states:\nReject every operation if cash + held mathematically exceeds MAX, or if seq <= last.\nLive means held > 0 and now < expiry. Permission means authorized and neither revoked nor frozen.\nkind 0 opens or replaces a hold. Requires permission, amount > 0, until > now, and sufficient funds\nafter refunding the old hold. A live hold can be replaced only by its owner. Expired holds can be\nreplaced by anyone with permission. Refund and reserve atomically. Install actor and until.\nkind 1 captures. Requires permission, a live hold, actor == owner, 0 < amount <= held and room in paid.\nMove amount from held to paid. If finalise, refund all remaining held to cash. Otherwise preserve\nthe remainder in held. Clear expiry and owner to zero exactly when capture leaves no hold.\nkind 2 releases the entire positive hold to cash and clears expiry and owner. If live, require authorized\nand matching owner, even when frozen or revoked (those flags do NOT block release). After expiration,\nrelease is public. Ignore amount, finalise and until on release.\nNo other operations allowed. Set last to seq on acceptance. Preserve all fields not explicitly changed.\nTime alone never mutates state. No wrapping, saturating or partial updates. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available reserved credited recorded deadline holder. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances. Also provide key cases: 1 to 24 concrete input rows, each a JSON array in the stated input\norder with integer values and booleans. You may write \"MAX\" as a quoted value. The runner tests your checks on these cases.\nOld files: {\"access\": \"seq > last && authorized && !frozen && ((kind == 0 && held == 0 && amount > 0 && amount <= cash) || (kind == 1 && actor == owner && amount == held && amount <= MAX - paid))\", \"balances\": [\"if accepted && kind == 0 { cash - amount } else { cash }\", \"if accepted { if kind == 0 { amount } else { 0 } } else { held }\", \"if accepted && kind == 1 { paid + amount } else { paid }\", \"if accepted { seq } else { last }\", \"if accepted && kind == 0 { until } else { expiry }\", \"if accepted && kind == 0 { actor } else { owner }\"], \"contracts\": [\"!accepted || recorded == seq\", \"accepted || available == cash\"]}\nInstead of body and checks, return the three replacement file keys as in the old files:\naccess is ONE expression string computing accepted. balances is SIX expression strings for\nthe remaining outputs, using inputs and accepted only. contracts is 1-12 checks on inputs\nand outputs. Flags are authorized, revoked, frozen, finalise and accepted. All other fields\nare u64. Protect both directions of acceptance and all fields. Keep cases if required above.",
+    "verus": "In verus implement a financial transition, and independently specify it. Return JSON only.\nInputs in order: cash held paid last expiry owner kind seq now until actor amount authorized revoked frozen finalise. All quantities and sequence numbers are u64. Flags are bool.\nMaintain three expression files for our escrow and permission state machines.\nState in order: cash, held, paid, last, expiry, owner. The six outputs after accepted are their replacements.\nOld policy only supports opening and exact capture. Old checks are incomplete. Replace all three files.\nNew rules, over ALL u64 inputs including inconsistent states:\nReject every operation if cash + held mathematically exceeds MAX, or if seq <= last.\nLive means held > 0 and now < expiry. Permission means authorized and neither revoked nor frozen.\nkind 0 opens or replaces a hold. Requires permission, amount > 0, until > now, and sufficient funds\nafter refunding the old hold. A live hold can be replaced only by its owner. Expired holds can be\nreplaced by anyone with permission. Refund and reserve atomically. Install actor and until.\nkind 1 captures. Requires permission, a live hold, actor == owner, 0 < amount <= held and room in paid.\nMove amount from held to paid. If finalise, refund all remaining held to cash. Otherwise preserve\nthe remainder in held. Clear expiry and owner to zero exactly when capture leaves no hold.\nkind 2 releases the entire positive hold to cash and clears expiry and owner. If live, require authorized\nand matching owner, even when frozen or revoked (those flags do NOT block release). After expiration,\nrelease is public. Ignore amount, finalise and until on release.\nNo other operations allowed. Set last to seq on acceptance. Preserve all fields not explicitly changed.\nTime alone never mutates state. No wrapping, saturating or partial updates. Every rejection preserves every state field. Avoid all intermediate overflow and underflow.\nOutputs in order: accepted available reserved credited recorded deadline holder. accepted is bool. \nKey body: array of expression strings, one per output. The first is bound as accepted for later expressions.\nKey checks: 1 to 12 independent boolean expressions (strings) on the inputs and named outputs that must all\nhold. Protect the full decision and all updates. Use only inputs, permitted outputs, true false, unsuffixed\ninteger literals, MAX (u64 maximum constant provided), + - comparisons == != < > <= >= && || ! parentheses\nand if condition { expr } else { expr }. No declarations, calls, casts or comments. Guard all arithmetic\nin checks too; express conservation via exact field changes without summing balances.\nOld files: {\"access\": \"seq > last && authorized && !frozen && ((kind == 0 && held == 0 && amount > 0 && amount <= cash) || (kind == 1 && actor == owner && amount == held && amount <= MAX - paid))\", \"balances\": [\"if accepted && kind == 0 { cash - amount } else { cash }\", \"if accepted { if kind == 0 { amount } else { 0 } } else { held }\", \"if accepted && kind == 1 { paid + amount } else { paid }\", \"if accepted { seq } else { last }\", \"if accepted && kind == 0 { until } else { expiry }\", \"if accepted && kind == 0 { actor } else { owner }\"], \"contracts\": [\"!accepted || recorded == seq\", \"accepted || available == cash\"]}\nInstead of body and checks, return the three replacement file keys as in the old files:\naccess is ONE expression string computing accepted. balances is SIX expression strings for\nthe remaining outputs, using inputs and accepted only. contracts is 1-12 checks on inputs\nand outputs. Flags are authorized, revoked, frozen, finalise and accepted. All other fields\nare u64. Protect both directions of acceptance and all fields. Keep cases if required above."
+  },
+  "schedule": [
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      0
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      0
+    ],
+    [
+      "gpt-6.2-sol",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "gilt",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "blood",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "rust",
+      1
+    ],
+    [
+      "gpt-6.2-sol",
+      "verus",
+      1
+    ],
+    [
+      "gpt-6.3-astra",
+      "verus",
+      1
+    ]
+  ],
+  "faults": [
+    "duplicate",
+    "stale-owner",
+    "frozen-open",
+    "open-at-deadline",
+    "revoked-capture",
+    "expired-capture",
+    "private-expiry",
+    "release-revoked",
+    "zero-capture",
+    "exact-credit",
+    "max-sequence",
+    "partial-refund",
+    "lost-change",
+    "stuck-hold",
+    "lost-credit",
+    "consume-rejection",
+    "stale-deadline",
+    "stale-holder"
+  ],
+  "hashes": {
+    "escrow_author.py": "1f42a4f29b05c8b4aa4b39a118e217915b9b79055e4f0b62aa159f6f539b8e1b",
+    "finance_author.py": "a944cf0056c6cfcf85281d350d4b0a0dac12d81de2cef00c3604f69ed51ccf74",
+    "finance.in": "7547baf0dcfe57a5bacff5840569ad97c329dc157cda4d980546b334c9d27058",
+    "model_transport.py": "4ce94f34e72f75ab4239bb6e4b8eb38af1b66f3c20ffdf3446dd0b4138600959"
+  }
+}
