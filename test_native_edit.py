@@ -6,12 +6,28 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import native_edit
 from pathlib import Path
 
 from native_edit import check_output
 
 
 class NativeEdit(unittest.TestCase):
+    def test_timing_excludes_profiles(self):
+        timed = []
+        def capture(command, env, log):
+            timed.append(env)
+            raise StopIteration
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ, GILT_PROFILE=tmp, GILT_NATIVE_CACHE_BYTES="0"
+        ), patch.object(native_edit, "measure", capture), patch.object(
+            subprocess, "check_output", side_effect=AssertionError
+        ):
+            with self.assertRaises(RuntimeError):
+                list(native_edit.sequence(Path(tmp), "baseline", 1, "direct"))
+        self.assertNotIn("GILT_PROFILE", timed[0])
+        self.assertEqual(timed[0]["GILT_NATIVE_CACHE_BYTES"], "67108864")
     def test_stale_edit_fails_even_when_backends_agree(self):
         stale = b"".join(f"1\n{x}\n".encode() for x in range(256))
         check_output(stale, 1)
@@ -39,7 +55,7 @@ class NativeEdit(unittest.TestCase):
                 self.assertCountEqual([s["backend"] for s in pair], ["c", "direct"])
                 self.assertEqual(pair[0]["output_sha256"], pair[1]["output_sha256"])
                 for s in pair:
-                    self.assertGreater(s["elapsed_ns"], s["solver_ns"])
+                    self.assertGreater(s["elapsed_ns"], 0)
                     for key in ("solver_ns", "cpu_seconds", "peak_rss_kib", "artifact_bytes"):
                         self.assertGreater(s[key], 0)
                     if s["backend"] == "direct":

@@ -43,7 +43,17 @@ def measure(command, env, log):
     }
 
 
-def sequence(root, baseline, turn, backend):
+CACHE_BYTES = 64 * 1024 * 1024
+
+
+def environment():
+    env = dict(os.environ, GILT_NATIVE_CACHE_BYTES=str(CACHE_BYTES))
+    for key in ("GILT_PROFILE", "GILT_PROOF_CACHE", "GILT_NATIVE_CACHE"):
+        env.pop(key, None)
+    return env
+
+
+def sequence(root, baseline, turn, backend, profile=False):
     cache = root / "cache"
     cache.mkdir(parents=True)
     source = root / "policy.gilt"
@@ -53,12 +63,15 @@ def sequence(root, baseline, turn, backend):
             source.write_text(EDITED)
         out = root / phase
         profiles = root / f"{phase}-profiles"
-        profiles.mkdir()
-        env = dict(os.environ, GILT_NATIVE_CACHE=str(cache), GILT_PROFILE=str(profiles))
+        env = dict(environment(), GILT_NATIVE_CACHE=str(cache))
+        metrics = {}
+        if profile:
+            profiles.mkdir()
+            env["GILT_PROFILE"] = str(profiles)
         command = ["gilt", "build", str(source), "--baseline", str(baseline),
                    "--backend", backend, "--out", str(out)]
         log = root / f"{phase}.json"
-        if turn:
+        if turn and not profile:
             metrics = measure(command, env, log)
         else:
             log.write_bytes(subprocess.check_output(command, env=env))
@@ -69,16 +82,19 @@ def sequence(root, baseline, turn, backend):
         binary = out / "program"
         output = subprocess.check_output([binary], input=INPUTS, timeout=10)
         check_output(output, value)
-        if turn:
+        if profile:
             profile, = profiles.glob("*.json")
             data = json.loads(profile.read_bytes())["measurements"]
             counters = data["counters"]
+            metrics = {
+                "solver_ns": data["stages"]["proof.solve"]["elapsed_ns"],
+                "functions_reused": counters.get("native.functions_reused"),
+            }
+        if turn:
             yield {
                 "round": turn, "backend": backend, "phase": phase,
                 "source_sha256": digest(source.read_bytes()),
                 "output_sha256": digest(output),
-                "solver_ns": data["stages"]["proof.solve"]["elapsed_ns"],
-                "functions_reused": counters.get("native.functions_reused"),
                 "artifact_bytes": binary.stat().st_size,
                 "cache_bytes": sum(p.stat().st_size for p in cache.rglob("*") if p.is_file()),
                 **metrics,
@@ -89,12 +105,23 @@ def compare(root, rounds):
     reviewed = root / "reviewed.gilt"
     reviewed.write_text(REVIEWED)
     baseline = root / "contracts.json"
-    subprocess.check_output(["gilt", "baseline", reviewed, "--out", baseline])
+    subprocess.check_output(["gilt", "baseline", reviewed, "--out", baseline], env=environment())
     samples = []
-    for turn in range(rounds + 1):
+    for backend in ("direct", "c"):
+        list(sequence(root / "warmup" / backend, baseline, 0, backend))
+    for turn in range(1, rounds + 1):
         order = ["c", "direct"] if turn % 2 else ["direct", "c"]
         for backend in order:
-            samples.extend(sequence(root / str(turn) / backend, baseline, turn, backend))
+            base = root / str(turn) / backend
+            timed = list(sequence(base / "timed", baseline, turn, backend))
+            profiled = sequence(base / "profiled", baseline, turn, backend, profile=True)
+            for sample, paired in zip(timed, profiled, strict=True):
+                for key in ("phase", "source_sha256", "output_sha256"):
+                    if sample[key] != paired[key]:
+                        raise ValueError(f"unmatched {key}")
+                for key in ("solver_ns", "functions_reused"):
+                    sample[key] = paired[key]
+                samples.append(sample)
     return {
         "host": platform.platform(),
         "gilt_sha256": digest(Path(shutil.which("gilt")).read_bytes()),
@@ -102,6 +129,8 @@ def compare(root, rounds):
         "input_sha256": digest(INPUTS),
         "baseline_sha256": digest(baseline.read_bytes()),
         "rounds": rounds,
+        "warmup_rounds": 1,
+        "native_cache_bytes": CACHE_BYTES,
         "samples": samples,
     }
 
