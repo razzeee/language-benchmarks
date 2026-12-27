@@ -3,6 +3,7 @@ import itertools
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -133,6 +134,10 @@ sys.exit(status)
     return metrics
 
 
+class UnsupportedSignature(ValueError):
+    pass
+
+
 def sequence(root, compiler, backend, workload, context):
     cache = root / "cache"
     cache.mkdir()
@@ -167,20 +172,36 @@ def sequence(root, compiler, backend, workload, context):
         else:
             run = subprocess.run(command, env=env, capture_output=True, timeout=120)
             if run.returncode:
+                if (context["compiler"] == "production" and backend == "direct"
+                        and workload.name == "transfer" and phase == "clean"
+                        and run.returncode == 2 and not run.stdout
+                        and run.stderr == b"targets: native\ngilt: direct: unsupported signature in can_transfer\n"):
+                    raise UnsupportedSignature(run.stderr.decode())
                 raise ValueError((run.stderr + run.stdout).decode(errors="replace"))
             log.write_bytes(run.stdout)
         report = json.loads((out / "build.json" if standalone else log).read_bytes())
         artifact, = report["artifacts"]
-        if artifact["backend"] != backend or report["source_proof"]["status"] != "passed":
+        program = out / "program"
+        if (artifact["backend"] != backend or artifact["target"] != "native"
+                or artifact["path"] != "program" or program.is_symlink()
+                or artifact["sha256"] != digest(program.read_bytes())
+                or report["source_proof"]["status"] != "passed"):
             raise ValueError(report)
+        identity = report["compiler"]
+        if (not isinstance(identity, str)
+                or not re.fullmatch("gilt standalone" if standalone else r"gilt [0-9]\S*", identity)
+                or not isinstance(report["compiler_sha256"], str)
+                or not re.fullmatch("[0-9a-f]{64}", report["compiler_sha256"])
+                or (not standalone and report["compiler_sha256"] != digest(compiler.read_bytes()))):
+            raise ValueError("invalid compiler identity")
         if source.read_bytes() != (workload.edited if phase == "edit" else workload.clean):
             raise ValueError("source changed")
         if baseline.read_bytes() != workload.baseline:
             raise ValueError("baseline changed")
-        output = subprocess.check_output([out / "program"], input=workload.inputs, timeout=10)
+        output = subprocess.check_output([program], input=workload.inputs, timeout=10)
         check_answers(workload.inputs, expected, output)
         rows.append({**context, "output_sha256": digest(output),
-                     "compiler_sha256": report.get("compiler_sha256"), **metrics})
+                     "compiler_identity": identity, "compiler_sha256": report["compiler_sha256"], **metrics})
     return rows
 
 
@@ -202,13 +223,14 @@ def compare(compilers, workloads, rounds, backends=("c", "direct")):
                         for sample, profile_row in zip(rows, paired, strict=True):
                             context["phase"] = sample["phase"]
                             context["source_sha256"] = sample["source_sha256"]
-                            for key in ("phase", "source_sha256", "output_sha256", "compiler_sha256"):
+                            for key in ("phase", "source_sha256", "output_sha256",
+                                        "compiler_identity", "compiler_sha256"):
                                 if sample[key] != profile_row[key]:
                                     raise ValueError(f"unmatched {key}")
                             sample.update({k: v for k, v in profile_row.items() if k not in sample})
                         samples.extend(rows)
-                except (ValueError, KeyError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
-                    status = "unsupported" if not turn and "gilt: direct: unsupported" in str(exc) else "failed"
+                except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                    status = "unsupported" if isinstance(exc, UnsupportedSignature) else "failed"
                     failures.append({**context, "status": status, "error": str(exc)})
                     routes.remove((name, backend))
             routes.reverse()
@@ -236,11 +258,15 @@ if __name__ == "__main__":
         parser.error("use at least two rounds and a new receipt path")
     compilers = {"standalone": args.stage.resolve(), "production": args.production.resolve()}
     solver = os.getenv("GILT_Z3", "z3")
+    try:
+        gcc = subprocess.check_output([os.getenv("CC", "gcc"), "-dumpfullversion"], text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        gcc = None
     identity = {
         "host": platform.platform(),
         "compiler_files_sha256": {k: digest(v.read_bytes()) for k, v in compilers.items()},
         "production_version": subprocess.check_output([args.production, "--version"], text=True).strip(),
-        "gcc": subprocess.check_output([os.getenv("CC", "gcc"), "-dumpfullversion"], text=True).strip(),
+        "gcc": gcc,
         "z3": subprocess.check_output([solver, "--version"], text=True).strip(),
         "z3_sha256": digest(Path(shutil.which(solver)).read_bytes()),
         "solver_metric": {"standalone": "Z3 process wall time", "production": "proof.solve"},
