@@ -91,7 +91,9 @@ class CompilerDecision(unittest.TestCase):
     def test_recommendation_uses_recorded_rounds(self):
         text = "\n".join(report(*load_results(RESULTS)))
         self.assertIn("Keep C as the default", text[:2000])
-        self.assertIn("| scalar | C | 2 | 129.438 | 0.636 | 0.374 |", text[:3000])
+        self.assertIn("| scalar | C | 2 | 126.256 | 0.687 | 0.572 |", text[:3000])
+        self.assertIn("| scalar | C | 2 | 129.438 | 0.636 | 0.374 |", text)
+        self.assertIn("| 5000 | timeout | unsupported | timeout |", text)
 
     def test_incompatible_routes_stop_publication(self):
         for field, value in (("scope", "standalone"), ("workload", "transfer"),
@@ -112,7 +114,10 @@ class CompilerDecision(unittest.TestCase):
         page = build(RESULTS)
         self.assertIn('href="#compiler"', page.split('<div class="tools">')[1].split("</div>")[0])
         decision = page.split('id="compiler"', 1)[1].split("</section>", 1)[0]
-        self.assertEqual(decision.count("<table"), 4)
-        self.assertEqual(decision.count(">unsupported<"), 5)
+        self.assertEqual(decision.count("<table"), 7)
+        self.assertEqual(decision.count(">unsupported<"), 12)
+        self.assertIn('id="native-run"', decision)
+        self.assertIn('id="native-case"', decision)
+        self.assertEqual(decision.count('data-native-run='), 4)
         for value in ("1,697.471", "204.284", "1579", "x = 255", "871d064"):
             self.assertIn(value, decision)

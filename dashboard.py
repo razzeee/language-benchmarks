@@ -13,7 +13,16 @@ def compiler_tables(sections):
     if not sections:
         return
     yield '<section id="compiler" aria-label="Native backend decision">'
+    runs = [title for title, _, columns, _ in sections if columns[:2] == ["Workload", "Backend"]]
     for title, notes, columns, rows in sections:
+        if title == runs[0]:
+            yield '<div class="native-filters"><label>Compiler and timing method<select id="native-run">'
+            yield "".join(f"<option>{escape(name)}</option>" for name in runs)
+            yield '</select></label><label>Workload<select id="native-case">'
+            yield "".join(f"<option>{escape(name)}</option>" for name in dict.fromkeys(r[0] for r in rows))
+            yield '</select></label></div>'
+        if title in runs:
+            yield f'<article data-native-run="{escape(title)}">'
         yield f"<h2>{escape(title)}</h2>"
         for note in notes:
             yield f"<p>{escape(note)}</p>"
@@ -24,10 +33,12 @@ def compiler_tables(sections):
             yield "</tr></thead><tbody>"
             for row in rows:
                 cells = [f"<td>{escape(str(v))}</td>" for v in row]
-                if "unsupported" in row:
+                if title in runs and "unsupported" in row:
                     cells[3:] = ['<td colspan="4">unsupported</td>']
                 yield "<tr>" + "".join(cells) + "</tr>"
             yield "</tbody></table></div>"
+        if title in runs:
+            yield "</article>"
     yield '<a href="#">Back to Split</a></section>'
 
 

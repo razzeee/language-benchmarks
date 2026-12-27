@@ -251,27 +251,34 @@ def tables(receipt):
     tools = ", ".join(t["version"] for t in run["tools"].values())
     counts = ", ".join(f"{w['name']} {w['requests']:,}" for w in run["workloads"])
     yield "Native backend decision", [
-        "Keep C as the default. Changing it needs separate approval. C handled every workload "
-        "and took less time to process each steady block. Direct built and started faster where "
-        "supported. Production direct rejected the transfer signature. LLVM rejected the graph "
+        "Keep C as the default. Changing it needs separate approval. C handled all three small cases "
+        "and had the shortest mean wall time for each block on a warm process. Direct built and "
+        "started faster where supported. Production direct rejected the transfer signature. LLVM rejected the graph "
         "precondition and the installed compiler has no LLVM backend.",
         f"{receipt['cpu']}. {run['host']}. {receipt['compilers']['production']['compiler']} "
-        f"at {receipt['revision'][:7]}, Split {receipt['split'][:7]}, Python {receipt['python']}, "
+        f"at {receipt['revision'][:7]}, Python {receipt['python']}, "
         f"rustc {receipt['rustc']}, {tools}.",
         "Mean times in ms on one shared host. After one warm-up, Split ran two rounds and "
         "reversed the order for the second. "
         "Build includes verification with fresh caches. Start measures empty input through exit. "
-        f"Steady measures reading the middle of three output blocks, including I/O. Requests per block: {counts}. "
+        f"Requests per block: {counts}. "
         "Bytes measure the executable alone. Graph uses 10 functions in a fan-out, seed 7. "
-        "Compare within one workload and compiler only."
+        "Compare one workload, compiler and timing method at a time. Both methods include I/O."
     ], [], []
-    for compiler, title, note in (
-        ("production", "Production compiler", "Split checked each inline proof and the executable output."),
-        ("installed", "Installed compiler", "Split checked the standalone proof status and executable output. "
-         "The stage reports less proof detail.")
+    for fresh, metric, method in (
+        (True, "Block", f"Split {receipt['fresh_split'][:7]} read 4,096 warm-up bytes before starting "
+         "the timer. Block includes submitting the requests, the last warm-up reply, output and process exit."),
+        (False, "Read", f"Split {receipt['split'][:7]} supplied all input up front. Read measures the "
+         "parent reading the middle of three blocks. The child could already have buffered output.")
     ):
-        columns = ["Workload", "Backend", "n", "Build", "Start", "Steady", "Bytes"]
-        yield title, [note], columns, list(backend_rows(receipt, compiler))
+        for compiler, title, note in (
+            ("production", "Production", "Split checked each inline proof and the executable output."),
+            ("installed", "Installed", "Split checked standalone proof status and output. "
+             "The stage reports less proof detail.")
+        ):
+            columns = ["Workload", "Backend", "n", "Build", "Start", metric, "Bytes"]
+            name = f"{title} compiler, " + ("warm process" if fresh else "historical read")
+            yield name, [note, method], columns, list(backend_rows(receipt, compiler, fresh))
     yield "Clean builds and edits", [
         "100 functions, fan-out, seed 7. Mean wall ms over two rounds after one warm-up. "
         "Clean starts with empty caches. Later steps share 64 MiB per cache. Hits count reused "
@@ -283,17 +290,30 @@ def tables(receipt):
         "Cache limits per kind were zero, 384 bytes and 64 MiB. "
         "Output and temporary files show maxima. Native and proof caches show final retention. "
         "The 1 ms scans can miss short writes. Zero means none observed. The graph produced "
-        "no native cache entries to damage. This sweep cannot rank backends by disk use."
+        "no native cache entries to damage. Recovery matched clean builds after corruption and "
+        "interrupted writes for graph proofs and both scalar caches. This sweep cannot rank backends by disk use."
     ], ["Budget", "n", "Output", "Temporary", "Native", "Proof"], list(disk_rows(receipt["disk"]))
+    large = receipt["large"]["rows"]
+    yield "Larger C builds", [
+        "Each build had three seconds. Both chains exceeded the supported call depth of 64. "
+        "The other builds timed out. These attempts give no completed build times."
+    ], ["Functions", *SHAPES], [[size, *(r["status"] for r in large if r["functions"] == size)]
+                                for size in (1000, 5000)]
     memory = receipt["memory"]
     peak = max(r["peak_rss_bytes"]["tree"] for r in memory["commands"] if r["scope"] == "verify")
     idle = memory["workspace"][-1]["retained_rss_bytes"]["tree"]
+    def seconds(run):
+        return " and ".join(f"{sum(r['wall_ns'] for r in run['timing']['samples'] if r['round'] == turn and r['scope'] == 'verify') / 1e9:.3f}"
+                            for turn in (1, 2))
+
     yield "Verification limits", [
         f"One separate 100-function verify cycle peaked at {peak / 2**20:.2f} MiB of sampled tree RSS. "
         f"The workspace retained {idle / 2**20:.2f} MiB after two cycles and 100 ms idle. "
         "Scans can miss peaks and count shared pages twice. Live allocations were unavailable. "
         "Other work overlapped the memory measurements, so the before and after peaks cannot establish a regression bound.",
-        "We rejected grouping Z3 queries. When the solver failed on f96, grouping hid the f99 "
+        f"Two project verification rounds took {seconds(receipt)} seconds before grouping Z3 queries "
+        f"and {seconds(receipt['candidate'])} seconds with grouping. We rejected the change. "
+        "When the solver failed on f96, grouping hid the f99 "
         "counterexample x = 255. Restoring the original compiler restored the diagnostic. "
         "All tables use the original compiler."
     ], [], []

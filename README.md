@@ -8,9 +8,17 @@ Open [Split](results/index.html) in a browser to compare all measured targets fo
 
 Open [Native builds](results/index.html#compiler) or the
 [tables](results/report.md#native-backend-decision). Keep C as the default.
-Direct reduced build time and program size on the supported cases, but
-C handled all three workloads and read each steady block faster. Changing
-the default requires separate approval.
+Direct reduced build time and program size on the supported cases.
+C handled all three small workloads and had the shortest mean block time.
+Changing the default requires separate approval.
+
+Choose a compiler, timing method and workload in Native builds. The warm
+process run reads 4,096 bytes of replies to repeated copies of the first
+request before starting the timer. It then submits the block. The timer
+includes the remaining warm-up output, pipe I/O and process exit. The
+historical run supplied all three blocks before timing the middle read.
+The child could have processed some requests already. Neither measure
+isolates CPU time.
 
 Regenerate both views offline from the saved [receipt](results/compiler.json):
 
@@ -21,15 +29,18 @@ python3 -m unittest test_compiler_decision
 git diff --exit-code -- results
 ```
 
-The receipt retains the backend samples, warm-ups, tool hashes, edit rounds,
-graph disk observations, command RSS and idle checkpoints. It also includes
-the affected functions and diagnostics from the solver failure control.
-`original_sha256` identifies the source files before selection and removal
-of local paths. The rejected compiler contributes no timing samples.
-Split stops regeneration if the workloads, proof scopes, revisions or
-timing methods disagree with the comparison.
+The receipt retains the historical matrix in `backends` and the warm process
+matrix in `fresh`. It includes paired edit rounds and separate profiles,
+workspace notifications through restoration and idle, command RSS, cache
+recovery and the solver failure reports. `candidate` holds the rejected
+experiment separately. Its results never enter the backend comparison.
+`original_sha256` identifies the original files. Split checks the paired
+measurements against those hashes after removing the five added identity
+fields from the baseline runs. The historical matrix has a separate digest
+for its portable copy because a tool path was removed.
 
-To collect independent measurements, use Linux x86-64, Split `0ab035a`
+To collect independent measurements, use Linux x86-64, Split `0162b2b`
+for the warm process matrix or `0ab035a` for the historical runs,
 and gilt `871d064` with the tools listed in the receipt. Set `GILT_ROOT`
 to the absolute compiler checkout and `GILT_Z3` to Z3 4.16.0. Use a new
 executable scratch directory as `TMPDIR`. From Split, run:
@@ -51,6 +62,17 @@ Run each command alone. Compare the compiler and stage digests before
 pooling any observations. Keep new receipts separate. The 100-function
 project measurements use different inputs and commands from the 10-function
 backend comparison. Neither measures larger applications.
+
+The separate `large` receipt records attempts with Split `6121794`:
+
+```sh
+timeout 35 prlimit --as=536870912 --fsize=16777216 -- \
+  python3 compiler_corpus.py --sizes 1000 5000 --timeout 3 > run/scaling.jsonl
+```
+
+The run also checked scratch usage every 50 ms against a 64 MiB limit.
+The command exits nonzero. Both chains exceeded the compiler's call depth
+limit and the other four builds timed out. No smaller workload replaced them.
 
 ## Dashboard code
 

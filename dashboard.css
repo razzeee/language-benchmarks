@@ -126,6 +126,16 @@ h1 {
 #compiler div {
   overflow-x: auto;
 }
+#compiler .native-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+.native-filters label {
+  flex: 1 1 20rem;
+  margin: 0;
+}
 #compiler table {
   width: 100%;
   border-collapse: collapse;
