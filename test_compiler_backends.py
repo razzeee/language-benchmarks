@@ -1,12 +1,31 @@
 import os
 from pathlib import Path
 import shutil
+import tempfile
 import unittest
 
 import compiler_backends as backends
 
 
 class BackendComparison(unittest.TestCase):
+    def test_warm_output_precedes_the_timed_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            program = Path(tmp) / "stream"
+            program.write_text("""#!/usr/bin/env python3
+import sys
+for _ in range(2049):
+    if sys.stdin.readline() != "0\\n":
+        sys.exit(1)
+    print(1, flush=True)
+if sys.stdin.read() != "0\\n1\\n" * 2:
+    sys.exit(2)
+print("1\\n2\\n1\\n2")
+""")
+            program.chmod(0o700)
+            elapsed, output = backends.stream(program, os.environ, b"0\n1\n", b"1\n2\n", 2, 5)
+        self.assertGreater(elapsed, 0)
+        self.assertEqual(output, backends.digest(b"1\n2\n1\n2\n"))
+
     def setUp(self):
         case = dict(source_sha256="source", baseline_sha256="baseline", input_sha256="inputs",
                     expected_sha256="answers")
