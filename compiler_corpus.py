@@ -44,18 +44,41 @@ def generate(shape, size, seed):
     }
 
 
-def execute(root, compiler, source, inputs, timeout):
+def contracts(functions):
+    return json.dumps(dict(schema_version=1, semantics="proof-pure-unsigned-v2",
+                           functions=functions)).encode()
+
+
+def graph_contracts(size, seed):
+    return contracts({
+        f"f{i}": dict(parameters=[["x", "u64"]], returns="u64", requires=["(x <= 255)"],
+                      ensures=[f"(result == (x + {seed + i}))"]) for i in range(size)})
+
+
+def scalar_contracts():
+    return contracts({
+        name: dict(parameters=[["x", "u8"]], returns="u8", requires=[], ensures=[post])
+        for name, post in (("choose", "(result <= 10)"), ("identity", "(result == x)"))})
+
+
+def check_proof(proof, source, trusted):
+    if (proof["source_sha256"] != digest(source) or proof["baseline_sha256"] != digest(trusted)
+            or proof["proof_mode"] != "inline" or proof["diagnostics"] or proof["status"] != "passed"
+            or sorted(f["name"] for f in proof["functions"]) != sorted(json.loads(trusted)["functions"])
+            or any(f["status"] != "verified" for f in proof["functions"])):
+        raise ValueError("incomplete source proof")
+
+
+def execute(root, compiler, source, inputs, trusted, timeout):
     program = root / "policy.gilt"
     baseline = root / "contracts.json"
     out = root / "native"
     program.write_bytes(source)
-    subprocess.run([compiler, "baseline", program, "--out", baseline],
-                   check=True, capture_output=True, timeout=timeout)
+    baseline.write_bytes(trusted)
     build = subprocess.run([compiler, "build", program, "--baseline", baseline,
                             "--backend", "c", "--out", out],
                            check=True, capture_output=True, timeout=timeout)
-    if json.loads(build.stdout)["source_proof"]["status"] != "passed":
-        raise ValueError("source proof did not pass")
+    check_proof(json.loads(build.stdout)["source_proof"], source, trusted)
     return subprocess.run([out / "program"], input=inputs, check=True,
                           capture_output=True, timeout=timeout).stdout
 
@@ -75,7 +98,9 @@ def check(sizes, seed, compiler="gilt", timeout=60):
                 continue
             try:
                 with tempfile.TemporaryDirectory() as tmp:
-                    output = execute(Path(tmp), compiler, source, inputs, timeout)
+                    trusted = graph_contracts(size, seed)
+                    row["baseline_sha256"] = digest(trusted)
+                    output = execute(Path(tmp), compiler, source, inputs, trusted, timeout)
                 row["output_sha256"] = digest(output)
                 if output != expected:
                     raise ValueError("executable output differs from oracle")
@@ -84,7 +109,9 @@ def check(sizes, seed, compiler="gilt", timeout=60):
                 detail = (error.stderr or error.stdout).decode(errors="replace")
                 status = "unsupported" if "unsupported" in detail.lower() else "failed"
                 row.update(status=status, error=f"{error}: {detail}")
-            except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
+            except subprocess.TimeoutExpired:
+                row.update(status="timeout", error=f"command exceeded {timeout} seconds")
+            except (OSError, ValueError, KeyError, TypeError) as error:
                 row.update(status="failed", error=str(error))
             yield row
 

@@ -30,22 +30,13 @@ UNSUPPORTED = {
 
 
 def workloads(root, shape, size, seed):
-    functions = {
-        name: dict(parameters=[["x", "u8"]], returns="u8", requires=[], ensures=[post])
-        for name, post in (("choose", "(result <= 10)"), ("identity", "(result == x)"))}
-    baseline = json.dumps(dict(schema_version=1, semantics="proof-pure-unsigned-v2",
-                               functions=functions)).encode()
+    baseline = corpus.scalar_contracts()
     answers = b"".join(f"1\n{x}\n".encode() for x in range(256))
     yield "scalar", native_edit.REVIEWED.encode(), baseline, native_edit.INPUTS, answers
     policy = transfer(root)
     yield "transfer", policy.clean, policy.baseline, policy.inputs, policy.original_answers
     source, inputs, answers, _ = corpus.generate(shape, size, seed)
-    functions = {
-        f"f{i}": dict(parameters=[["x", "u64"]], returns="u64", requires=["(x <= 255)"],
-                      ensures=[f"(result == (x + {seed + i}))"]) for i in range(size)}
-    baseline = json.dumps(dict(schema_version=1, semantics="proof-pure-unsigned-v2",
-                               functions=functions)).encode()
-    yield "graph", source, baseline, inputs, answers
+    yield "graph", source, corpus.graph_contracts(size, seed), inputs, answers
 
 
 def installed_hash(stage):
@@ -116,13 +107,7 @@ def measure(root, compiler, route, case, source, baseline, inputs, answers, turn
     if route["compiler"] == "production":
         if json.loads(build.stdout) != report:
             raise ValueError("published report differs from stdout")
-        functions = proof["functions"]
-        if (proof["source_sha256"] != case["source_sha256"]
-                or proof["baseline_sha256"] != case["baseline_sha256"]
-                or proof["proof_mode"] != "inline" or proof["diagnostics"]
-                or sorted(f["name"] for f in functions) != sorted(json.loads(baseline)["functions"])
-                or any(f["status"] != "verified" for f in functions)):
-            raise ValueError("incomplete source proof")
+        corpus.check_proof(proof, source, baseline)
     program = out / "program"
     artifact, = report["artifacts"]
     for key in ("compiler_sha256", "compiler"):

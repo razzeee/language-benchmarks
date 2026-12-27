@@ -11,7 +11,7 @@ import tempfile
 from threading import Event, Thread
 
 import compiler_edits as edits
-from compiler_corpus import generate, SHAPES, SIZES
+from compiler_corpus import generate, scalar_contracts, SHAPES, SIZES
 import native_edit
 from workloads import digest
 
@@ -63,11 +63,7 @@ def run(row, command, *, cwd, env, **kwargs):
 
 
 def scalar(timeout):
-    functions = {
-        name: dict(parameters=[["x", "u8"]], returns="u8", requires=[], ensures=[post])
-        for name, post in (("choose", "(result <= 10)"), ("identity", "(result == x)"))}
-    trusted = json.dumps(dict(schema_version=1, semantics="proof-pure-unsigned-v2",
-                              functions=functions)).encode()
+    trusted = scalar_contracts()
     steps, clean = [], {}
     source = native_edit.REVIEWED
     for phase, text, value in (("clean", source, 1), ("unchanged", source, 1),

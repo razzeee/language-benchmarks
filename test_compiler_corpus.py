@@ -2,11 +2,26 @@ import hashlib
 import re
 import shutil
 import unittest
+from unittest.mock import patch
 
 import compiler_corpus as corpus
 
 
 class CompilerCorpus(unittest.TestCase):
+    @unittest.skipUnless(all(shutil.which(x) for x in ("gilt", "z3", "gcc")), "needs gilt, Z3 and GCC")
+    def test_weaker_contract_with_same_answers_fails(self):
+        generate = corpus.generate
+
+        def weakened(*args):
+            source, inputs, answers, identity = generate(*args)
+            source = source.replace(b"result == x + 7", b"result >= x + 7")
+            return source, inputs, answers, dict(identity, source_sha256=corpus.digest(source))
+
+        with patch.object(corpus, "generate", weakened):
+            for row in corpus.check((10,), 7):
+                self.assertEqual(row["status"], "failed")
+                self.assertIn("contract", row["error"])
+
     def test_graphs(self):
         last_answers = {
             10: b"16\n17\n271\n",
