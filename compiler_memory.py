@@ -7,15 +7,12 @@ from pathlib import Path
 import signal
 import subprocess
 import tempfile
-from threading import Event, Thread
 import time
 
 import compiler_edits as edits
 from compiler_corpus import generate, SHAPES, SIZES
+from compiler_sampling import INTERVAL_MS, sampling
 from workloads import digest
-
-
-INTERVAL_MS = 1
 
 
 class Peaks:
@@ -61,23 +58,13 @@ class Peaks:
 @contextmanager
 def monitor(pid, row, checkpoint=False):
     peaks = Peaks()
-    done = Event()
-
-    def collect():
-        while not done.is_set():
-            peaks.sample(pid)
-            done.wait(INTERVAL_MS / 1000)
-
-    worker = Thread(target=collect)
-    worker.start()
     try:
-        yield
+        with sampling(partial(peaks.sample, pid)):
+            yield
     except BaseException:
         row["interrupted"] = True
         raise
     finally:
-        done.set()
-        worker.join()
         if checkpoint and not row.get("interrupted"):
             row["retained_rss_bytes"] = peaks.sample(pid)
         row.update(peak_rss_bytes=peaks.rss_bytes, samples=peaks.samples, missed=peaks.missed)

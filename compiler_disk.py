@@ -8,15 +8,14 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from threading import Event, Thread
 
 import compiler_edits as edits
 from compiler_corpus import generate, scalar_contracts, SHAPES, SIZES
+from compiler_sampling import INTERVAL_MS, sampling
 import native_edit
 from workloads import digest
 
 
-INTERVAL_MS = 1
 BUDGETS = {"disabled": 0, "constrained": 384, "normal": edits.CACHE_BYTES}
 KINDS = ("native", "proof")
 
@@ -38,28 +37,19 @@ def run(row, command, *, cwd, env, **kwargs):
     scratch = cwd / "scratch"
     scratch.mkdir(exist_ok=True)
     env.update(TMPDIR=str(scratch), TEMP=str(scratch), TMP=str(scratch))
-    done = Event()
     row.update(temporary_peak_bytes=None, samples=0, missed=0)
 
-    def collect():
-        while not done.is_set():
-            try:
-                total = sum(size for path in [scratch, *cwd.glob(".tmp*")]
-                            for _, size in files(path))
-                total += sum(size for _, size in files(cwd / "build", ".gilt-part-"))
-                row["temporary_peak_bytes"] = max(total, row["temporary_peak_bytes"] or 0)
-                row["samples"] += 1
-            except OSError:
-                row["missed"] += 1
-            done.wait(INTERVAL_MS / 1000)
+    def sample():
+        try:
+            total = sum(size for path in [scratch, *cwd.glob(".tmp*")] for _, size in files(path))
+            total += sum(size for _, size in files(cwd / "build", ".gilt-part-"))
+            row["temporary_peak_bytes"] = max(total, row["temporary_peak_bytes"] or 0)
+            row["samples"] += 1
+        except OSError:
+            row["missed"] += 1
 
-    worker = Thread(target=collect)
-    worker.start()
-    try:
+    with sampling(sample):
         return subprocess.run(command, cwd=cwd, env=env, **kwargs)
-    finally:
-        done.set()
-        worker.join()
 
 
 def scalar(timeout):
