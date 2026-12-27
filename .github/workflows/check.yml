@@ -3,6 +3,46 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  compiler-controls:
+    if: github.ref != 'refs/heads/gh-pages'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GILT_ROOT: ${{ github.workspace }}/gilt
+      GILT_STAGE: ${{ github.workspace }}/stage/gilt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: razzeee/gilt
+          ref: 871d064418c053306081c1e4b715af28aa7f4f43
+          path: gilt
+          persist-credentials: false
+      - name: Build both compilers and install Z3
+        run: |
+          archive=z3-4.16.0-x64-glibc-2.39
+          curl -fsSL "https://github.com/Z3Prover/z3/releases/download/z3-4.16.0/$archive.zip" -o z3.zip
+          echo '7288c49a5bd6dbafd7b0b0d1f65956b91672da24b08f09242919af159be3418e  z3.zip' | sha256sum -c -
+          unzip -q z3.zip
+          echo "$PWD/$archive/bin" >> "$GITHUB_PATH"
+          export PATH="$PWD/$archive/bin:$PATH"
+          cargo build --manifest-path gilt/Cargo.toml --release --locked --bin gilt
+          echo "$GILT_ROOT/target/release" >> "$GITHUB_PATH"
+          gilt/bootstrap/gilt bootstrap "$PWD/stage"
+      - name: Require all tiny compiler controls
+        run: |
+          gilt --version
+          z3 --version
+          clang --version
+          gcc --version
+          test -x "$GILT_STAGE"
+          python3 - <<'PY'
+          import unittest
+          suite = unittest.defaultTestLoader.discover(".", pattern="test_compiler_*.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.testsRun or result.skipped or not result.wasSuccessful():
+              raise SystemExit(1)
+          PY
   check:
     if: github.ref != 'refs/heads/gh-pages'
     runs-on: ubuntu-latest
