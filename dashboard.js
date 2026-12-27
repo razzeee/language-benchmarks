@@ -53,28 +53,56 @@ const phases = {
   workspace_bytes: "Project size",
 };
 const agentMeasures = {
+  final_pass: "Final passes",
+  first_pass: "First-try passes",
+  tokens_per_pass: "Tokens per pass",
+  repair_requests: "Repair requests",
+  hidden_fail: "Hidden failures",
+  missed_defects: "Missed defects",
   output: "Output tokens",
   input: "Input tokens",
   initial_input: "Initial input",
   repair_input: "Repair input",
   total_tokens: "Total tokens",
-  tokens_per_pass: "Tokens per pass",
   reasoning: "Reasoning tokens",
   turns: "Requested turns",
-  repair_requests: "Repair requests",
-  rejected: "Rejected proposals",
-  hidden_fail: "Hidden failures",
+  rejected: "Public failures",
   timeouts: "Timeouts",
   no_response: "No response",
   unknown_usage: "Unknown usage",
-  missed_defects: "Missed defects",
-  first_pass: "First passes",
-  final_pass: "Final passes",
+};
+const denominators = {
+  first_pass: "scheduled",
+  final_pass: "scheduled",
+  missed_defects: "defects",
 };
 function agentValue(r, key) {
+  if (denominators[key] && !r[denominators[key]]) return null;
   return key in r ? r[key] : r.unknown_usage ? null : r.known_tokens[key];
 }
-const effortKeys = ["input", "initial_input", "repair_input", "total_tokens", "tokens_per_pass"];
+function agentLabel(r, key) {
+  const value = agentValue(r, key);
+  if (value == null) return key === "missed_defects" ? "No audit"
+    : key === "tokens_per_pass" && !r.final_pass ? "No passes" : "Incomplete";
+  return denominators[key] ? `${value} / ${r[denominators[key]]}` : fmt(value);
+}
+function agentScore(r, key) {
+  const value = agentValue(r, key);
+  return value == null || !denominators[key] ? value : value / r[denominators[key]];
+}
+const agentNotes = {
+  initial_input: "Input tokens in the first request of each trial. Follow-up requests count separately.",
+  repair_input: "Input tokens in requests after the first attempt, including retries after timeouts.",
+  output: "Output tokens include failed attempts and repairs. Compare final passes before comparing totals.",
+  reasoning: "Reasoning tokens include failed attempts and repairs.",
+  turns: "Each trial starts with one request. Every follow-up request adds a turn.",
+  repair_requests: "Every request after the first counts as a repair, including retries after timeouts.",
+  rejected: "Public checks rejected these attempts. A later repair can still pass.",
+  hidden_fail: "These attempts passed public checks but failed independent checks. They received no retry.",
+  no_response: "Requests with a missing response or a transport error. Timeouts count separately.",
+  unknown_usage: "Requests with missing token counts. Incomplete totals stay out of token comparisons.",
+  timeouts: "Timeouts count even if a later retry or recheck succeeded.",
+};
 const localGroups = {};
 for (const suite of local.suites) {
   const policy = suite.task === "publish";
@@ -147,11 +175,13 @@ for (const a of agents.summary) {
   const active = a.study === currentStudy && a.model.id === defaultModel;
   const score = a.study === "clearing-calibration" && agents.calibration?.scores[a.model.id];
   trials[key] ??= {
+    task: a.task,
+    model: a.model.id,
     name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${active ? "Current" : a.study === "clearing-compact" ? "Compact repairs" : "Archive: " + title(a.study)}`,
     note: score
-      ? `${active ? "Default" : "Calibration"}: ${a.model.id}. Across four languages, ${score.public} of 8 passed public checks. ${score.hidden} of those failed independent checks. Only independent passes enter the mutation audit.`
+      ? `Across four languages, ${score.public} of 8 trials passed public checks. ${score.hidden} of those failed independent checks.`
       : a.task === "clearing"
-      ? "The clearing task tests simultaneous transfers and sequence rollover. Token totals include repairs. Only passing solutions count toward the defect audit."
+      ? "Clearing tests simultaneous transfers and sequence rollover."
       : undefined,
     rows: {},
   };
@@ -204,7 +234,7 @@ function switchView(next) {
     b.setAttribute("aria-pressed", b.value === view);
   $("subtitle").textContent = {
     local: "",
-    agents: `${agents.trials.length} archived trials. Compare matching tasks and model settings.`,
+    agents: "",
     published: "Blood results come from separate hardware. Imported timings include all passes in each command.",
   }[view];
   options(
@@ -237,6 +267,10 @@ function switchTask() {
       }
     }
   } else if (view === "agents") {
+    const counts = Object.values(current.rows).map(r => r.scheduled);
+    $("subtitle").textContent = `${current.model}. ${
+      new Set(counts).size === 1 ? `${counts[0]} trials per target` : `${counts.reduce((a, b) => a + b)} trials`
+    } in this comparison. ${agents.trials.length} archived trials overall.`;
     items = entries(agentMeasures).filter(
       ([id]) =>
         id !== "missed_defects" ||
@@ -302,9 +336,9 @@ function switchMetric() {
       });
     } else if (view === "agents") {
       const value = agentValue(r, key);
-      if (value == null || (key === "missed_defects" && !r.defects)) {
+      if (value == null) {
         const reason = key === "tokens_per_pass" && !r.final_pass ? "no passes"
-          : r.unknown_usage && key !== "missed_defects" ? "incomplete usage" : "no observation";
+          : key === "missed_defects" ? "no audit" : "incomplete usage";
         excluded.push(`${title(id)}: ${reason}`);
         continue;
       }
@@ -317,11 +351,17 @@ function switchMetric() {
   $("excluded").querySelector("p").textContent = excluded.join("; ");
   $("measure").textContent = $("metric").selectedOptions[0].text;
   if (current.receipt) render_receipt($("description"), ...current.receipt);
-  else if (view === "agents" && effortKeys.includes(key))
+  else if (view === "agents" && denominators[key])
+    $("description").textContent = key === "missed_defects"
+      ? "Missed defects are seeded changes that the agent's checks accepted. Bars show the share missed."
+      : "Final passes include successful repairs. A public failure can prompt a retry. A hidden failure ends the trial.";
+  else if (view === "agents" && ["input", "total_tokens", "tokens_per_pass"].includes(key))
     render_effort($("description"), key === "tokens_per_pass", key === "total_tokens");
-  else $("description").textContent =
-      current.note ??
-      `${current.name}. Totals include repairs. Missing token receipts are excluded. Defects are seeded regressions.`;
+  else $("description").textContent = view === "agents" ? agentNotes[key] : current.note;
+  if (view === "agents" && current.task === "clearing") {
+    $("description").append(" Blood and Rust also had to supply test cases.");
+    if (current.note) $("description").append(` ${current.note}`);
+  }
   asc = !["first_pass", "final_pass"].includes(metric);
   selected =
     rows.find((r) => r.id === selected)?.id ??
@@ -329,20 +369,29 @@ function switchMetric() {
     rows[0]?.id;
   render();
 }
+const score = r => view === "agents" ? agentScore(r.raw, metric) : r.value;
+const display = r => view === "agents" ? agentLabel(r.raw, metric) : fmt(r.value);
+function plotMax() {
+  return denominators[metric] ? 1 : Math.max(...rows.flatMap(r => r.samples ?? [r.value])) || 1;
+}
 function render() {
-  rows.sort((a, b) => (a.value - b.value) * (asc ? 1 : -1));
+  rows.sort((a, b) => (score(a) - score(b)) * (asc ? 1 : -1));
   $("order").textContent = asc ? "Lowest first ↓" : "Highest first ↑";
   $("order").title = asc ? "Sort highest first" : "Sort lowest first";
-  const max = Math.max(...rows.flatMap((r) => r.samples ?? [r.value])) || 1;
+  const max = plotMax();
+  const limit = denominators[metric] ? "100%" : `${fmt(max)} ${unit}`;
+  const heading = view === "local" ? "Median" : metric === "tokens_per_pass" ? "Per pass"
+    : metric === "missed_defects" ? "Missed" : denominators[metric] ? "Passed"
+    : view === "agents" ? "Total" : "Result";
   const pct = (n) => (100 * n) / max;
   $("plot").innerHTML = rows.length
-    ? `<div class="axis"><span>Target</span><div><span>0</span><span>${fmt(max)} ${unit}</span></div><span>${view === "local" ? "Median" : metric === "tokens_per_pass" ? "Per pass" : view === "agents" ? "Total" : "Result"} ${unit}</span>${view === "local" ? '<span class="p95">p95</span>' : ""}<span id="relative">Ratio</span></div>` +
+    ? `<div class="axis"><span>Target</span><div><span>0</span><span>${limit}</span></div><span>${heading} ${unit}</span>${view === "local" ? '<span class="p95">p95</span>' : ""}<span id="relative">Ratio</span></div>` +
       rows
         .map((r, i) => {
           const dots = (r.samples ?? [])
             .map((n) => `<i style="left:${pct(n)}%"></i>`)
             .join("");
-          return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}</b><span class="track"><span class="bar" style="width:${pct(r.value)}%"></span>${dots}</span><strong>${fmt(r.value)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
+          return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}</b><span class="track"><span class="bar" style="width:${pct(score(r))}%"></span>${dots}</span><strong>${display(r)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
         })
         .join("")
     : "No measurements for this workload.";
@@ -364,14 +413,13 @@ function render() {
   detail();
 }
 function highlight(row) {
-  const biggest = Math.max(...rows.flatMap((r) => r.samples ?? [r.value])) || 1;
   $("needle").style.transform =
-    `rotate(${16 + (360 * row.value) / biggest}deg)`;
+    `rotate(${16 + (360 * score(row)) / plotMax()}deg)`;
   $("relative").title = `Value divided by ${row.label}'s result`;
   for (const b of document.querySelectorAll(".lane")) {
     const r = rows[b.value];
     const cell = b.querySelector(".ratio");
-    const ratio = r.value / row.value;
+    const ratio = score(r) / score(row);
     cell.textContent =
       r === row
         ? "Base"
@@ -386,7 +434,7 @@ function highlight(row) {
     rivals.find((x) => ["blood", "blood-wasm", "bgrep"].includes(x.id)) ??
     rivals.find((x) => x.id.startsWith("gilt")) ??
     rivals[0];
-  const value = (r) => `${fmt(r.value)}${unit ? " " + unit : ""}`;
+  const value = (r) => `${display(r)}${unit ? " " + unit : ""}`;
   const name = current.invocation ? current.name.split(" / ")[1] : current.name.split(" / ")[0];
   const measurement = $("measure")
     .textContent.toLowerCase()
@@ -445,7 +493,12 @@ function compare(targets) {
   $("matrixTitle").hidden = $("matrixKey").hidden = $("matrix").hidden = hide;
   if (hide) return;
   $("matrixTitle").textContent =
-    view === "local" ? "Local medians" : "Trial totals";
+    view === "local" ? "Local medians" : "Trial outcomes";
+  $("matrixKey").textContent = view === "local"
+    ? "Select a heading to sort. Each bar shows the value relative to its column maximum."
+    : "Passes are out of all scheduled trials. Tokens per pass include failed attempts and repairs."
+      + (targets.some(([, r]) => r.defects) ? " Only passing solutions enter the defect audit." : "")
+      + " Select a heading to sort.";
   const rank = (id) =>
     id.startsWith("gilt")
       ? 0
@@ -465,10 +518,10 @@ function compare(targets) {
     ([id]) => `<th scope="row">${text(targetName(id))}</th>`,
   );
   const sortKeys = new Map();
-  function column(label, values, unit = "", numbers = values) {
+  function column(label, values, unit = "", numbers = values, fraction = false) {
     if (values.every((v) => v == null)) return;
     const numeric = numbers.filter(Number.isFinite);
-    const maximum = Math.max(...numeric);
+    const maximum = fraction ? 1 : Math.max(...numeric);
     const heading = text(label) + (unit ? `<small>${unit}</small>` : "");
     if (numeric.length > 1) sortKeys.set(headers.length, numbers);
     headers.push(numeric.length > 1 ? `<button>${heading}</button>` : heading);
@@ -531,31 +584,13 @@ function compare(targets) {
         ),
       );
   } else {
-    const first = metric === "tokens_per_pass" || metric === "total_tokens"
-      ? ["tokens_per_pass", "final_pass", "total_tokens", "input", "output", "reasoning"]
-      : effortKeys.includes(metric)
-        ? ["initial_input", "repair_input", "input", "total_tokens", "final_pass", "tokens_per_pass"]
-        : ["output", "missed_defects", "turns", "scheduled"];
-    const labels = { ...agentMeasures, scheduled: "Scheduled" };
+    const first = ["first_pass", "final_pass", "tokens_per_pass", metric];
+    const labels = { ...agentMeasures, scheduled: "Scheduled", first_pass: "First try",
+      final_pass: "Final", repair_requests: "Repairs" };
     for (const key of new Set([...first, ...Object.keys(labels)])) {
-      const label = labels[key];
-      const values = participants.map(([, r]) =>
-        key === "missed_defects"
-          ? r.defects
-            ? `${r.missed_defects} / ${r.defects}`
-            : null
-          : agentValue(r, key),
-      );
-      if (key === "missed_defects")
-        column(
-          label,
-          values,
-          "",
-          participants.map(([, r]) =>
-            r.defects ? r.missed_defects / r.defects : null,
-          ),
-        );
-      else column(label, values);
+      const numbers = participants.map(([, r]) => agentScore(r, key));
+      if (key === "missed_defects" && numbers.every(n => n == null)) continue;
+      column(labels[key], participants.map(([, r]) => agentLabel(r, key)), "", numbers, !!denominators[key]);
     }
   }
   const table = $("matrix").querySelector("table");
@@ -639,16 +674,10 @@ function detail() {
     if (row.id === "mojo") caption += " (object emission)";
   } else if (view === "agents") {
     facts.push(
-      ["Scheduled", r.scheduled],
-      ["First passes", r.first_pass],
-      ["Final passes", r.final_pass],
-      ["Repairs", r.repair_requests],
-      ["No response", r.no_response],
-      ["Unknown usage", r.unknown_usage],
-      [
-        "Missed defects",
-        r.defects ? `${r.missed_defects} of ${r.defects}` : "No audit",
-      ],
+      ...["first_pass", "final_pass", "tokens_per_pass", "repair_requests",
+        "hidden_fail", "missed_defects", "rejected", "timeouts", "no_response", "unknown_usage"]
+        .filter(key => key !== metric)
+        .map(key => [agentMeasures[key], agentLabel(r, key)]),
     );
     caption = r.model.id
       ? `${r.model.id} ${r.model.variant ?? ""}`
@@ -662,7 +691,7 @@ function detail() {
     caption = row.id;
   }
   $("details").innerHTML =
-    `<h2>${text(row.label)}</h2><div class="value">${fmt(row.value)} <small>${unit}</small></div>${graph}<dl>${facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl><code>${text(caption)}</code>`;
+    `<h2>${text(row.label)}</h2><div class="value">${display(row)} <small>${unit}</small></div>${graph}<dl>${facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl><code>${text(caption)}</code>`;
 }
 for (const b of document.querySelectorAll("nav button"))
   b.onclick = () => switchView(b.value);
