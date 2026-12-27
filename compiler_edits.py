@@ -86,14 +86,17 @@ def sequence(shape, size, seed):
 
 SOURCE = "src/main.gilt"
 SCOPES = ("workspace", "build", "verify")
+CACHE_BYTES = 64 * 1024 * 1024
 
 
 def environment(root):
     env = os.environ.copy()
-    env.pop("GILT_PROFILE", None)
+    for prefix in ("GILT_", "PROOF_"):
+        for key in ("PROFILE", "PROOF_CACHE", "NATIVE_CACHE", "PROOF_CACHE_BYTES", "NATIVE_CACHE_BYTES"):
+            env.pop(prefix + key, None)
     for kind in ("PROOF", "NATIVE"):
         key = f"GILT_{kind}_CACHE"
-        env.pop(key + "_BYTES", None)
+        env[key + "_BYTES"] = str(CACHE_BYTES)
         path = root / kind
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
         env[key] = str(path)
@@ -140,12 +143,12 @@ def reply(proc, timeout, changed=None):
     return json.loads(proc.stdout.readline())
 
 
-def observe(root, step, inputs, timeout, scope):
+def observe(root, step, inputs, timeout, scope, backend="c", run_command=subprocess.run, counters=None):
     env = environment(root / scope)
     out = root / step.phase
     command = (["verify", "--json"] if scope == "verify" else
-               ["build", SOURCE, "--baseline", "baseline.json", "--backend", "c", "--out", out])
-    run = subprocess.run(["gilt", *command], cwd=root, env=env, capture_output=True, timeout=timeout)
+               ["build", SOURCE, "--baseline", "baseline.json", "--backend", backend, "--out", out])
+    run = run_command(["gilt", *command], cwd=root, env=env, capture_output=True, timeout=timeout)
     if not run.stdout:
         raise ValueError(f"{scope} exited {run.returncode}: {run.stderr.decode(errors='replace')}")
     report = json.loads(run.stdout)
@@ -153,6 +156,8 @@ def observe(root, step, inputs, timeout, scope):
     if scope == "verify":
         return dict(result, report=report)
     proof = report.get("source_proof", report)
+    if counters is not None:
+        counters.update({key: proof[key] for key in ("cache_hits", "solver_queries")})
     result.update({k: v for k, v in proof.items() if k not in ("elapsed_ms", "cache_hits", "solver_queries")})
     result["published"] = os.path.lexists(out)
     if run.returncode == 0 and result["published"]:
@@ -160,9 +165,9 @@ def observe(root, step, inputs, timeout, scope):
         artifact, = report["artifacts"]
         result["publication_valid"] = (
             json.loads((out / "build.json").read_bytes()) == report
-            and artifact["path"] == "program" and artifact["backend"] == "c"
+            and artifact["path"] == "program" and artifact["backend"] == backend
             and artifact["sha256"] == digest(program.read_bytes()))
-        execution = subprocess.run([program], input=inputs, capture_output=True, timeout=timeout)
+        execution = subprocess.run([program], input=inputs, env=env, capture_output=True, timeout=timeout)
         result.update(program_exit=execution.returncode, program_stderr=execution.stderr.decode(),
                       output_sha256=digest(execution.stdout))
     return result
@@ -219,6 +224,7 @@ def check(shape, size, seed, timeout=60):
             result["workspace_exit"] = server.returncode
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
         result["error"] = f"{phase}: {error}"
+        result["timeout"] = isinstance(error, (TimeoutError, subprocess.TimeoutExpired))
     result["failures"] = failures(result)
     result["eligible"] = not result["failures"]
     return result
