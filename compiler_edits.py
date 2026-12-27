@@ -8,6 +8,7 @@ from pathlib import Path
 import select
 import subprocess
 import tempfile
+import time
 
 from compiler_corpus import generate, SHAPES, SIZES
 from workloads import digest
@@ -134,13 +135,27 @@ def workspace(root, timeout):
                 proc.kill()
 
 
+def exchange(proc, request, deadline, length=None):
+    output = bytearray()
+    pending = memoryview(request)
+    while pending or (len(output) < length if length else not output.endswith(b"\n")):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("compiler response timed out")
+        reads, writes, _ = select.select([proc.stdout], [proc.stdin] if pending else [], [], remaining)
+        if writes:
+            pending = pending[os.write(proc.stdin.fileno(), pending[:select.PIPE_BUF]):]
+        if reads:
+            chunk = os.read(proc.stdout.fileno(), length - len(output) if length else 65536)
+            if not chunk:
+                raise ValueError("incomplete compiler response")
+            output.extend(chunk)
+    return output
+
+
 def reply(proc, timeout, changed=None):
-    if changed is not None:
-        proc.stdin.write(json.dumps(changed).encode() + b"\n")
-        proc.stdin.flush()
-    if not select.select([proc.stdout], [], [], timeout)[0]:
-        raise TimeoutError("workspace notification timed out")
-    return json.loads(proc.stdout.readline())
+    request = b"" if changed is None else json.dumps(changed).encode() + b"\n"
+    return json.loads(exchange(proc, request, time.monotonic() + timeout))
 
 
 def observe(root, step, inputs, timeout, scope, backend="c", run_command=subprocess.run, counters=None):

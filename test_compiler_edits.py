@@ -2,6 +2,8 @@ from copy import deepcopy
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,6 +12,15 @@ import compiler_edits as edits
 
 
 class CompilerEdits(unittest.TestCase):
+    def test_partial_workspace_reply_expires(self):
+        code = "import time; print('{', end='', flush=True); time.sleep(1)"
+        with subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE) as proc:
+            try:
+                with self.assertRaises(TimeoutError):
+                    edits.reply(proc, 0.2)
+            finally:
+                proc.kill()
+
     def test_edit_order_and_affected_functions(self):
         steps = list(edits.sequence("fan-out", 10, 7))
         self.assertEqual([s.phase for s in steps], [
