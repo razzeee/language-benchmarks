@@ -106,9 +106,9 @@ def check(sizes, seed, compiler="gilt", timeout=60):
                     raise ValueError("executable output differs from oracle")
                 row["status"] = "matched"
             except subprocess.CalledProcessError as error:
-                detail = (error.stderr or error.stdout).decode(errors="replace")
+                detail = (error.stderr + error.stdout).decode(errors="replace").replace(tmp + "/", "")
                 status = "unsupported" if "unsupported" in detail.lower() else "failed"
-                row.update(status=status, error=f"{error}: {detail}")
+                row.update(status=status, exit=error.returncode, error=detail or "command failed")
             except subprocess.TimeoutExpired:
                 row.update(status="timeout", error=f"command exceeded {timeout} seconds")
             except (OSError, ValueError, KeyError, TypeError) as error:

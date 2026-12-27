@@ -77,6 +77,7 @@ class CompilerCorpus(unittest.TestCase):
             self.assertEqual(row["status"], "failed")
             self.assertEqual(row["functions"], 5000)
             self.assertEqual(row["requested_functions"], 5000)
+            self.assertNotIn("PosixPath", row["error"])
 
     @unittest.skipUnless(all(shutil.which(x) for x in ("gilt", "z3", "gcc")), "needs gilt, Z3 and GCC")
     def test_native_controls(self):
