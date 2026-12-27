@@ -45,7 +45,7 @@ export { f_next_sort as next_sort };
 function render_render_effort(node, ...args) {
   if (args.length !== 2) throw new TypeError('view argument count');
   const result = f_effort(...args);
-  const value = ["Input includes the first request and any repairs. Only public failures can trigger a repair. Hidden failures receive no retry.","Total tokens include input, output, reasoning and cache use for all attempts, including failures.","All tokens spent across trials divided by independent passes. Failed attempts count toward the cost. No ratio appears for zero passes or incomplete usage."][Number(result)];
+  const value = ["Input tokens cover the first request and any follow-up requests. Hidden failures end the trial.","Total tokens include input, output, reasoning and cache use for all attempts, including failures.","Total tokens across all attempts divided by independent passes. This requires at least one pass and complete token counts."][Number(result)];
   if (value === undefined) throw new RangeError('missing view label');
   node.textContent = value;
   return result;
