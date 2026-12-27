@@ -1,6 +1,30 @@
 from statistics import mean
 
 from compiler_backends import BACKENDS, UNSUPPORTED, summarize
+from compiler_edits import SOURCE, sequence
+
+
+def isolation(grouped):
+    source = next(step.source for step in sequence("fan-out", 100, 7) if step.phase == "unsafe")
+    statuses = ["inconclusive"] * 4 if grouped else ["inconclusive", "verified", "verified", "failed"]
+    rows = [dict(id=f"{SOURCE}::f{i}", phase="function", status=status)
+            for i, status in enumerate(statuses, 96)]
+    for i, status in enumerate(statuses, 96):
+        if status == "verified":
+            continue
+        if status == "failed":
+            expression = b"f0((x + 1))"
+            diagnostic = dict(code="precondition", counterexample={"x": "255"},
+                              message="call to `f0` violates its precondition")
+        else:
+            expression = b"(f0((x + 1)) + 99)" if i == 99 else f"(f0(x) + {i})".encode()
+            diagnostic = dict(code="proof-inconclusive", counterexample=None,
+                              message=f"f{i}: solver failed: injected solver failure for f96\n")
+        start = source.index(expression, source.index(f"fn f{i}(".encode()))
+        rows.append(dict(id=SOURCE, phase="diagnostic", status="error",
+                         line=source.count(b"\n", 0, start) + 1, column=start - source.rindex(b"\n", 0, start),
+                         diagnostic=dict(diagnostic, start=start, end=start + len(expression))))
+    return dict(exit=3, results=rows)
 
 
 def milliseconds(ns):
@@ -136,11 +160,8 @@ def sections(receipt):
     peak = max(r["peak_rss_bytes"]["tree"] for r in memory["commands"] if r["scope"] == "verify")
     idle = memory["workspace"][-1]["retained_rss_bytes"]["tree"]
     control = receipt["isolation"]
-    def exposes_input(run):
-        return any(r.get("diagnostic", {}).get("counterexample") == {"x": "255"}
-                   for r in run["results"])
-    if (control["before-repeat"] != control["restored-isolation"]
-            or not exposes_input(control["before-repeat"]) or exposes_input(control["after-repeat"])):
+    original = isolation(False)
+    if control != {"before-repeat": original, "restored-isolation": original, "after-repeat": isolation(True)}:
         raise ValueError("review the solver failure control")
     yield "Verification limits", [
         f"One separate 100-function verify cycle peaked at {peak / 2**20:.2f} MiB of sampled tree RSS. "

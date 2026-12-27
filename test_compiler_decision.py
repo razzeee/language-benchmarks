@@ -11,6 +11,31 @@ RESULTS = Path(__file__).parent / "results"
 
 
 class CompilerDecision(unittest.TestCase):
+    def test_incomplete_or_unrelated_solver_evidence(self):
+        for change in ("empty", "truncated", "swapped", "fault", "exit", "status", "expression"):
+            with self.subTest(change=change):
+                data = json.loads((RESULTS / "compiler.json").read_text())
+                control = data["isolation"]
+                after = control["after-repeat"]
+                rows = after["results"]
+                if change == "empty":
+                    rows.clear()
+                elif change == "truncated":
+                    rows.pop()
+                elif change == "swapped":
+                    rows[0], rows[1] = rows[1], rows[0]
+                elif change == "fault":
+                    rows[-1]["diagnostic"]["message"] = "unrelated error"
+                elif change == "exit":
+                    after["exit"] = 1
+                elif change == "status":
+                    rows[1]["status"] = "verified"
+                else:
+                    for label in ("before-repeat", "restored-isolation"):
+                        control[label]["results"][-1]["diagnostic"]["start"] += 1
+                with self.assertRaises(ValueError):
+                    list(sections(data))
+
     def test_recommendation_uses_recorded_rounds(self):
         text = "\n".join(report(*load_results(RESULTS)))
         self.assertIn("Keep C as the default", text[:2000])
