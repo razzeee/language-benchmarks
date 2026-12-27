@@ -6,6 +6,7 @@ from agents import aggregate
 from bench import summarize
 from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
 from calibrate import RULE, select_model
+from compiler_decision import sections
 from efficiency import paired_times
 from workloads import corpus, digest
 
@@ -46,6 +47,8 @@ def load_results(directory):
         return json.loads((directory / f"{name}.json").read_text())
 
     local = read("local")
+    if (directory / "compiler.json").exists():
+        local["decision"] = list(sections(read("compiler")))
     for name in (
         "search",
         "stream",
@@ -82,6 +85,17 @@ def load_results(directory):
 def report(local, grep, agent, published, scale):
     yield "# Language benchmark results"
     yield ""
+    for title, notes, columns, rows in local.get("decision", []):
+        yield f"## {title}"
+        yield ""
+        for note in notes:
+            yield note
+            yield ""
+        if columns:
+            yield from table(columns, rows)
+    if "decision" in local:
+        yield "## Local language comparisons"
+        yield ""
     yield f"Exploratory run on {local['cpu']}, {local['platform']}. Started {local['started_utc']}. Times are in milliseconds. Blank cells mean no measurement."
     yield ""
     for suite in local["suites"]:

@@ -1,6 +1,7 @@
 import argparse
 import base64
 import json
+from html import escape
 from pathlib import Path
 
 from report import load_results, report
@@ -8,9 +9,32 @@ from report import load_results, report
 ROOT = Path(__file__).resolve().parent
 
 
+def compiler_tables(sections):
+    if not sections:
+        return
+    yield '<section id="compiler" aria-label="Native backend decision">'
+    for title, notes, columns, rows in sections:
+        yield f"<h2>{escape(title)}</h2>"
+        for note in notes:
+            yield f"<p>{escape(note)}</p>"
+        if columns:
+            yield f'<div role="region" aria-label="{escape(title)}" tabindex="0">'
+            yield f'<table aria-label="{escape(title)}"><thead><tr>'
+            yield "".join(f'<th scope="col">{escape(c)}</th>' for c in columns)
+            yield "</tr></thead><tbody>"
+            for row in rows:
+                cells = [f"<td>{escape(str(v))}</td>" for v in row]
+                if "unsupported" in row:
+                    cells[3:] = ['<td colspan="4">unsupported</td>']
+                yield "<tr>" + "".join(cells) + "</tr>"
+            yield "</tbody></table></div>"
+    yield '<a href="#">Back to Split</a></section>'
+
+
 def build(directory):
     results = load_results(directory)
     list(report(*results))
+    sections = results[0].pop("decision", [])
     data = json.dumps(results, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
     )
@@ -26,6 +50,8 @@ def build(directory):
         .replace("MONO_LICENSE", (ROOT / "Plex-OFL.txt").read_text())
         .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
+        .replace("COMPILER_LINK", '<a href="#compiler">Native builds</a>' if sections else "")
+        .replace("COMPILER_TABLES", "\n".join(compiler_tables(sections)))
         .replace("APP_DATA", (ROOT / "dashboard.js").read_text())
         .replace("POLICY_DATA", embed("dashboard.mjs"))
         .replace("RESULT_DATA", data)
