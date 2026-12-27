@@ -13,7 +13,7 @@ class BackendComparison(unittest.TestCase):
         sample = dict(compiler="production", source_sha256="source", baseline_sha256="baseline", input_sha256="inputs",
                       output_sha256="answers", compiler_sha256="compiler", build_ns=100,
                       build_cpu_ns=90, startup_ns=10, steady_ns=50)
-        routes = [dict(compiler="production", backend=b, status="complete",
+        routes = [dict(compiler="production", backend=b, status="complete", scope="inline",
                        identity=dict(compiler_sha256="compiler"), warmup=dict(sample, backend=b, round=0),
                        samples=[dict(sample, backend=b, round=i) for i in (1, 2)]) for b in ("c", "llvm")]
         case["routes"] = routes
@@ -44,6 +44,17 @@ class BackendComparison(unittest.TestCase):
 
     def test_relabelled_backend_cannot_enter_summary(self):
         self.case["routes"][0]["backend"] = "direct"
+        self.assertEqual(list(backends.summarize(self.case, 2)), [])
+
+    def test_comparison_requires_two_backends_in_one_proof_scope(self):
+        c, other = self.case["routes"]
+        c["scope"] = "inline"
+        other["scope"] = "standalone"
+        for row in [other, other["warmup"], *other["samples"]]:
+            row.update(compiler="installed", backend="direct")
+        self.assertEqual(list(backends.summarize(self.case, 2)), [])
+        for row in [other, other["warmup"], *other["samples"]]:
+            row["compiler"] = "production"
         self.assertEqual(list(backends.summarize(self.case, 2)), [])
 
     @unittest.skipUnless(os.getenv("GILT_STAGE") and os.getenv("GILT_ROOT") and shutil.which("gilt"),

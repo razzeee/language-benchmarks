@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import select
 import shutil
 import statistics
 import subprocess
@@ -19,6 +18,8 @@ from workloads import digest
 
 
 BACKENDS = ("c", "direct", "llvm")
+STEADY = "wall time submitting a block after 4096 warm output bytes through EOF and exit"
+METRICS = ("build_ns", "build_cpu_ns", "startup_ns", "steady_ns")
 UNSUPPORTED = {
     ("production", "transfer", "direct"):
         b"targets: native\ngilt: direct: unsupported signature in can_transfer\n",
@@ -47,40 +48,25 @@ def installed_hash(stage):
 
 
 def stream(program, env, inputs, answers, batches, timeout):
-    with tempfile.TemporaryFile() as requests, tempfile.TemporaryFile() as errors:
-        requests.write(inputs * (3 * batches))
-        requests.seek(0)
-        block = answers * batches
-        deadline = time.monotonic() + timeout
-        with subprocess.Popen([program], env=env, stdin=requests, stdout=subprocess.PIPE,
-                              stderr=errors, bufsize=0) as proc:
-            def read_block():
-                output = bytearray()
-                while len(output) < len(block):
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0 or not select.select([proc.stdout], [], [], remaining)[0]:
-                        raise subprocess.TimeoutExpired(program, timeout)
-                    chunk = proc.stdout.read(len(block) - len(output))
-                    if not chunk:
-                        break
-                    output.extend(chunk)
-                return bytes(output)
-
-            try:
-                first = read_block()
-                start = time.perf_counter_ns()
-                middle = read_block()
-                elapsed = time.perf_counter_ns() - start
-                last, _ = proc.communicate(timeout=deadline - time.monotonic())
-                status = proc.returncode
-            finally:
-                if proc.poll() is None:
-                    proc.kill()
-        if status or errors.tell():
-            raise ValueError(f"stream exited {status}, stderr bytes: {errors.tell()}")
-        for output in (first, middle, last):
-            check_answers(inputs * batches, block, output)
-        return elapsed, digest(middle)
+    first = answers.splitlines(True)[0]
+    repeats = 4096 // len(first) + 1
+    warm = inputs.splitlines(True)[0] * repeats
+    requests, block = inputs * batches, answers * batches
+    deadline = time.monotonic() + timeout
+    with subprocess.Popen([program], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, bufsize=0) as proc:
+        try:
+            prefix = edits.exchange(proc, warm, deadline, 4096)
+            start = time.perf_counter_ns()
+            rest, errors = proc.communicate(requests, timeout=deadline - time.monotonic())
+            elapsed = time.perf_counter_ns() - start
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+    if proc.returncode or errors:
+        raise ValueError(f"stream exited {proc.returncode}, stderr bytes: {len(errors)}")
+    check_answers(warm + requests, first * repeats + block, prefix + rest)
+    return elapsed, digest(rest[-len(block):])
 
 
 def measure(root, compiler, route, case, source, baseline, inputs, answers, turn, timeout):
@@ -140,7 +126,7 @@ def measure(root, compiler, route, case, source, baseline, inputs, answers, turn
 
 
 def summarize(case, rounds):
-    complete = []
+    groups = {}
     for route in case["routes"]:
         if (route["status"] != "complete"
                 or [s["round"] for s in route["samples"]] != list(range(1, rounds + 1))):
@@ -149,16 +135,22 @@ def summarize(case, rounds):
                         source_sha256=case["source_sha256"], baseline_sha256=case["baseline_sha256"],
                         input_sha256=case["input_sha256"], output_sha256=case["expected_sha256"],
                         compiler_sha256=route["identity"]["compiler_sha256"])
-        if all(expected.items() <= sample.items() for sample in [route["warmup"], *route["samples"]]):
-            complete.append(route)
-    if len(complete) < 2:
-        return
-    for route in complete:
-        row = dict(compiler=route["compiler"], backend=route["backend"], count=rounds)
-        for key in ("build_ns", "build_cpu_ns", "startup_ns", "steady_ns"):
-            values = [sample[key] for sample in route["samples"]]
-            row[key] = dict(mean=statistics.mean(values), variance=statistics.variance(values))
-        yield row
+        if route["warmup"]["round"] == 0 and all(
+                expected.items() <= sample.items()
+                and all(type(sample[k]) is int and sample[k] > 0 for k in METRICS)
+                for sample in [route["warmup"], *route["samples"]]):
+            key = (route["compiler"], expected["compiler_sha256"], route["scope"],
+                   route.get("revision"), route.get("method"))
+            groups.setdefault(key, []).append(route)
+    for group in groups.values():
+        if len({r["backend"] for r in group}) < 2:
+            continue
+        for route in group:
+            row = dict(compiler=route["compiler"], backend=route["backend"], count=rounds)
+            for key in METRICS:
+                values = [sample[key] for sample in route["samples"]]
+                row[key] = dict(mean=statistics.mean(values), variance=statistics.variance(values))
+            yield row
 
 
 def compare(root, stage, shape="fan-out", size=10, seed=7, rounds=2, timeout=60):
@@ -176,7 +168,7 @@ def compare(root, stage, shape="fan-out", size=10, seed=7, rounds=2, timeout=60)
                   order="forward on odd rounds, reverse on even rounds and warmup",
                   build="verified native executable with fresh cache directories",
                   startup="empty stdin, process launch through exit",
-                  steady="wall time reading the middle of three equal output blocks",
+                  steady=STEADY,
                   workloads=[], tools={})
     for tool in (os.getenv("GILT_Z3", "z3"), os.getenv("CC", "gcc"), "clang"):
         path = shutil.which(tool)
@@ -188,6 +180,8 @@ def compare(root, stage, shape="fan-out", size=10, seed=7, rounds=2, timeout=60)
         batches = 65536 // len(answers) + 1
         routes = [dict(compiler=key, backend=backend, identity=identity[key], samples=[], status="pending")
                   for key in compilers for backend in BACKENDS]
+        for route in routes:
+            route["scope"] = "inline" if route["compiler"] == "production" else "standalone"
         case = dict(name=name, source_sha256=digest(source), baseline_sha256=digest(baseline),
                     input_sha256=digest(inputs * batches), expected_sha256=digest(answers * batches),
                     requests=len(inputs.splitlines()) * batches, batches=batches, routes=routes)
