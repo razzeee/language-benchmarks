@@ -1,0 +1,223 @@
+{
+  "task": "local-1brc-v1",
+  "tier": "exploratory",
+  "limits": {
+    "max_rows": 1000000,
+    "address_bytes": 67108864,
+    "cpu_seconds": 10,
+    "wall_seconds": 120
+  },
+  "input_rows": 70000,
+  "size": "reduced",
+  "validation": "Generated valid ASCII rows only. Check sorted station, count, min, max and mean in tenths, ties toward positive infinity.",
+  "rows": {
+    "gilt": {
+      "status": "matched",
+      "samples": [
+        {
+          "execute": {
+            "ms": 4.153329,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 3.044847,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.956826,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.899896,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.782256,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 3.194068,
+            "max_rss_kib": 2128
+          }
+        },
+        {
+          "execute": {
+            "ms": 3.090987,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.896366,
+            "max_rss_kib": 2224
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.804827,
+            "max_rss_kib": 2212
+          }
+        },
+        {
+          "execute": {
+            "ms": 2.582366,
+            "max_rss_kib": 2224
+          }
+        }
+      ],
+      "summary": {
+        "execute": {
+          "ms": {
+            "median": 2.9283609999999998,
+            "p95": 4.153329
+          },
+          "max_rss_kib": {
+            "median": 2224.0,
+            "p95": 2224
+          }
+        }
+      }
+    },
+    "python": {
+      "status": "matched",
+      "samples": [
+        {
+          "execute": {
+            "ms": 73.001028,
+            "max_rss_kib": 9948
+          }
+        },
+        {
+          "execute": {
+            "ms": 76.777206,
+            "max_rss_kib": 10264
+          }
+        },
+        {
+          "execute": {
+            "ms": 71.205394,
+            "max_rss_kib": 10140
+          }
+        },
+        {
+          "execute": {
+            "ms": 76.828736,
+            "max_rss_kib": 9940
+          }
+        },
+        {
+          "execute": {
+            "ms": 69.561961,
+            "max_rss_kib": 10008
+          }
+        },
+        {
+          "execute": {
+            "ms": 73.159908,
+            "max_rss_kib": 10076
+          }
+        },
+        {
+          "execute": {
+            "ms": 74.505771,
+            "max_rss_kib": 9952
+          }
+        },
+        {
+          "execute": {
+            "ms": 76.191714,
+            "max_rss_kib": 10012
+          }
+        },
+        {
+          "execute": {
+            "ms": 74.970242,
+            "max_rss_kib": 10324
+          }
+        },
+        {
+          "execute": {
+            "ms": 74.567381,
+            "max_rss_kib": 9808
+          }
+        }
+      ],
+      "summary": {
+        "execute": {
+          "ms": {
+            "median": 74.536576,
+            "p95": 76.828736
+          },
+          "max_rss_kib": {
+            "median": 10010.0,
+            "p95": 10324
+          }
+        }
+      }
+    }
+  },
+  "order": [
+    [
+      "gilt",
+      "python"
+    ],
+    [
+      "python",
+      "gilt"
+    ],
+    [
+      "gilt",
+      "python"
+    ],
+    [
+      "python",
+      "gilt"
+    ],
+    [
+      "gilt",
+      "python"
+    ],
+    [
+      "python",
+      "gilt"
+    ],
+    [
+      "gilt",
+      "python"
+    ],
+    [
+      "python",
+      "gilt"
+    ],
+    [
+      "gilt",
+      "python"
+    ],
+    [
+      "python",
+      "gilt"
+    ]
+  ],
+  "rounds": 10,
+  "status": "matched",
+  "input_sha256": "c45d67f254904d9cc96d6c3b5dafec678a81a4c92bc9fd685beb47a3c299000b",
+  "output_sha256": "c92642126cfd0a7434c46f48d0bf95247b0eebde187d9c9cae02d2f4a0d1e605",
+  "tools": {
+    "gilt": "sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa",
+    "python": "3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]"
+  },
+  "sources": {
+    "stations.gilt": "689a7e7a740044c2814a388c0781d83e198108bcf0d62099d3a3813456a50143",
+    "stations.py": "d454e5be70496b7469d6cc73b70703ce2a83ff2d7b1b532f07d3a6f03a4ee182"
+  }
+}

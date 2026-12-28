@@ -1,11 +1,10 @@
 import argparse
 import json
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-from bench import ROOT, measure, summarize, version
+from bench import ROOT, measure, paired_samples, runtime_pair
 from workloads import digest
 
 DATA = b'1,"x,y","say ""hi"""\n2,"a\nb",\n3,"c\r\nd",end\r\n'
@@ -42,15 +41,8 @@ def compare(commands, rounds, copies, measure=measure):
                     raise ValueError(f"{name}: {case} must reject without completing a row")
 
         (root / "input.csv").write_bytes(data)
-        rows = {name: {"status": "matched", "samples": []} for name in commands}
-        order = []
-        for i in range(rounds):
-            order.append(list(reversed(commands)) if i % 2 else list(commands))
-            for name in order[-1]:
-                sample = measure(root, [*commands[name], "input.csv"], expected=expected)
-                rows[name]["samples"].append({"execute": sample})
-        for row in rows.values():
-            row["summary"] = summarize(row["samples"])
+        timed = {name: [*command, "input.csv"] for name, command in commands.items()}
+        order, rows = paired_samples(root, timed, rounds, expected, measure)
         return {
             "task": "local-csv-v1", "tier": "exploratory", "rounds": rounds,
             "order": order, "rows": rows, "copies": copies,
@@ -63,14 +55,7 @@ def compare(commands, rounds, copies, measure=measure):
 def benchmark(rounds, copies):
     source = ROOT / "kernels/csv.gilt"
     python = ROOT / "kernels/decode_csv.py"
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "out"
-        subprocess.run(["gilt", "runtime", source, "--out", out], check=True)
-        report = compare({"gilt": [str(out / "program")],
-                          "python": [sys.executable, str(python)]}, rounds, copies)
-        report["tools"] = {"gilt": version("gilt"), "python": sys.version}
-        report["sources"] = {p.name: digest(p.read_bytes()) for p in (source, python)}
-        return report
+    return runtime_pair(source, python, compare, rounds, copies)
 
 
 if __name__ == "__main__":

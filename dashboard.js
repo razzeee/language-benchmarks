@@ -777,11 +777,8 @@ function filterStudies() {
   for (const article of document.querySelectorAll("[data-study]")) {
     article.hidden = article.dataset.study !== $("study").value;
     if (article.hidden) continue;
-    const coverage = article.querySelector("th").textContent === "Suite";
     const rows = [...article.querySelectorAll("tbody tr")];
-    const key = row => coverage
-      ? row.cells[2].textContent === "none" ? "No local parity" : "Local parity"
-      : row.cells[0].textContent;
+    const key = row => row.dataset.filter;
     if (this !== $("study-filter")) {
       const keys = [...new Set(rows.map(key))];
       options($("study-filter"), [["", "All rows"], ...keys.map(k => [k, k])]);

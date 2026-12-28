@@ -9,6 +9,7 @@ import shutil
 import signal
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -244,6 +245,30 @@ def version(tool):
         return "sha256:" + digest(Path(path).read_bytes())
     p = subprocess.run([tool, flag], check=False, capture_output=True, timeout=20)
     return (p.stdout or p.stderr).decode(errors="replace").strip().splitlines()[:3]
+
+
+def runtime_pair(source, python, compare, rounds, size):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "out"
+        subprocess.run(["gilt", "runtime", source, "--out", out], check=True, timeout=120)
+        report = compare({"gilt": [str(out / "program")],
+                          "python": [sys.executable, str(python)]}, rounds, size)
+        report["tools"] = {"gilt": version("gilt"), "python": sys.version}
+        report["sources"] = {p.name: digest(p.read_bytes()) for p in (source, python)}
+        return report
+
+
+def paired_samples(root, commands, rounds, expected, measure):
+    rows = {name: {"status": "matched", "samples": []} for name in commands}
+    order = []
+    for i in range(rounds):
+        order.append(list(reversed(commands)) if i % 2 else list(commands))
+        for name in order[-1]:
+            sample = measure(root, commands[name], expected=expected)
+            rows[name]["samples"].append({"execute": sample})
+    for row in rows.values():
+        row["summary"] = summarize(row["samples"])
+    return order, rows
 
 
 def benchmark(task, languages, rounds, cache, seed):

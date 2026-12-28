@@ -364,13 +364,15 @@ Times include startup and I/O. The interval for the median paired ratio assumes 
 
 ## Local CSV replay v1
 
-This repeat uses a different gilt binary. Each run has its own paired interval.
+Each run has its own paired interval.
 
 python3 csv_comparison.py csv-replay.json --copies 10000 --rounds 10
 
 Input SHA-256: 19621f1925888a85e824282fc9050bb98bae87bca6184723bad39e5a1aa1d17c.
 
 gilt: sha256:43ef6585ee6f03a00fb849709ba4fff61540e8236850e18e2ea0265aacd4cb46; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]
+
+This repeat uses a different gilt binary.
 
 Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood's.
 
@@ -390,6 +392,24 @@ python3 station_comparison.py stations.json --rows 1000000000 --rounds 10
 | --- | --- |
 | unavailable | skipped: row budget is 1000000 |
 
+## Local 1BRC reduced v1
+
+Check counts, extrema and rounded means for three stations on generated ASCII rows.
+
+Requested size: reduced. This receipt covers only that size.
+
+python3 station_comparison.py stations-reduced.json --rows 70000 --rounds 10
+
+Input SHA-256: c45d67f254904d9cc96d6c3b5dafec678a81a4c92bc9fd685beb47a3c299000b.
+
+gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]
+
+Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood's.
+
+| Rows | Rounds | gilt median ms | Python median ms | Python / gilt | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| 70000 | 10 | 2.928 | 74.537 | 25.109 | 22.905 to 26.729 |
+
 ## Tagged calls v1
 
 Compare batches within one route and use. Startup covers a separate process. Each V8 allocation profile includes host overhead.
@@ -400,30 +420,60 @@ Input SHA-256: 816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab.
 
 gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; gcc: gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3); node: v26.15.1
 
-Fewer than six rounds give no paired 95% interval.
+native: missing validation status.
 
-| Route | Call | Calls | Rounds | Median batch ns | Median startup ns | Profile bytes |
-| --- | --- | --- | --- | --- | --- | --- |
-| native | scalar/immediate | 1152 | 2 | 2150.0 | 704591.0 | No native allocation counter |
-| native | scalar/escaping | 1152 | 2 | 1505.0 | 704591.0 | No native allocation counter |
-| native | option/immediate | 1152 | 2 | 1500.0 | 704591.0 | No native allocation counter |
-| native | option/escaping | 1152 | 2 | 1865.0 | 704591.0 | No native allocation counter |
-| native | result/immediate | 1152 | 2 | 1915.0 | 704591.0 | No native allocation counter |
-| native | result/escaping | 1152 | 2 | 1905.0 | 704591.0 | No native allocation counter |
-| web | scalar/immediate | 1152 | 2 | 111770.0 | 33327946.0 | 440672 |
-| web | scalar/escaping | 1152 | 2 | 82845.0 | 33327946.0 | 440920 |
-| web | option/immediate | 1152 | 2 | 285941.0 | 33327946.0 | 522040 |
-| web | option/escaping | 1152 | 2 | 120230.5 | 33327946.0 | 351480 |
-| web | result/immediate | 1152 | 2 | 342485.5 | 33327946.0 | 478344 |
-| web | result/escaping | 1152 | 2 | 131020.5 | 33327946.0 | 345208 |
-| wasm | scalar/immediate | 1152 | 2 | 41035.0 | 36779528.5 | 334872 |
-| wasm | scalar/escaping | 1152 | 2 | 34470.0 | 36779528.5 | 334960 |
-| wasm | option/immediate | 1152 | 2 | 43040.0 | 36779528.5 | 335000 |
-| wasm | option/escaping | 1152 | 2 | 3693998.5 | 36779528.5 | 347656 |
-| wasm | result/immediate | 1152 | 2 | 43605.0 | 36779528.5 | 334872 |
-| wasm | result/escaping | 1152 | 2 | 3652753.0 | 36779528.5 | 359400 |
+web: missing validation status.
+
+wasm: missing validation status.
+
+| Evidence | Reason |
+| --- | --- |
+| unavailable | no validated calls |
+
+## Tagged calls replay v1
+
+Startup covers a separate process. Each V8 allocation profile includes host overhead.
+
+python3 tagged_calls.py tagged-replay.json --repeats 128 --rounds 6
+
+Input SHA-256: 816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab.
+
+gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; gcc: gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3); node: v26.15.1
+
+Ratios pair batches with the scalar call in the same round, route and use. Intervals for the median assume independent rounds.
+
+| Route | Call | Calls | Rounds | Median batch ns | Batch / scalar | 95% interval | Median startup ns | Profile bytes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| native | scalar/immediate | 1152 | 6 | 1505.0 |  |  | 720271.5 | No native allocation counter |
+| native | scalar/escaping | 1152 | 6 | 1455.0 |  |  | 720271.5 | No native allocation counter |
+| native | option/immediate | 1152 | 6 | 1500.0 | 1.000 | 0.877 to 1.079 | 720271.5 | No native allocation counter |
+| native | option/escaping | 1152 | 6 | 1500.0 | 1.007 | 0.807 to 1.095 | 720271.5 | No native allocation counter |
+| native | result/immediate | 1152 | 6 | 1510.0 | 1.004 | 0.877 to 1.140 | 720271.5 | No native allocation counter |
+| native | result/escaping | 1152 | 6 | 1710.0 | 1.225 | 1.066 to 1.299 | 720271.5 | No native allocation counter |
+| web | scalar/immediate | 1152 | 6 | 114710.5 |  |  | 30516086.0 | 440560 |
+| web | scalar/escaping | 1152 | 6 | 159235.5 |  |  | 30516086.0 | 440920 |
+| web | option/immediate | 1152 | 6 | 235386.0 | 2.127 | 1.700 to 2.585 | 30516086.0 | 515176 |
+| web | option/escaping | 1152 | 6 | 91765.0 | 0.541 | 0.486 to 1.558 | 30516086.0 | 346072 |
+| web | result/immediate | 1152 | 6 | 232616.0 | 2.015 | 1.835 to 2.405 | 30516086.0 | 442512 |
+| web | result/escaping | 1152 | 6 | 96720.0 | 0.587 | 0.517 to 1.447 | 30516086.0 | 338920 |
+| wasm | scalar/immediate | 1152 | 6 | 41680.5 |  |  | 30871317.0 | 335000 |
+| wasm | scalar/escaping | 1152 | 6 | 33295.0 |  |  | 30871317.0 | 334944 |
+| wasm | option/immediate | 1152 | 6 | 39105.0 | 0.959 | 0.508 to 1.134 | 30871317.0 | 334872 |
+| wasm | option/escaping | 1152 | 6 | 3754023.5 | 111.492 | 85.191 to 120.488 | 30871317.0 | 378848 |
+| wasm | result/immediate | 1152 | 6 | 48225.5 | 1.091 | 0.805 to 1.331 | 30871317.0 | 334872 |
+| wasm | result/escaping | 1152 | 6 | 3728098.0 | 113.514 | 86.483 to 118.416 | 30871317.0 | 359000 |
 
 ## Correctness checks v1
+
+Model replay z3 SHA-256: e583c4186a45e72411fa2cb2048401eed03f0f8e5f24694676a8f6271a50b765.
+
+Model replay cvc5 SHA-256: f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c.
+
+Model replay gilt SHA-256: 2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa.
+
+Scanner installed SHA-256: b15042ca8d4b730c097f63fb0d518c8c0b51de7a50d3ac8b957c06aaacb0f483.
+
+Scanner rust SHA-256: 76b6f0edf0a4d9297417a959c98e5b59e86fc96925b4a51c0f0db8fccdd16088.
 
 The maintenance protocols specify deterministic scorer checks. They give no estimate of agent success. No rehearsal results are archived here.
 
@@ -431,8 +481,16 @@ Synthetic counters give no measured joules. Only search and JSON runs with packa
 
 | Study | Evidence | Source SHA-256 or scope | Command |
 | --- | --- | --- | --- |
-| Model replay | unavailable | No models.json receipt | python3 models.py |
-| Scanner | unavailable | No scanner.json receipt | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Model replay: z3 faulty | genuine-failure | 55c0a0a5090937a7e1ebcc451d460ab5b02907deae7d1e045d4b17e0d01488c6 | python3 models.py |
+| Model replay: cvc5 faulty | genuine-failure | 55c0a0a5090937a7e1ebcc451d460ab5b02907deae7d1e045d4b17e0d01488c6 | python3 models.py |
+| Model replay: z3 weak | insufficient-contract | fd35215b1382735a9efe4633e9b0bed6c28cec72ab0ced0a041dbdf63df485ea | python3 models.py |
+| Model replay: cvc5 weak | insufficient-contract | fd35215b1382735a9efe4633e9b0bed6c28cec72ab0ced0a041dbdf63df485ea | python3 models.py |
+| Scanner: pure comment | pass | 2eabeef1798d241c3e3494482f1e3c7e23a406b8009b508e12a584e7ad21f2ea | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Scanner: pure unicode | pass | 93a4631dd15ea6a6f19e00037be028412e9718db925abafe4dccbb68cfe765b1 | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Scanner: web conditional | pass | 9b2d9ad231bdc9dae73e43c5374aa9944ed727b857e6bf3b5749aa1e126dc345 | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Scanner: web suffix | pass | bfa9ab977fe8fcc0e84e5529debfb116484b9daf6296deb2ce4c3affab023f39 | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Scanner: runtime quoted | pass | b80e0066870cae94645ffaf0212bc947f4b705ce16ce344f82719fe67e4b46dd | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Scanner: runtime unterminated | pass | 36aea43e7f23643a19f23646f8a45a6a03cbc803d1cd50c8bd1ca52432bd08e1 | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
 | Contract migration | controls only | Inclusive deadlines and partial repairs | python3 -m unittest test_contract_migration |
 | Stale result | controls only | Old and cancelled callbacks | python3 -m unittest test_stale_result |
 | Package energy | synthetic controls | Wrap, denied access and ambiguous intervals | python3 -m unittest test_suite.Benchmarks.test_energy_interval test_suite.Benchmarks.test_paired_energy |

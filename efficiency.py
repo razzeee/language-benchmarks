@@ -96,7 +96,12 @@ def paired_times(group, target, reference):
         ):
             raise ValueError("invalid paired observations")
         times.append(values)
-    ratios = sorted(a / b for a, b in zip(*times, strict=True))
+    return paired_ratio(*times)
+
+
+def paired_ratio(target, reference):
+    ratios = sorted(a / b for a, b in zip(target, reference, strict=True))
+    n = len(ratios)
     tail = 0
     interval = None
     for i in range(n // 2):

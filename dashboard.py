@@ -4,12 +4,13 @@ import json
 from html import escape
 from pathlib import Path
 
-from report import load_results, report
+from report import coverage_study, load_results, report
 
 ROOT = Path(__file__).resolve().parent
 
 
-def tables(sections, studies=False):
+def tables(sections, filters=None):
+    studies = filters is not None
     if not sections:
         return
     if studies:
@@ -43,7 +44,11 @@ def tables(sections, studies=False):
                 cells = [f"<td>{escape(str(v))}</td>" for v in row]
                 if title in runs and "unsupported" in row:
                     cells[3:] = ['<td colspan="4">unsupported</td>']
-                yield "<tr>" + "".join(cells) + "</tr>"
+                tag = "<tr>"
+                if studies:
+                    key = filters.get(title, {}).get(row[0], row[0])
+                    tag = f'<tr data-filter="{escape(str(key))}">'
+                yield tag + "".join(cells) + "</tr>"
             yield "</tbody></table></div>"
         if studies or title in runs:
             yield "</article>"
@@ -52,9 +57,16 @@ def tables(sections, studies=False):
 
 def build(directory):
     results = load_results(directory)
-    studies = []
-    list(report(*results, studies=studies))
-    results[0].pop("comparisons")
+    filters = {}
+    catalog = None
+    if "catalog" in results[0]:
+        catalog, checks = coverage_study(*results[:2])
+        filters[catalog[0]] = {name: "Local parity" if name in checks else "No local parity"
+                               for name in results[0]["catalog"]["suites"]}
+    list(report(*results, catalog_study=catalog))
+    studies = results[0].pop("comparisons")
+    if catalog:
+        studies.append(catalog)
     for docs in results[0].get("catalog", {}).get("versions", {}).values():
         for doc in docs:
             eligible = []
@@ -82,7 +94,7 @@ def build(directory):
         .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
         .replace("COMPILER_LINK", '<a href="#compiler">Native builds</a>' if sections else "")
-        .replace("STUDY_TABLES", "\n".join(tables(studies, studies=True)))
+        .replace("STUDY_TABLES", "\n".join(tables(studies, filters)))
         .replace("COMPILER_TABLES", "\n".join(tables(sections)))
         .replace("APP_DATA", (ROOT / "dashboard.js").read_text())
         .replace("POLICY_DATA", embed("dashboard.mjs"))

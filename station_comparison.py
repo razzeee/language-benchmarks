@@ -1,11 +1,10 @@
 import argparse
 import json
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-from bench import ROOT, measure, summarize, version
+from bench import ROOT, measure, paired_samples, runtime_pair
 from workloads import digest
 
 BLOCK = b"AA;1.1\nAB;-1.2\nBA;99.9\nAA;1.2\nBA;-99.9\nAB;-1.1\nBA;0.8\n"
@@ -36,14 +35,11 @@ def benchmark(rounds, rows):
         return report
     source = ROOT / "kernels/stations.gilt"
     python = ROOT / "kernels/stations.py"
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "out"
-        subprocess.run(["gilt", "runtime", source, "--out", out], check=True, timeout=120)
-        report = compare({"gilt": [str(out / "program")],
-                          "python": [sys.executable, str(python)]}, rounds, rows)
-        report["tools"] = {"gilt": version("gilt"), "python": sys.version}
-        report["sources"] = {p.name: digest(p.read_bytes()) for p in (source, python)}
-        return report
+    return runtime_pair(source, python, compare, rounds, rows)
+
+
+def fixture(copies, tail):
+    return BLOCK * copies + b"".join(BLOCK.splitlines(True)[:tail])
 
 
 def oracle(copies, tail):
@@ -72,7 +68,7 @@ def compare(commands, rounds, rows, measure=measure):
         for name, command in commands.items()
     }
     copies, tail = divmod(rows, len(READINGS))
-    data = BLOCK * copies + b"".join(BLOCK.splitlines(True)[:tail])
+    data = fixture(copies, tail)
     expected = oracle(copies, tail)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -81,15 +77,7 @@ def compare(commands, rounds, rows, measure=measure):
             output = subprocess.check_output(command, cwd=root, timeout=LIMITS["wall_seconds"])
             if output != expected:
                 raise ValueError(f"{name}: station aggregates differ: {output!r} != {expected!r}")
-            report["rows"][name] = {"status": "matched", "samples": []}
-        for i in range(rounds):
-            order = list(reversed(commands)) if i % 2 else list(commands)
-            report["order"].append(order)
-            for name in order:
-                sample = measure(root, commands[name], expected=expected)
-                report["rows"][name]["samples"].append({"execute": sample})
-        for row in report["rows"].values():
-            row["summary"] = summarize(row["samples"])
+        report["order"], report["rows"] = paired_samples(root, commands, rounds, expected, measure)
         report.update(status="matched", input_sha256=digest(data), output_sha256=digest(expected))
         return report
 

@@ -30,10 +30,12 @@ class Unsupported(Exception):
     pass
 
 
-def command(binary, dialects, path):
+def command(binary, dialects, path, error=None):
     def scan(source, dialect):
         if dialect not in dialects:
             raise Unsupported(f"{dialect} excluded by declared dialects")
+        if error:
+            raise OSError(error)
         path.write_bytes(source.encode())
         result = subprocess.run([binary, path, *DIALECTS[dialect]],
                                 capture_output=True, timeout=5)
@@ -122,11 +124,16 @@ def main():
         for side in ("installed", "rust"):
             binary = getattr(args, side).resolve()
             dialects = getattr(args, side + "_dialects")
-            tools[side] = dict(sha256=digest(binary.read_bytes()), dialects=dialects)
-            runners.append(command(binary, dialects, Path(directory) / "source"))
+            try:
+                tools[side] = dict(sha256=digest(binary.read_bytes()), dialects=dialects)
+            except OSError as error:
+                tools[side] = dict(reason=error.strerror, dialects=dialects)
+            runners.append(command(binary, dialects, Path(directory) / "source",
+                                   tools[side].get("reason")))
         rows = [compare(case, *runners) for case in CASES]
     receipt = dict(schema="scanner-v1", tools=tools, cases=rows)
-    args.output.write_text(json.dumps(receipt, indent=2) + "\n")
+    with args.output.open("x") as output:
+        output.write(json.dumps(receipt, indent=2) + "\n")
     return int(any(row["status"] != "pass" for row in rows))
 
 

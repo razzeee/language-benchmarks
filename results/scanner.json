@@ -1,0 +1,539 @@
+{
+  "schema": "scanner-v1",
+  "tools": {
+    "installed": {
+      "sha256": "b15042ca8d4b730c097f63fb0d518c8c0b51de7a50d3ac8b957c06aaacb0f483",
+      "dialects": [
+        "pure",
+        "web",
+        "runtime"
+      ]
+    },
+    "rust": {
+      "sha256": "76b6f0edf0a4d9297417a959c98e5b59e86fc96925b4a51c0f0db8fccdd16088",
+      "dialects": [
+        "pure",
+        "web",
+        "runtime"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "comment",
+      "dialect": "pure",
+      "source": "// \u03bb\r\n_1!=12",
+      "expected": [
+        [
+          0,
+          6,
+          1
+        ],
+        [
+          7,
+          9,
+          0
+        ],
+        [
+          9,
+          11,
+          0
+        ],
+        [
+          11,
+          13,
+          0
+        ]
+      ],
+      "source_sha256": "2eabeef1798d241c3e3494482f1e3c7e23a406b8009b508e12a584e7ad21f2ea",
+      "installed": {
+        "events": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            7,
+            9,
+            0
+          ],
+          [
+            9,
+            11,
+            0
+          ],
+          [
+            11,
+            13,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            7,
+            9,
+            0
+          ],
+          [
+            9,
+            11,
+            0
+          ],
+          [
+            11,
+            13,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "unicode",
+      "dialect": "pure",
+      "source": "x\n \ud83e\udd80 y",
+      "expected": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          3,
+          7,
+          4
+        ]
+      ],
+      "source_sha256": "93a4631dd15ea6a6f19e00037be028412e9718db925abafe4dccbb68cfe765b1",
+      "installed": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            7,
+            4
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            7,
+            4
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "conditional",
+      "dialect": "web",
+      "source": "x===1n?2n:3n",
+      "expected": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          4,
+          0
+        ],
+        [
+          4,
+          6,
+          0
+        ],
+        [
+          6,
+          7,
+          0
+        ],
+        [
+          7,
+          9,
+          0
+        ],
+        [
+          9,
+          10,
+          0
+        ],
+        [
+          10,
+          12,
+          0
+        ]
+      ],
+      "source_sha256": "9b2d9ad231bdc9dae73e43c5374aa9944ed727b857e6bf3b5749aa1e126dc345",
+      "installed": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            4,
+            0
+          ],
+          [
+            4,
+            6,
+            0
+          ],
+          [
+            6,
+            7,
+            0
+          ],
+          [
+            7,
+            9,
+            0
+          ],
+          [
+            9,
+            10,
+            0
+          ],
+          [
+            10,
+            12,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            4,
+            0
+          ],
+          [
+            4,
+            6,
+            0
+          ],
+          [
+            6,
+            7,
+            0
+          ],
+          [
+            7,
+            9,
+            0
+          ],
+          [
+            9,
+            10,
+            0
+          ],
+          [
+            10,
+            12,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "suffix",
+      "dialect": "web",
+      "source": "1n!==\r\n23;",
+      "expected": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          2,
+          5,
+          0
+        ],
+        [
+          7,
+          9,
+          2
+        ]
+      ],
+      "source_sha256": "bfa9ab977fe8fcc0e84e5529debfb116484b9daf6296deb2ce4c3affab023f39",
+      "installed": {
+        "events": [
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            2,
+            5,
+            0
+          ],
+          [
+            7,
+            9,
+            2
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            2,
+            5,
+            0
+          ],
+          [
+            7,
+            9,
+            2
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "quoted",
+      "dialect": "runtime",
+      "source": "a[0]=\"//\";",
+      "expected": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          3,
+          4,
+          0
+        ],
+        [
+          4,
+          5,
+          0
+        ],
+        [
+          5,
+          9,
+          0
+        ],
+        [
+          9,
+          10,
+          0
+        ]
+      ],
+      "source_sha256": "b80e0066870cae94645ffaf0212bc947f4b705ce16ce344f82719fe67e4b46dd",
+      "installed": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            3,
+            4,
+            0
+          ],
+          [
+            4,
+            5,
+            0
+          ],
+          [
+            5,
+            9,
+            0
+          ],
+          [
+            9,
+            10,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            3,
+            4,
+            0
+          ],
+          [
+            4,
+            5,
+            0
+          ],
+          [
+            5,
+            9,
+            0
+          ],
+          [
+            9,
+            10,
+            0
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "name": "unterminated",
+      "dialect": "runtime",
+      "source": "x = \"bad\nnext",
+      "expected": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          4,
+          8,
+          3
+        ]
+      ],
+      "source_sha256": "36aea43e7f23643a19f23646f8a45a6a03cbc803d1cd50c8bd1ca52432bd08e1",
+      "installed": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            4,
+            8,
+            3
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "rust": {
+        "events": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            4,
+            8,
+            3
+          ]
+        ],
+        "difference": null,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  ]
+}

@@ -12,6 +12,12 @@ class CoverageTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((RESULTS / "catalog.json").read_text())
 
+    def test_changed_historical_digest(self):
+        path = next(iter(self.data["receipts"]))
+        self.data["files"][path] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "digest"):
+            catalog.coverage(self.data)
+
     def test_pinned_inventory(self):
         rows = catalog.coverage(self.data)
         self.assertEqual(len(rows), 42)

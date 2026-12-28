@@ -172,7 +172,11 @@ and `dashboard.py`. Use a fresh directory for new runs. Save the output of
 `python3 models.py` as `models.json` and follow the
 [scanner instructions](checks/scanner-v1.md) for `scanner.json`.
 The archived CSV runs used different gilt binaries. Compare each pair
-within its own run. The station receipt records a skipped full request.
+within its own run. `stations.json` records a skipped full request.
+`stations-reduced.json` covers 70,000 rows. `tagged.json` lacks validation
+records, so the tables omit its timings. `tagged-replay.json` records six
+rounds with 128 blocks and pairs each tagged batch with the scalar batch
+for the same route and use.
 
 ### Check local CSV decoding
 
@@ -216,8 +220,9 @@ maps 1 to 255 and preserves other values. The `Option<u64>` and
 `Result<u64, u8>` functions return `None` and `Err(255)` at 1. Immediate
 matches recover the scalar answer. Escaping calls retain each raw result
 until the batch ends. Split checks every output against Python integers
-before timing any route and again after each batch. This distinguishes
-`Ok(255)` from `Err(255)` and checks payloads through `2^64 - 1`.
+before timing any route and after each timed or profiled batch. The checks
+distinguish `Ok(255)` from `Err(255)` and cover payloads through `2^64 - 1`.
+The five warmup batches reuse the output buffer and go unchecked.
 
 Startup covers a fresh process through exit, including module loading.
 Steady samples time one batch of calls and stores after five warmup batches.

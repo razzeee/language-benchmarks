@@ -7,7 +7,7 @@ import csv_comparison as csv
 import station_comparison as stations
 import tagged_calls as tagged
 from bench import summarize
-from efficiency import paired_times
+from efficiency import paired_ratio, paired_times
 from workloads import digest
 
 ROOT = Path(__file__).resolve().parent
@@ -82,7 +82,7 @@ def local_pair(data, csv_task, notes):
         if spec.get("status") == "skipped":
             raise ValueError(spec["reason"])
         copies, tail = divmod(count, len(stations.READINGS))
-        payload = stations.BLOCK * copies + b"".join(stations.BLOCK.splitlines(True)[:tail])
+        payload = stations.fixture(copies, tail)
         expected = {key: spec[key] for key in ("task", "size", "limits", "validation")}
         expected.update(input_sha256=digest(payload), output_sha256=digest(stations.oracle(copies, tail)))
         sources = ["stations.gilt", "stations.py"]
@@ -90,6 +90,7 @@ def local_pair(data, csv_task, notes):
     for key, value in expected.items():
         if data.get(key) != value:
             raise ValueError(f"mismatched {key}")
+    medians = []
     for tool in ("gilt", "python"):
         row = data["rows"].get(tool, {})
         if row.get("status") != "matched":
@@ -101,11 +102,14 @@ def local_pair(data, csv_task, notes):
                 raise ValueError(f"{tool}: mismatched {key}")
         if row["summary"] != summarize(row["samples"]):
             raise ValueError(f"{tool}: incorrect summary")
+        medians.append(f"{row['summary']['execute']['ms']['median']:.3f}")
     notes.extend(provenance(data, sources))
     ratio, interval = paired_times(dict(data, warmups=0), "python", "gilt")
-    return [[count, data["rounds"],
-             *(f"{data['rows'][tool]['summary']['execute']['ms']['median']:.3f}" for tool in ("gilt", "python")),
-             f"{ratio:.3f}", f"{interval[0]:.3f} to {interval[1]:.3f}" if interval else "unavailable"]]
+    return [[count, data["rounds"], *medians, *format_ratio(ratio, interval)]]
+
+
+def format_ratio(ratio, interval):
+    return f"{ratio:.3f}", f"{interval[0]:.3f} to {interval[1]:.3f}" if interval else "unavailable"
 
 
 def tagged_rows(data, notes):
@@ -117,23 +121,46 @@ def tagged_rows(data, notes):
         if not data["tools"].get(tool):
             raise ValueError(f"{tool}: missing-tool")
     notes.extend(provenance(data, ["tagged.gilt", "tagged.c", "tagged.mjs"]))
+    expected = {
+        f"{kind}/{use}": digest("".join(
+            tagged.expected(kind, use, x) + "\n" for x in tagged.INPUTS
+        ).encode() * repeats)
+        for kind, use in tagged.CALLS
+    }
+
+    def complete(values):
+        return len(values) == n and all(type(x) is int and x > 0 for x in values)
+
     rows = []
     for route in ("native", "web", "wasm"):
         group = data["routes"].get(route, {})
-        if not group or group.get("status", "matched") != "matched":
-            notes.append(f"{route}: {group.get('status', 'unavailable')}.")
+        if group.get("status") != "matched":
+            notes.append(f"{route}: {group.get('status', 'missing validation status')}.")
             continue
-        if len(group["startup_ns"]) != n:
+        if not complete(group["startup_ns"]):
             raise ValueError(f"{route}: incomplete startup samples")
-        for name, row in group["rows"].items():
-            if row.get("status", "matched") != "matched":
-                notes.append(f"{route} {name}: {row['status']}.")
+        validated = {}
+        for name in sorted(group["rows"].keys() - expected.keys()):
+            notes.append(f"{route} {name}: unknown call.")
+        for name, output in expected.items():
+            row = group["rows"].get(name, {})
+            if row.get("status") != "matched":
+                notes.append(f"{route} {name}: {row.get('status', 'missing validation status')}.")
                 continue
-            if (row["calls"] != repeats * len(tagged.INPUTS) or len(row["steady_ns"]) != n
-                    or row.get("input_sha256", data["input_sha256"]) != data["input_sha256"]):
-                raise ValueError(f"{route} {name}: mismatched work")
+            if (row.get("calls") != repeats * len(tagged.INPUTS)
+                    or not complete(row.get("steady_ns", []))
+                    or row.get("input_sha256") != data["input_sha256"]
+                    or row.get("output_sha256") != output):
+                notes.append(f"{route} {name}: mismatched work.")
+                continue
+            validated[name] = row["steady_ns"]
+            kind, use = name.split("/")
+            reference = validated.get(f"scalar/{use}")
+            ratio = ("", "")
+            if kind != "scalar" and reference:
+                ratio = format_ratio(*paired_ratio(row["steady_ns"], reference))
             allocation = row["allocation"]
-            rows.append([route, name, row["calls"], n, median(row["steady_ns"]),
+            rows.append([route, name, row["calls"], n, median(row["steady_ns"]), *ratio,
                          median(group["startup_ns"]), allocation.get("reason", allocation["bytes"])])
     if not rows:
         raise ValueError("no validated calls")
@@ -141,37 +168,49 @@ def tagged_rows(data, notes):
 
 
 def timings(directory):
+    original = None
     for name, title, policy, command in (
         ("csv", "Local CSV v1", "Check every field and reject four malformed inputs.",
          "csv_comparison.py csv.json --copies {copies}"),
-        ("csv-replay", "Local CSV replay v1", "This repeat uses a different gilt binary. Each run has its own paired interval.",
+        ("csv-replay", "Local CSV replay v1", "Each run has its own paired interval.",
          "csv_comparison.py csv-replay.json --copies {copies}"),
         ("stations", "Local 1BRC v1", "Check each station on generated ASCII rows. The budget limits reduced runs to one million rows.",
          "station_comparison.py stations.json --rows {input_rows}"),
+        ("stations-reduced", "Local 1BRC reduced v1", "Check counts, extrema and rounded means for three stations on generated ASCII rows.",
+         "station_comparison.py stations-reduced.json --rows {input_rows}"),
         ("tagged", "Tagged calls v1", "Compare batches within one route and use. Startup covers a separate process. Each V8 allocation profile includes host overhead.",
          "tagged_calls.py tagged.json --repeats {repeats}"),
+        ("tagged-replay", "Tagged calls replay v1", "Startup covers a separate process. Each V8 allocation profile includes host overhead.",
+         "tagged_calls.py tagged-replay.json --repeats {repeats}"),
     ):
         path = directory / f"{name}.json"
-        if name == "csv-replay" and not path.exists():
+        if name.endswith(("-replay", "-reduced")) and not path.exists():
             continue
         notes = [policy]
         try:
             if not path.exists():
                 raise ValueError(f"No {path.name} receipt. Run python3 {command.split(' --')[0]}")
             data = json.loads(path.read_bytes())
-            if name == "stations":
+            if name.startswith("stations"):
                 notes.append(f"Requested size: {data['size']}. This receipt covers only that size.")
             notes.append(f"python3 {command.format(**data)} --rounds {data['rounds']}")
             if data.get("status", "matched") != "matched":
                 raise ValueError(f"{data['status']}: {data.get('reason', 'no measurement')}")
-            if name == "tagged":
-                columns = ["Route", "Call", "Calls", "Rounds", "Median batch ns", "Median startup ns", "Profile bytes"]
+            if name.startswith("tagged"):
+                columns = ["Route", "Call", "Calls", "Rounds", "Median batch ns", "Batch / scalar",
+                           "95% interval", "Median startup ns", "Profile bytes"]
                 rows = tagged_rows(data, notes)
+                notes.append("Ratios pair batches with the scalar call in the same round, route and use. Intervals for the median assume independent rounds.")
                 if data["rounds"] < 6:
                     notes.append("Fewer than six rounds give no paired 95% interval.")
             else:
                 columns = ["Rows", "Rounds", "gilt median ms", "Python median ms", "Python / gilt", "95% interval"]
-                rows = local_pair(data, name != "stations", notes)
+                rows = local_pair(data, name.startswith("csv"), notes)
+                if name == "csv":
+                    original = data["tools"]["gilt"]
+                elif name == "csv-replay" and original:
+                    binary = "the same" if data["tools"]["gilt"] == original else "a different"
+                    notes.append(f"This repeat uses {binary} gilt binary.")
                 notes.append("Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood's.")
         except (ValueError, KeyError, IndexError, TypeError) as error:
             columns, rows = ["Evidence", "Reason"], [["unavailable", str(error)]]
@@ -182,29 +221,33 @@ def sections(directory):
     yield solver_table()
     yield from timings(directory)
     rows = []
-    for title, name, command, key, field in (
-        ("Model replay", "models", "python3 models.py", "results", "classification"),
-        ("Scanner", "scanner", "python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST", "cases", "status"),
+    identities = []
+    for title, name, command, schema, version, key, field, label in (
+        ("Model replay", "models", "python3 models.py", "version", 1,
+         "results", "classification", "{solver} {case}"),
+        ("Scanner", "scanner", "python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST",
+         "schema", "scanner-v1", "cases", "status", "{dialect} {name}"),
     ):
         path = directory / f"{name}.json"
         if not path.exists():
             rows.append([title, "unavailable", f"No {path.name} receipt", command])
             continue
         data = json.loads(path.read_bytes())
-        if (data.get("schema") if name == "scanner" else data.get("version")) != (
-            "scanner-v1" if name == "scanner" else 1
-        ):
+        if data.get(schema) != version:
             raise ValueError(f"unknown {name} receipt")
+        for tool, info in data.get("tools", {}).items():
+            identity = info.get("sha256") or info.get("reason", "unavailable")
+            identities.append(f"{title} {tool} SHA-256: {identity}.")
         for case in data[key]:
-            label = (f"{case['solver']} {case['case']}" if name == "models"
-                     else f"{case['dialect']} {case['name']}")
-            rows.append([f"{title}: {label}", case[field], case.get("source_sha256", "unavailable"), command])
+            rows.append([f"{title}: {label.format(**case)}", case[field],
+                         case.get("source_sha256", "unavailable"), command])
     rows.extend([
         ["Contract migration", "controls only", "Inclusive deadlines and partial repairs", "python3 -m unittest test_contract_migration"],
         ["Stale result", "controls only", "Old and cancelled callbacks", "python3 -m unittest test_stale_result"],
         ["Package energy", "synthetic controls", "Wrap, denied access and ambiguous intervals", "python3 -m unittest test_suite.Benchmarks.test_energy_interval test_suite.Benchmarks.test_paired_energy"],
     ])
     yield ("Correctness checks v1", [
+        *identities,
         "The maintenance protocols specify deterministic scorer checks. They give no estimate of agent success. No rehearsal results are archived here.",
         "Synthetic counters give no measured joules. Only search and JSON runs with package readings can report energy.",
     ], ["Study", "Evidence", "Source SHA-256 or scope", "Command"], rows)

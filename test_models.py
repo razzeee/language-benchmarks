@@ -1,4 +1,7 @@
 import os
+import json
+import subprocess
+import sys
 import shutil
 import unittest
 
@@ -53,7 +56,10 @@ class ModelReplay(unittest.TestCase):
         models.GILT, os.getenv("GILT_Z3", "z3"), os.getenv("GILT_TEST_CVC5", "cvc5")
     ]), "requires gilt, Z3 and cvc5")
     def test_each_solver_classifies_the_abstract_failure(self):
-        rows = list(models.compare())
+        data = json.loads(subprocess.check_output([sys.executable, models.__file__]))
+        for name in ("gilt", "z3", "cvc5"):
+            self.assertRegex(data["tools"][name]["sha256"], "^[a-f0-9]{64}$")
+        rows = data["results"]
         self.assertEqual(len(rows), 4)
         for solver in ("z3", "cvc5"):
             faulty, weak = [row for row in rows if row["solver"] == solver]

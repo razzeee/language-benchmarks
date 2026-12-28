@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 import re
@@ -6,6 +5,8 @@ import subprocess
 import tempfile
 from itertools import product
 from pathlib import Path
+
+from workloads import digest
 
 FROZEN = Path(__file__).with_name("checks") / "quantified-v1.json"
 EXPECTED = {
@@ -121,10 +122,6 @@ def queries(raw, goal):
     }
 
 
-def digest(text):
-    return hashlib.sha256(text.encode()).hexdigest()
-
-
 def cases():
     solver = os.getenv("GILT_Z3", "z3")
     for goal, size, case in product(("array", "loop"), SIZES, EXPECTED):
@@ -133,7 +130,7 @@ def cases():
         start = text.index(expression)
         row = dict(
             goal=goal, size=size, case=case, span=[start, start + len(expression)],
-            source=text, source_sha256=digest(text),
+            source=text, source_sha256=digest(text.encode()),
         )
         if size == 4:
             count, failures = enumerate_small(goal, text)
@@ -154,7 +151,7 @@ def cases():
                         f"{goal} {size} {case} {kind}: expected {expected}, got {replay.stdout}"
                     )
             row["expected_" + kind] = expected
-            row[kind + "_sha256"] = digest(smt)
+            row[kind + "_sha256"] = digest(smt.encode())
             row[kind + "_smt"] = smt
         yield row
 

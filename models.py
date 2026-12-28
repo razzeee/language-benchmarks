@@ -1,12 +1,18 @@
-import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+from workloads import digest
+
 GILT = os.getenv("GILT", "gilt")
+SOLVERS = {
+    "z3": [os.getenv("GILT_Z3", "z3"), "-in", "-smt2"],
+    "cvc5": [os.getenv("GILT_TEST_CVC5", "cvc5"), "--lang=smt2", "--produce-models"],
+}
 CLAIM = "result == 0"
 
 
@@ -105,25 +111,28 @@ def classify(text, ask):
     return replay(text, model)
 
 
-def digest(text):
-    return hashlib.sha256(text.encode()).hexdigest()
+def identity(tool):
+    path = shutil.which(tool)
+    if not path:
+        return dict(reason="missing executable")
+    try:
+        return dict(sha256=digest(Path(path).read_bytes()))
+    except OSError as error:
+        return dict(reason=error.strerror)
 
 
 def compare():
-    solvers = {
-        "z3": [os.getenv("GILT_Z3", "z3"), "-in", "-smt2"],
-        "cvc5": [os.getenv("GILT_TEST_CVC5", "cvc5"), "--lang=smt2", "--produce-models"],
-    }
     for case in ("faulty", "weak"):
         text = source(case)
         try:
             inputs = queries(text)
             inputs["model"] = inputs["concrete"] + "(get-value (p0 p1 p2 p3))\n"
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
-            for solver in solvers:
-                yield dict(case=case, solver=solver, classification="incomplete", reason=str(error))
+            for solver in SOLVERS:
+                yield dict(case=case, solver=solver, source_sha256=digest(text.encode()),
+                           classification="incomplete", reason=str(error))
             continue
-        for solver, command in solvers.items():
+        for solver, command in SOLVERS.items():
             responses = {}
 
             def ask(stage):
@@ -138,13 +147,15 @@ def compare():
                 result = classify(text, ask)
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 result = dict(classification="incomplete", reason=str(error))
-            yield dict(case=case, solver=solver, source_sha256=digest(text),
-                       query_sha256={k: digest(inputs[k]) for k in responses},
+            yield dict(case=case, solver=solver, source_sha256=digest(text.encode()),
+                       query_sha256={k: digest(inputs[k].encode()) for k in responses},
                        responses=responses, **result)
 
 
 if __name__ == "__main__":
+    tools = {name: identity(command[0]) for name, command in SOLVERS.items()}
+    tools["gilt"] = identity(GILT)
     rows = list(compare())
-    print(json.dumps(dict(version=1, results=rows), indent=2))
+    print(json.dumps(dict(version=1, tools=tools, results=rows), indent=2))
     expected = {"faulty": "genuine-failure", "weak": "insufficient-contract"}
     raise SystemExit(any(row["classification"] != expected[row["case"]] for row in rows))

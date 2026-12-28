@@ -73,6 +73,10 @@ def receipt_suite(path):
 
 
 def coverage(data):
+    if digest(json.dumps(data["files"], sort_keys=True).encode()) != (
+        "9b10197baa605fe223a6ae7de216fefd566b461447b2455988d400b30a377516"
+    ):
+        raise ValueError("upstream file digest manifest changed")
     difference = data["suites"].keys() ^ GAPS.keys()
     if data["revision"] != REVISION or difference:
         raise ValueError(f"expected {REVISION}, suite differences: {sorted(difference)}")

@@ -4,6 +4,11 @@ Set `GILT_ROOT` to the absolute path of a gilt checkout and `GILT_SCAN` to
 the installed stage's `scan` executable. Record the checkout revision and
 `rustc --version` with the receipt.
 
+The [archived run](../results/scanner.json) used gilt revision
+`0f94224bedb75aec48e11223e1b1a6d2d2098010` for the Rust probe and
+`rustc 1.100.1 (20ddd0171 2026-11-25)`. The installed stage's `scan.gilt`
+matched that checkout byte for byte.
+
 ```sh
 export GILT_ROOT GILT_SCAN
 mkdir -p run

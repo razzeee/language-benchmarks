@@ -1067,7 +1067,7 @@ dialog pre {
 </main>
 <section id="studies" class="reports" aria-label="Comparative studies">
 <div class="native-filters"><label>Study<select id="study">
-<option>Quantified solver limits v1</option><option>Local CSV v1</option><option>Local CSV replay v1</option><option>Local 1BRC v1</option><option>Tagged calls v1</option><option>Correctness checks v1</option><option>Blood suite coverage</option>
+<option>Quantified solver limits v1</option><option>Local CSV v1</option><option>Local CSV replay v1</option><option>Local 1BRC v1</option><option>Local 1BRC reduced v1</option><option>Tagged calls v1</option><option>Tagged calls replay v1</option><option>Correctness checks v1</option><option>Blood suite coverage</option>
 </select></label><label>Show<select id="study-filter"></select></label></div>
 <article data-study="Quantified solver limits v1">
 <h2>Quantified solver limits v1</h2>
@@ -1080,14 +1080,14 @@ dialog pre {
 <table aria-label="Quantified solver limits v1"><thead><tr>
 <th scope="col">cvc5 arrays</th><th scope="col">Session</th><th scope="col">Solver</th><th scope="col">Queries</th><th scope="col">Expected answers</th><th scope="col">Other outcomes</th><th scope="col">First failing size</th>
 </tr></thead><tbody>
-<tr><td>default</td><td>fresh</td><td>z3</td><td>48</td><td>46</td><td>timeout: 2</td><td>1024</td></tr>
-<tr><td>default</td><td>fresh</td><td>cvc5</td><td>48</td><td>0</td><td>process_failure: 48</td><td>4</td></tr>
-<tr><td>default</td><td>paired</td><td>z3</td><td>48</td><td>28</td><td>session_lost: 10, timeout: 10</td><td>4</td></tr>
-<tr><td>default</td><td>paired</td><td>cvc5</td><td>48</td><td>0</td><td>process_failure: 24, session_lost: 24</td><td>4</td></tr>
-<tr><td>arrays-exp</td><td>fresh</td><td>z3</td><td>48</td><td>46</td><td>timeout: 2</td><td>1024</td></tr>
-<tr><td>arrays-exp</td><td>fresh</td><td>cvc5</td><td>48</td><td>35</td><td>timeout: 11, unknown: 2</td><td>1024</td></tr>
-<tr><td>arrays-exp</td><td>paired</td><td>z3</td><td>48</td><td>28</td><td>session_lost: 10, timeout: 10</td><td>4</td></tr>
-<tr><td>arrays-exp</td><td>paired</td><td>cvc5</td><td>48</td><td>33</td><td>session_lost: 6, timeout: 7, unknown: 2</td><td>1024</td></tr>
+<tr data-filter="default"><td>default</td><td>fresh</td><td>z3</td><td>48</td><td>46</td><td>timeout: 2</td><td>1024</td></tr>
+<tr data-filter="default"><td>default</td><td>fresh</td><td>cvc5</td><td>48</td><td>0</td><td>process_failure: 48</td><td>4</td></tr>
+<tr data-filter="default"><td>default</td><td>paired</td><td>z3</td><td>48</td><td>28</td><td>session_lost: 10, timeout: 10</td><td>4</td></tr>
+<tr data-filter="default"><td>default</td><td>paired</td><td>cvc5</td><td>48</td><td>0</td><td>process_failure: 24, session_lost: 24</td><td>4</td></tr>
+<tr data-filter="arrays-exp"><td>arrays-exp</td><td>fresh</td><td>z3</td><td>48</td><td>46</td><td>timeout: 2</td><td>1024</td></tr>
+<tr data-filter="arrays-exp"><td>arrays-exp</td><td>fresh</td><td>cvc5</td><td>48</td><td>35</td><td>timeout: 11, unknown: 2</td><td>1024</td></tr>
+<tr data-filter="arrays-exp"><td>arrays-exp</td><td>paired</td><td>z3</td><td>48</td><td>28</td><td>session_lost: 10, timeout: 10</td><td>4</td></tr>
+<tr data-filter="arrays-exp"><td>arrays-exp</td><td>paired</td><td>cvc5</td><td>48</td><td>33</td><td>session_lost: 6, timeout: 7, unknown: 2</td><td>1024</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Local CSV v1">
@@ -1101,21 +1101,22 @@ dialog pre {
 <table aria-label="Local CSV v1"><thead><tr>
 <th scope="col">Rows</th><th scope="col">Rounds</th><th scope="col">gilt median ms</th><th scope="col">Python median ms</th><th scope="col">Python / gilt</th><th scope="col">95% interval</th>
 </tr></thead><tbody>
-<tr><td>30000</td><td>10</td><td>3.147</td><td>37.641</td><td>12.166</td><td>11.184 to 12.846</td></tr>
+<tr data-filter="30000"><td>30000</td><td>10</td><td>3.147</td><td>37.641</td><td>12.166</td><td>11.184 to 12.846</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Local CSV replay v1">
 <h2>Local CSV replay v1</h2>
-<p>This repeat uses a different gilt binary. Each run has its own paired interval.</p>
+<p>Each run has its own paired interval.</p>
 <p>python3 csv_comparison.py csv-replay.json --copies 10000 --rounds 10</p>
 <p>Input SHA-256: 19621f1925888a85e824282fc9050bb98bae87bca6184723bad39e5a1aa1d17c.</p>
 <p>gilt: sha256:43ef6585ee6f03a00fb849709ba4fff61540e8236850e18e2ea0265aacd4cb46; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]</p>
+<p>This repeat uses a different gilt binary.</p>
 <p>Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood&#x27;s.</p>
 <div role="region" aria-label="Local CSV replay v1" tabindex="0">
 <table aria-label="Local CSV replay v1"><thead><tr>
 <th scope="col">Rows</th><th scope="col">Rounds</th><th scope="col">gilt median ms</th><th scope="col">Python median ms</th><th scope="col">Python / gilt</th><th scope="col">95% interval</th>
 </tr></thead><tbody>
-<tr><td>30000</td><td>10</td><td>3.299</td><td>36.915</td><td>11.411</td><td>10.245 to 12.637</td></tr>
+<tr data-filter="30000"><td>30000</td><td>10</td><td>3.299</td><td>36.915</td><td>11.411</td><td>10.245 to 12.637</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Local 1BRC v1">
@@ -1127,7 +1128,22 @@ dialog pre {
 <table aria-label="Local 1BRC v1"><thead><tr>
 <th scope="col">Evidence</th><th scope="col">Reason</th>
 </tr></thead><tbody>
-<tr><td>unavailable</td><td>skipped: row budget is 1000000</td></tr>
+<tr data-filter="unavailable"><td>unavailable</td><td>skipped: row budget is 1000000</td></tr>
+</tbody></table></div>
+</article>
+<article data-study="Local 1BRC reduced v1">
+<h2>Local 1BRC reduced v1</h2>
+<p>Check counts, extrema and rounded means for three stations on generated ASCII rows.</p>
+<p>Requested size: reduced. This receipt covers only that size.</p>
+<p>python3 station_comparison.py stations-reduced.json --rows 70000 --rounds 10</p>
+<p>Input SHA-256: c45d67f254904d9cc96d6c3b5dafec678a81a4c92bc9fd685beb47a3c299000b.</p>
+<p>gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]</p>
+<p>Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood&#x27;s.</p>
+<div role="region" aria-label="Local 1BRC reduced v1" tabindex="0">
+<table aria-label="Local 1BRC reduced v1"><thead><tr>
+<th scope="col">Rows</th><th scope="col">Rounds</th><th scope="col">gilt median ms</th><th scope="col">Python median ms</th><th scope="col">Python / gilt</th><th scope="col">95% interval</th>
+</tr></thead><tbody>
+<tr data-filter="70000"><td>70000</td><td>10</td><td>2.928</td><td>74.537</td><td>25.109</td><td>22.905 to 26.729</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Tagged calls v1">
@@ -1136,44 +1152,73 @@ dialog pre {
 <p>python3 tagged_calls.py tagged.json --repeats 128 --rounds 2</p>
 <p>Input SHA-256: 816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab.</p>
 <p>gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; gcc: gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3); node: v26.15.1</p>
-<p>Fewer than six rounds give no paired 95% interval.</p>
+<p>native: missing validation status.</p>
+<p>web: missing validation status.</p>
+<p>wasm: missing validation status.</p>
 <div role="region" aria-label="Tagged calls v1" tabindex="0">
 <table aria-label="Tagged calls v1"><thead><tr>
-<th scope="col">Route</th><th scope="col">Call</th><th scope="col">Calls</th><th scope="col">Rounds</th><th scope="col">Median batch ns</th><th scope="col">Median startup ns</th><th scope="col">Profile bytes</th>
+<th scope="col">Evidence</th><th scope="col">Reason</th>
 </tr></thead><tbody>
-<tr><td>native</td><td>scalar/immediate</td><td>1152</td><td>2</td><td>2150.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>native</td><td>scalar/escaping</td><td>1152</td><td>2</td><td>1505.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>native</td><td>option/immediate</td><td>1152</td><td>2</td><td>1500.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>native</td><td>option/escaping</td><td>1152</td><td>2</td><td>1865.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>native</td><td>result/immediate</td><td>1152</td><td>2</td><td>1915.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>native</td><td>result/escaping</td><td>1152</td><td>2</td><td>1905.0</td><td>704591.0</td><td>No native allocation counter</td></tr>
-<tr><td>web</td><td>scalar/immediate</td><td>1152</td><td>2</td><td>111770.0</td><td>33327946.0</td><td>440672</td></tr>
-<tr><td>web</td><td>scalar/escaping</td><td>1152</td><td>2</td><td>82845.0</td><td>33327946.0</td><td>440920</td></tr>
-<tr><td>web</td><td>option/immediate</td><td>1152</td><td>2</td><td>285941.0</td><td>33327946.0</td><td>522040</td></tr>
-<tr><td>web</td><td>option/escaping</td><td>1152</td><td>2</td><td>120230.5</td><td>33327946.0</td><td>351480</td></tr>
-<tr><td>web</td><td>result/immediate</td><td>1152</td><td>2</td><td>342485.5</td><td>33327946.0</td><td>478344</td></tr>
-<tr><td>web</td><td>result/escaping</td><td>1152</td><td>2</td><td>131020.5</td><td>33327946.0</td><td>345208</td></tr>
-<tr><td>wasm</td><td>scalar/immediate</td><td>1152</td><td>2</td><td>41035.0</td><td>36779528.5</td><td>334872</td></tr>
-<tr><td>wasm</td><td>scalar/escaping</td><td>1152</td><td>2</td><td>34470.0</td><td>36779528.5</td><td>334960</td></tr>
-<tr><td>wasm</td><td>option/immediate</td><td>1152</td><td>2</td><td>43040.0</td><td>36779528.5</td><td>335000</td></tr>
-<tr><td>wasm</td><td>option/escaping</td><td>1152</td><td>2</td><td>3693998.5</td><td>36779528.5</td><td>347656</td></tr>
-<tr><td>wasm</td><td>result/immediate</td><td>1152</td><td>2</td><td>43605.0</td><td>36779528.5</td><td>334872</td></tr>
-<tr><td>wasm</td><td>result/escaping</td><td>1152</td><td>2</td><td>3652753.0</td><td>36779528.5</td><td>359400</td></tr>
+<tr data-filter="unavailable"><td>unavailable</td><td>no validated calls</td></tr>
+</tbody></table></div>
+</article>
+<article data-study="Tagged calls replay v1">
+<h2>Tagged calls replay v1</h2>
+<p>Startup covers a separate process. Each V8 allocation profile includes host overhead.</p>
+<p>python3 tagged_calls.py tagged-replay.json --repeats 128 --rounds 6</p>
+<p>Input SHA-256: 816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab.</p>
+<p>gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; gcc: gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3); node: v26.15.1</p>
+<p>Ratios pair batches with the scalar call in the same round, route and use. Intervals for the median assume independent rounds.</p>
+<div role="region" aria-label="Tagged calls replay v1" tabindex="0">
+<table aria-label="Tagged calls replay v1"><thead><tr>
+<th scope="col">Route</th><th scope="col">Call</th><th scope="col">Calls</th><th scope="col">Rounds</th><th scope="col">Median batch ns</th><th scope="col">Batch / scalar</th><th scope="col">95% interval</th><th scope="col">Median startup ns</th><th scope="col">Profile bytes</th>
+</tr></thead><tbody>
+<tr data-filter="native"><td>native</td><td>scalar/immediate</td><td>1152</td><td>6</td><td>1505.0</td><td></td><td></td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="native"><td>native</td><td>scalar/escaping</td><td>1152</td><td>6</td><td>1455.0</td><td></td><td></td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="native"><td>native</td><td>option/immediate</td><td>1152</td><td>6</td><td>1500.0</td><td>1.000</td><td>0.877 to 1.079</td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="native"><td>native</td><td>option/escaping</td><td>1152</td><td>6</td><td>1500.0</td><td>1.007</td><td>0.807 to 1.095</td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="native"><td>native</td><td>result/immediate</td><td>1152</td><td>6</td><td>1510.0</td><td>1.004</td><td>0.877 to 1.140</td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="native"><td>native</td><td>result/escaping</td><td>1152</td><td>6</td><td>1710.0</td><td>1.225</td><td>1.066 to 1.299</td><td>720271.5</td><td>No native allocation counter</td></tr>
+<tr data-filter="web"><td>web</td><td>scalar/immediate</td><td>1152</td><td>6</td><td>114710.5</td><td></td><td></td><td>30516086.0</td><td>440560</td></tr>
+<tr data-filter="web"><td>web</td><td>scalar/escaping</td><td>1152</td><td>6</td><td>159235.5</td><td></td><td></td><td>30516086.0</td><td>440920</td></tr>
+<tr data-filter="web"><td>web</td><td>option/immediate</td><td>1152</td><td>6</td><td>235386.0</td><td>2.127</td><td>1.700 to 2.585</td><td>30516086.0</td><td>515176</td></tr>
+<tr data-filter="web"><td>web</td><td>option/escaping</td><td>1152</td><td>6</td><td>91765.0</td><td>0.541</td><td>0.486 to 1.558</td><td>30516086.0</td><td>346072</td></tr>
+<tr data-filter="web"><td>web</td><td>result/immediate</td><td>1152</td><td>6</td><td>232616.0</td><td>2.015</td><td>1.835 to 2.405</td><td>30516086.0</td><td>442512</td></tr>
+<tr data-filter="web"><td>web</td><td>result/escaping</td><td>1152</td><td>6</td><td>96720.0</td><td>0.587</td><td>0.517 to 1.447</td><td>30516086.0</td><td>338920</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>scalar/immediate</td><td>1152</td><td>6</td><td>41680.5</td><td></td><td></td><td>30871317.0</td><td>335000</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>scalar/escaping</td><td>1152</td><td>6</td><td>33295.0</td><td></td><td></td><td>30871317.0</td><td>334944</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>option/immediate</td><td>1152</td><td>6</td><td>39105.0</td><td>0.959</td><td>0.508 to 1.134</td><td>30871317.0</td><td>334872</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>option/escaping</td><td>1152</td><td>6</td><td>3754023.5</td><td>111.492</td><td>85.191 to 120.488</td><td>30871317.0</td><td>378848</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>result/immediate</td><td>1152</td><td>6</td><td>48225.5</td><td>1.091</td><td>0.805 to 1.331</td><td>30871317.0</td><td>334872</td></tr>
+<tr data-filter="wasm"><td>wasm</td><td>result/escaping</td><td>1152</td><td>6</td><td>3728098.0</td><td>113.514</td><td>86.483 to 118.416</td><td>30871317.0</td><td>359000</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Correctness checks v1">
 <h2>Correctness checks v1</h2>
+<p>Model replay z3 SHA-256: e583c4186a45e72411fa2cb2048401eed03f0f8e5f24694676a8f6271a50b765.</p>
+<p>Model replay cvc5 SHA-256: f8ddc08a292b0d21ff0ec68371c742c14abe09df3a118ba913ec7e47459b602c.</p>
+<p>Model replay gilt SHA-256: 2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa.</p>
+<p>Scanner installed SHA-256: b15042ca8d4b730c097f63fb0d518c8c0b51de7a50d3ac8b957c06aaacb0f483.</p>
+<p>Scanner rust SHA-256: 76b6f0edf0a4d9297417a959c98e5b59e86fc96925b4a51c0f0db8fccdd16088.</p>
 <p>The maintenance protocols specify deterministic scorer checks. They give no estimate of agent success. No rehearsal results are archived here.</p>
 <p>Synthetic counters give no measured joules. Only search and JSON runs with package readings can report energy.</p>
 <div role="region" aria-label="Correctness checks v1" tabindex="0">
 <table aria-label="Correctness checks v1"><thead><tr>
 <th scope="col">Study</th><th scope="col">Evidence</th><th scope="col">Source SHA-256 or scope</th><th scope="col">Command</th>
 </tr></thead><tbody>
-<tr><td>Model replay</td><td>unavailable</td><td>No models.json receipt</td><td>python3 models.py</td></tr>
-<tr><td>Scanner</td><td>unavailable</td><td>No scanner.json receipt</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
-<tr><td>Contract migration</td><td>controls only</td><td>Inclusive deadlines and partial repairs</td><td>python3 -m unittest test_contract_migration</td></tr>
-<tr><td>Stale result</td><td>controls only</td><td>Old and cancelled callbacks</td><td>python3 -m unittest test_stale_result</td></tr>
-<tr><td>Package energy</td><td>synthetic controls</td><td>Wrap, denied access and ambiguous intervals</td><td>python3 -m unittest test_suite.Benchmarks.test_energy_interval test_suite.Benchmarks.test_paired_energy</td></tr>
+<tr data-filter="Model replay: z3 faulty"><td>Model replay: z3 faulty</td><td>genuine-failure</td><td>55c0a0a5090937a7e1ebcc451d460ab5b02907deae7d1e045d4b17e0d01488c6</td><td>python3 models.py</td></tr>
+<tr data-filter="Model replay: cvc5 faulty"><td>Model replay: cvc5 faulty</td><td>genuine-failure</td><td>55c0a0a5090937a7e1ebcc451d460ab5b02907deae7d1e045d4b17e0d01488c6</td><td>python3 models.py</td></tr>
+<tr data-filter="Model replay: z3 weak"><td>Model replay: z3 weak</td><td>insufficient-contract</td><td>fd35215b1382735a9efe4633e9b0bed6c28cec72ab0ced0a041dbdf63df485ea</td><td>python3 models.py</td></tr>
+<tr data-filter="Model replay: cvc5 weak"><td>Model replay: cvc5 weak</td><td>insufficient-contract</td><td>fd35215b1382735a9efe4633e9b0bed6c28cec72ab0ced0a041dbdf63df485ea</td><td>python3 models.py</td></tr>
+<tr data-filter="Scanner: pure comment"><td>Scanner: pure comment</td><td>pass</td><td>2eabeef1798d241c3e3494482f1e3c7e23a406b8009b508e12a584e7ad21f2ea</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Scanner: pure unicode"><td>Scanner: pure unicode</td><td>pass</td><td>93a4631dd15ea6a6f19e00037be028412e9718db925abafe4dccbb68cfe765b1</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Scanner: web conditional"><td>Scanner: web conditional</td><td>pass</td><td>9b2d9ad231bdc9dae73e43c5374aa9944ed727b857e6bf3b5749aa1e126dc345</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Scanner: web suffix"><td>Scanner: web suffix</td><td>pass</td><td>bfa9ab977fe8fcc0e84e5529debfb116484b9daf6296deb2ce4c3affab023f39</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Scanner: runtime quoted"><td>Scanner: runtime quoted</td><td>pass</td><td>b80e0066870cae94645ffaf0212bc947f4b705ce16ce344f82719fe67e4b46dd</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Scanner: runtime unterminated"><td>Scanner: runtime unterminated</td><td>pass</td><td>36aea43e7f23643a19f23646f8a45a6a03cbc803d1cd50c8bd1ca52432bd08e1</td><td>python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST</td></tr>
+<tr data-filter="Contract migration"><td>Contract migration</td><td>controls only</td><td>Inclusive deadlines and partial repairs</td><td>python3 -m unittest test_contract_migration</td></tr>
+<tr data-filter="Stale result"><td>Stale result</td><td>controls only</td><td>Old and cancelled callbacks</td><td>python3 -m unittest test_stale_result</td></tr>
+<tr data-filter="Package energy"><td>Package energy</td><td>synthetic controls</td><td>Wrap, denied access and ambiguous intervals</td><td>python3 -m unittest test_suite.Benchmarks.test_energy_interval test_suite.Benchmarks.test_paired_energy</td></tr>
 </tbody></table></div>
 </article>
 <article data-study="Blood suite coverage">
@@ -1183,48 +1228,48 @@ dialog pre {
 <table aria-label="Blood suite coverage"><thead><tr>
 <th scope="col">Suite</th><th scope="col">Runner</th><th scope="col">Local parity</th><th scope="col">Upstream files</th><th scope="col">Documents</th><th scope="col">Unchecked</th><th scope="col">Failed</th><th scope="col">Noisy</th><th scope="col">Disqualified</th><th scope="col">Difference or next step</th>
 </tr></thead><tbody>
-<tr><td>1brc</td><td>yes</td><td>none</td><td>3</td><td>12</td><td>2</td><td>0</td><td>45</td><td>0</td><td>The reduced fixture uses three stations. Match Blood&#x27;s key distribution and row count.</td></tr>
-<tr><td>blood-test</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match test discovery, assertions and process startup.</td></tr>
-<tr><td>bob-3d</td><td>no</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Freeze the scene and compare rendered frames.</td></tr>
-<tr><td>brotli</td><td>yes</td><td>none</td><td>1</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Compare decoded bytes on the same compressed corpus.</td></tr>
-<tr><td>bsqlite</td><td>yes</td><td>none</td><td>4</td><td>129</td><td>0</td><td>0</td><td>219</td><td>0</td><td>Replay the same transactions and compare query results.</td></tr>
-<tr><td>bvr41</td><td>yes</td><td>none</td><td>2</td><td>90</td><td>0</td><td>0</td><td>256</td><td>0</td><td>Map the 41 rival cases to independent expected outputs.</td></tr>
-<tr><td>clbg-kernels</td><td>no</td><td>Fannkuch N=10</td><td>36</td><td>36</td><td>0</td><td>0</td><td>66</td><td>0</td><td>Only Fannkuch N=10 has a local adapter. Check the other kernels.</td></tr>
-<tr><td>cli-suite</td><td>yes</td><td>6 searches</td><td>4</td><td>34</td><td>2</td><td>0</td><td>59</td><td>0</td><td>Search covers selected commands. The compiler snapshot differs. Match the remaining tools.</td></tr>
-<tr><td>compile-scale</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Split uses different file chains and edits. Replay the upstream project sizes.</td></tr>
-<tr><td>compile-time</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match build steps and cache state across compilers.</td></tr>
-<tr><td>csv</td><td>yes</td><td>none</td><td>2</td><td>44</td><td>0</td><td>0</td><td>273</td><td>0</td><td>The local fixture compares gilt and Python. Match Blood&#x27;s quoting and rejection rules.</td></tr>
-<tr><td>float-url</td><td>no</td><td>none</td><td>9</td><td>29</td><td>0</td><td>0</td><td>93</td><td>0</td><td>Compare float bits and parsed URL components.</td></tr>
-<tr><td>grep</td><td>yes</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>The CLI subset omits the full Linux and OpenSubtitles search corpus.</td></tr>
-<tr><td>http</td><td>yes</td><td>none</td><td>3</td><td>2</td><td>0</td><td>0</td><td>6</td><td>0</td><td>Match request payloads and validate response bodies.</td></tr>
-<tr><td>http-c10k</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Reproduce the concurrency barrier and count completed requests.</td></tr>
-<tr><td>image</td><td>yes</td><td>none</td><td>3</td><td>27</td><td>0</td><td>0</td><td>24</td><td>0</td><td>Check decoded pixels per codec.</td></tr>
-<tr><td>json</td><td>yes</td><td>traversal</td><td>5</td><td>76</td><td>0</td><td>0</td><td>333</td><td>0</td><td>Local checks cover event traversal only. Check DOM and typed decoding separately.</td></tr>
-<tr><td>lossless</td><td>yes</td><td>none</td><td>1</td><td>30</td><td>0</td><td>0</td><td>38</td><td>0</td><td>Compare decoded audio samples and video frames.</td></tr>
-<tr><td>lz4</td><td>yes</td><td>none</td><td>3</td><td>15</td><td>0</td><td>0</td><td>5</td><td>0</td><td>Check block and frame round trips separately.</td></tr>
-<tr><td>markdown</td><td>yes</td><td>none</td><td>3</td><td>28</td><td>21</td><td>0</td><td>140</td><td>0</td><td>Compare rendered output under the same extension rules.</td></tr>
-<tr><td>ninja</td><td>no</td><td>none</td><td>3</td><td>6</td><td>3</td><td>0</td><td>18</td><td>0</td><td>Match build graphs and verify rebuilt targets.</td></tr>
-<tr><td>order-book</td><td>no</td><td>none</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Replay orders and compare fills and remaining depth.</td></tr>
-<tr><td>parquet</td><td>no</td><td>none</td><td>3</td><td>18</td><td>0</td><td>0</td><td>88</td><td>0</td><td>Verify projected values and nulls by column.</td></tr>
-<tr><td>pdf-toolkit</td><td>no</td><td>none</td><td>3</td><td>24</td><td>18</td><td>0</td><td>55</td><td>0</td><td>Check page counts and extracted text.</td></tr>
-<tr><td>proto</td><td>yes</td><td>none</td><td>3</td><td>21</td><td>0</td><td>0</td><td>90</td><td>0</td><td>Compare wire bytes and decoded messages.</td></tr>
-<tr><td>ray-tracer</td><td>no</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Render the same stairs scene and check pixels.</td></tr>
-<tr><td>regex</td><td>yes</td><td>none</td><td>5</td><td>220</td><td>0</td><td>0</td><td>261</td><td>0</td><td>CLI search uses different tools. Compare engine match offsets.</td></tr>
-<tr><td>related-post-gen</td><td>no</td><td>none</td><td>6</td><td>6</td><td>6</td><td>0</td><td>58</td><td>0</td><td>Match corpus size and tie breaking for related posts.</td></tr>
-<tr><td>scheduler</td><td>yes</td><td>none</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match task limits and count completed tasks.</td></tr>
-<tr><td>smhasher3-hash</td><td>no</td><td>none</td><td>15</td><td>24</td><td>0</td><td>0</td><td>24</td><td>0</td><td>Check hash vectors at each message size.</td></tr>
-<tr><td>svg-render</td><td>no</td><td>none</td><td>3</td><td>12</td><td>12</td><td>0</td><td>39</td><td>0</td><td>Compare raster output at fixed dimensions.</td></tr>
-<tr><td>temporal-mini</td><td>no</td><td>none</td><td>3</td><td>18</td><td>3</td><td>0</td><td>39</td><td>0</td><td>Replay workflow histories and check final states.</td></tr>
-<tr><td>toml</td><td>yes</td><td>none</td><td>3</td><td>26</td><td>0</td><td>0</td><td>153</td><td>0</td><td>Check parsed values and comment preservation.</td></tr>
-<tr><td>tree-sitter</td><td>yes</td><td>none</td><td>6</td><td>30</td><td>0</td><td>0</td><td>121</td><td>0</td><td>Compare fresh trees and trees after identical edits.</td></tr>
-<tr><td>wasm</td><td>yes</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Published sizes omit runtime checks. Validate both engines.</td></tr>
-<tr><td>wasm-opt</td><td>no</td><td>none</td><td>3</td><td>30</td><td>20</td><td>0</td><td>94</td><td>0</td><td>Check module behavior before and after optimization.</td></tr>
-<tr><td>wireguard</td><td>no</td><td>none</td><td>3</td><td>3</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Verify packet round trips on matched payloads.</td></tr>
-<tr><td>workflows-10k</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Check retries and committed results per workflow.</td></tr>
-<tr><td>yaml</td><td>yes</td><td>none</td><td>1</td><td>5</td><td>0</td><td>0</td><td>10</td><td>0</td><td>Match parser schemas and compare decoded values.</td></tr>
-<tr><td>zlib</td><td>yes</td><td>none</td><td>4</td><td>15</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Match compression levels and check decompressed bytes.</td></tr>
-<tr><td>zoekt</td><td>no</td><td>none</td><td>3</td><td>15</td><td>3</td><td>0</td><td>35</td><td>0</td><td>Build the same index and compare search hits.</td></tr>
-<tr><td>zstd</td><td>yes</td><td>none</td><td>1</td><td>4</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Match compression settings and verify round trips.</td></tr>
+<tr data-filter="No local parity"><td>1brc</td><td>yes</td><td>none</td><td>3</td><td>12</td><td>2</td><td>0</td><td>45</td><td>0</td><td>The reduced fixture uses three stations. Match Blood&#x27;s key distribution and row count.</td></tr>
+<tr data-filter="No local parity"><td>blood-test</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match test discovery, assertions and process startup.</td></tr>
+<tr data-filter="No local parity"><td>bob-3d</td><td>no</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Freeze the scene and compare rendered frames.</td></tr>
+<tr data-filter="No local parity"><td>brotli</td><td>yes</td><td>none</td><td>1</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Compare decoded bytes on the same compressed corpus.</td></tr>
+<tr data-filter="No local parity"><td>bsqlite</td><td>yes</td><td>none</td><td>4</td><td>129</td><td>0</td><td>0</td><td>219</td><td>0</td><td>Replay the same transactions and compare query results.</td></tr>
+<tr data-filter="No local parity"><td>bvr41</td><td>yes</td><td>none</td><td>2</td><td>90</td><td>0</td><td>0</td><td>256</td><td>0</td><td>Map the 41 rival cases to independent expected outputs.</td></tr>
+<tr data-filter="Local parity"><td>clbg-kernels</td><td>no</td><td>Fannkuch N=10</td><td>36</td><td>36</td><td>0</td><td>0</td><td>66</td><td>0</td><td>Only Fannkuch N=10 has a local adapter. Check the other kernels.</td></tr>
+<tr data-filter="Local parity"><td>cli-suite</td><td>yes</td><td>6 searches</td><td>4</td><td>34</td><td>2</td><td>0</td><td>59</td><td>0</td><td>Search covers selected commands. The compiler snapshot differs. Match the remaining tools.</td></tr>
+<tr data-filter="No local parity"><td>compile-scale</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Split uses different file chains and edits. Replay the upstream project sizes.</td></tr>
+<tr data-filter="No local parity"><td>compile-time</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match build steps and cache state across compilers.</td></tr>
+<tr data-filter="No local parity"><td>csv</td><td>yes</td><td>none</td><td>2</td><td>44</td><td>0</td><td>0</td><td>273</td><td>0</td><td>The local fixture compares gilt and Python. Match Blood&#x27;s quoting and rejection rules.</td></tr>
+<tr data-filter="No local parity"><td>float-url</td><td>no</td><td>none</td><td>9</td><td>29</td><td>0</td><td>0</td><td>93</td><td>0</td><td>Compare float bits and parsed URL components.</td></tr>
+<tr data-filter="No local parity"><td>grep</td><td>yes</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>The CLI subset omits the full Linux and OpenSubtitles search corpus.</td></tr>
+<tr data-filter="No local parity"><td>http</td><td>yes</td><td>none</td><td>3</td><td>2</td><td>0</td><td>0</td><td>6</td><td>0</td><td>Match request payloads and validate response bodies.</td></tr>
+<tr data-filter="No local parity"><td>http-c10k</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Reproduce the concurrency barrier and count completed requests.</td></tr>
+<tr data-filter="No local parity"><td>image</td><td>yes</td><td>none</td><td>3</td><td>27</td><td>0</td><td>0</td><td>24</td><td>0</td><td>Check decoded pixels per codec.</td></tr>
+<tr data-filter="Local parity"><td>json</td><td>yes</td><td>traversal</td><td>5</td><td>76</td><td>0</td><td>0</td><td>333</td><td>0</td><td>Local checks cover event traversal only. Check DOM and typed decoding separately.</td></tr>
+<tr data-filter="No local parity"><td>lossless</td><td>yes</td><td>none</td><td>1</td><td>30</td><td>0</td><td>0</td><td>38</td><td>0</td><td>Compare decoded audio samples and video frames.</td></tr>
+<tr data-filter="No local parity"><td>lz4</td><td>yes</td><td>none</td><td>3</td><td>15</td><td>0</td><td>0</td><td>5</td><td>0</td><td>Check block and frame round trips separately.</td></tr>
+<tr data-filter="No local parity"><td>markdown</td><td>yes</td><td>none</td><td>3</td><td>28</td><td>21</td><td>0</td><td>140</td><td>0</td><td>Compare rendered output under the same extension rules.</td></tr>
+<tr data-filter="No local parity"><td>ninja</td><td>no</td><td>none</td><td>3</td><td>6</td><td>3</td><td>0</td><td>18</td><td>0</td><td>Match build graphs and verify rebuilt targets.</td></tr>
+<tr data-filter="No local parity"><td>order-book</td><td>no</td><td>none</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Replay orders and compare fills and remaining depth.</td></tr>
+<tr data-filter="No local parity"><td>parquet</td><td>no</td><td>none</td><td>3</td><td>18</td><td>0</td><td>0</td><td>88</td><td>0</td><td>Verify projected values and nulls by column.</td></tr>
+<tr data-filter="No local parity"><td>pdf-toolkit</td><td>no</td><td>none</td><td>3</td><td>24</td><td>18</td><td>0</td><td>55</td><td>0</td><td>Check page counts and extracted text.</td></tr>
+<tr data-filter="No local parity"><td>proto</td><td>yes</td><td>none</td><td>3</td><td>21</td><td>0</td><td>0</td><td>90</td><td>0</td><td>Compare wire bytes and decoded messages.</td></tr>
+<tr data-filter="No local parity"><td>ray-tracer</td><td>no</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Render the same stairs scene and check pixels.</td></tr>
+<tr data-filter="No local parity"><td>regex</td><td>yes</td><td>none</td><td>5</td><td>220</td><td>0</td><td>0</td><td>261</td><td>0</td><td>CLI search uses different tools. Compare engine match offsets.</td></tr>
+<tr data-filter="No local parity"><td>related-post-gen</td><td>no</td><td>none</td><td>6</td><td>6</td><td>6</td><td>0</td><td>58</td><td>0</td><td>Match corpus size and tie breaking for related posts.</td></tr>
+<tr data-filter="No local parity"><td>scheduler</td><td>yes</td><td>none</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Match task limits and count completed tasks.</td></tr>
+<tr data-filter="No local parity"><td>smhasher3-hash</td><td>no</td><td>none</td><td>15</td><td>24</td><td>0</td><td>0</td><td>24</td><td>0</td><td>Check hash vectors at each message size.</td></tr>
+<tr data-filter="No local parity"><td>svg-render</td><td>no</td><td>none</td><td>3</td><td>12</td><td>12</td><td>0</td><td>39</td><td>0</td><td>Compare raster output at fixed dimensions.</td></tr>
+<tr data-filter="No local parity"><td>temporal-mini</td><td>no</td><td>none</td><td>3</td><td>18</td><td>3</td><td>0</td><td>39</td><td>0</td><td>Replay workflow histories and check final states.</td></tr>
+<tr data-filter="No local parity"><td>toml</td><td>yes</td><td>none</td><td>3</td><td>26</td><td>0</td><td>0</td><td>153</td><td>0</td><td>Check parsed values and comment preservation.</td></tr>
+<tr data-filter="No local parity"><td>tree-sitter</td><td>yes</td><td>none</td><td>6</td><td>30</td><td>0</td><td>0</td><td>121</td><td>0</td><td>Compare fresh trees and trees after identical edits.</td></tr>
+<tr data-filter="No local parity"><td>wasm</td><td>yes</td><td>none</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Published sizes omit runtime checks. Validate both engines.</td></tr>
+<tr data-filter="No local parity"><td>wasm-opt</td><td>no</td><td>none</td><td>3</td><td>30</td><td>20</td><td>0</td><td>94</td><td>0</td><td>Check module behavior before and after optimization.</td></tr>
+<tr data-filter="No local parity"><td>wireguard</td><td>no</td><td>none</td><td>3</td><td>3</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Verify packet round trips on matched payloads.</td></tr>
+<tr data-filter="No local parity"><td>workflows-10k</td><td>yes</td><td>none</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Check retries and committed results per workflow.</td></tr>
+<tr data-filter="No local parity"><td>yaml</td><td>yes</td><td>none</td><td>1</td><td>5</td><td>0</td><td>0</td><td>10</td><td>0</td><td>Match parser schemas and compare decoded values.</td></tr>
+<tr data-filter="No local parity"><td>zlib</td><td>yes</td><td>none</td><td>4</td><td>15</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Match compression levels and check decompressed bytes.</td></tr>
+<tr data-filter="No local parity"><td>zoekt</td><td>no</td><td>none</td><td>3</td><td>15</td><td>3</td><td>0</td><td>35</td><td>0</td><td>Build the same index and compare search hits.</td></tr>
+<tr data-filter="No local parity"><td>zstd</td><td>yes</td><td>none</td><td>1</td><td>4</td><td>0</td><td>0</td><td>3</td><td>0</td><td>Match compression settings and verify round trips.</td></tr>
 </tbody></table></div>
 </article>
 <a href="#">Back to Split</a></section>
@@ -2336,11 +2381,8 @@ function filterStudies() {
   for (const article of document.querySelectorAll("[data-study]")) {
     article.hidden = article.dataset.study !== $("study").value;
     if (article.hidden) continue;
-    const coverage = article.querySelector("th").textContent === "Suite";
     const rows = [...article.querySelectorAll("tbody tr")];
-    const key = row => coverage
-      ? row.cells[2].textContent === "none" ? "No local parity" : "Local parity"
-      : row.cells[0].textContent;
+    const key = row => row.dataset.filter;
     if (this !== $("study-filter")) {
       const keys = [...new Set(rows.map(key))];
       options($("study-filter"), [["", "All rows"], ...keys.map(k => [k, k])]);

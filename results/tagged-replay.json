@@ -1,0 +1,450 @@
+{
+  "task": "tagged-calls-v1",
+  "tier": "exploratory",
+  "rounds": 6,
+  "repeats": 128,
+  "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+  "routes": {
+    "native": {
+      "status": "matched",
+      "startup_ns": [
+        726021,
+        753472,
+        1132112,
+        714522,
+        548161,
+        656701
+      ],
+      "rows": {
+        "scalar/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            1730,
+            1370,
+            1710,
+            1400,
+            1500,
+            1510
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        },
+        "scalar/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            1710,
+            1370,
+            1370,
+            1520,
+            1410,
+            1500
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        },
+        "option/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            1730,
+            1380,
+            1500,
+            1510,
+            1500,
+            1500
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        },
+        "option/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            1380,
+            1370,
+            1500,
+            1500,
+            1510,
+            1520
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "e23056924a7f7130e0b118db758d52b72e5ef7975e66e54db6a66d8fee54e72a",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        },
+        "result/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            1540,
+            1380,
+            1500,
+            1510,
+            1710,
+            1510
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        },
+        "result/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            2160,
+            1640,
+            1780,
+            1620,
+            1630,
+            1880
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "919450889f751b456788c46ecfa6e01d2560eafafc662dab70d29a5ec9e109b9",
+          "status": "matched",
+          "allocation": {
+            "status": "unavailable",
+            "reason": "No native allocation counter",
+            "bytes": null
+          }
+        }
+      }
+    },
+    "web": {
+      "status": "matched",
+      "startup_ns": [
+        28811343,
+        31816148,
+        39060805,
+        31198217,
+        29073613,
+        29833955
+      ],
+      "rows": {
+        "scalar/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            107810,
+            120671,
+            114800,
+            114621,
+            106590,
+            121331
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 440560,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "scalar/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            157880,
+            193141,
+            196560,
+            160591,
+            156110,
+            63710
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 440920,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "option/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            210490,
+            311971,
+            243121,
+            285760,
+            227651,
+            206311
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 515176,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "option/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            82280,
+            93920,
+            102861,
+            89610,
+            88310,
+            99290
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "e23056924a7f7130e0b118db758d52b72e5ef7975e66e54db6a66d8fee54e72a",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 346072,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "result/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            259280,
+            221430,
+            227941,
+            234351,
+            250940,
+            230881
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 442512,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "result/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            90800,
+            99810,
+            105210,
+            131851,
+            93630,
+            92211
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "919450889f751b456788c46ecfa6e01d2560eafafc662dab70d29a5ec9e109b9",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 338920,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        }
+      }
+    },
+    "wasm": {
+      "status": "matched",
+      "startup_ns": [
+        28843642,
+        30996907,
+        28713242,
+        30745727,
+        38765214,
+        63138116
+      ],
+      "rows": {
+        "scalar/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            44480,
+            36090,
+            34580,
+            53430,
+            74961,
+            38881
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 335000,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "scalar/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            31481,
+            31200,
+            34910,
+            44220,
+            31680,
+            36260
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 334944,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "option/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            40690,
+            37410,
+            39200,
+            39310,
+            38050,
+            39010
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 334872,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "option/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            3623448,
+            3588057,
+            3769628,
+            3767149,
+            3817068,
+            3740898
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "e23056924a7f7130e0b118db758d52b72e5ef7975e66e54db6a66d8fee54e72a",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 378848,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "result/immediate": {
+          "calls": 1152,
+          "steady_ns": [
+            48631,
+            39260,
+            46030,
+            47820,
+            60310,
+            49521
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "4d0eef3f5d3314efaa7fae4944c83d0b3c872a6f6d81122de3f080c369c2a853",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 334872,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        },
+        "result/escaping": {
+          "calls": 1152,
+          "steady_ns": [
+            3727858,
+            3673259,
+            3817048,
+            3824269,
+            3728338,
+            3649018
+          ],
+          "input_sha256": "816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab",
+          "output_sha256": "919450889f751b456788c46ecfa6e01d2560eafafc662dab70d29a5ec9e109b9",
+          "status": "matched",
+          "allocation": {
+            "status": "measured",
+            "bytes": 359000,
+            "counter": "V8 total_allocated_bytes",
+            "samples": 1
+          }
+        }
+      }
+    }
+  },
+  "startup_order": [
+    [
+      "native",
+      "web",
+      "wasm"
+    ],
+    [
+      "wasm",
+      "web",
+      "native"
+    ],
+    [
+      "native",
+      "web",
+      "wasm"
+    ],
+    [
+      "wasm",
+      "web",
+      "native"
+    ],
+    [
+      "native",
+      "web",
+      "wasm"
+    ],
+    [
+      "wasm",
+      "web",
+      "native"
+    ]
+  ],
+  "tools": {
+    "gilt": "sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa",
+    "gcc": [
+      "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+      "Copyright (C) 2026 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO"
+    ],
+    "node": [
+      "v26.15.1"
+    ]
+  },
+  "sources": {
+    "tagged.gilt": "f1b41ccd8c3f723e7a0b3619ccee1ea7a1aced9bbb73a9af6adaebfd46ba2615",
+    "tagged.c": "f259f7fffd6a177d074c4ae837f9817aabd98ca977b432a5d68b31fae66f5184",
+    "tagged.mjs": "ea6a209148ae2f0ce4e3c11662dbae7b13592b2656ca2b043d24265dcfa92ce8"
+  }
+}

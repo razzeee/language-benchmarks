@@ -1,6 +1,10 @@
+import json
 import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import tagged_calls as calls
 
@@ -8,14 +12,25 @@ import tagged_calls as calls
 class TaggedCalls(unittest.TestCase):
     @unittest.skipUnless(all(map(shutil.which, ("gilt", "gcc", "node"))), "needs gilt, gcc and Node")
     def test_compiled_routes(self):
-        report = calls.benchmark(1, 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tagged.json"
+            command = [sys.executable, calls.__file__, path, "--rounds", "2", "--repeats", "2"]
+            subprocess.run(command, check=True)
+            report = json.loads(path.read_text())
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertEqual(json.loads(path.read_text()), report)
+        self.assertEqual(report["startup_order"], [["native", "web", "wasm"], ["wasm", "web", "native"]])
         self.assertEqual(set(report["routes"]), {"native", "web", "wasm"})
         for name, route in report["routes"].items():
-            self.assertEqual(len(route["startup_ns"]), 1)
+            self.assertEqual(route["status"], "matched")
+            self.assertEqual(len(route["startup_ns"]), 2)
             self.assertEqual(len(route["rows"]), 6)
             for row in route["rows"].values():
+                self.assertEqual(row["status"], "matched")
+                self.assertEqual(row["input_sha256"], report["input_sha256"])
+                self.assertRegex(row["output_sha256"], "^[a-f0-9]{64}$")
                 self.assertEqual(row["calls"], 18)
-                self.assertEqual(len(row["steady_ns"]), 1)
+                self.assertEqual(len(row["steady_ns"]), 2)
                 profile = row["allocation"]
                 if name == "native" or profile["status"] == "unavailable":
                     self.assertEqual(profile["status"], "unavailable")

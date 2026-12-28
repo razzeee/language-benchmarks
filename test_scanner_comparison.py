@@ -11,6 +11,20 @@ import scanner_comparison as scanner
 
 
 class ScannerComparison(unittest.TestCase):
+    def test_missing_scanner_preserves_other_observations_and_prior_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "scanner.json"
+            command = [sys.executable, scanner.__file__, output,
+                       "--installed", Path(directory) / "missing", "--rust", "/bin/true"]
+            self.assertEqual(subprocess.run(command).returncode, 1)
+            data = json.loads(output.read_text())
+            self.assertTrue(data["tools"]["installed"]["reason"])
+            self.assertEqual(data["cases"][0]["installed"]["status"], "failed")
+            self.assertEqual(data["cases"][0]["rust"]["events"], [])
+            command[-1] = "/bin/false"
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertEqual(json.loads(output.read_text()), data)
+
     @unittest.skipUnless(os.getenv("GILT_SCAN") and os.getenv("RUST_SCAN"),
                          "requires installed and Rust scanners")
     def test_scanners_match_the_frozen_events(self):
