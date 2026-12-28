@@ -1,0 +1,5 @@
+fn cancel(now: u8, deadline: u8, shipped: bool) -> bool
+    ensures (result == ((now > deadline) && (shipped == false)));
+{
+    ((now == deadline) || !open_window(now, deadline)) && !shipped
+}

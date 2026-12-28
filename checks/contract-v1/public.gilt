@@ -1,0 +1,11 @@
+test deadline_included {
+    open_window(12, 12)
+}
+
+test paid_before_deadline {
+    dispatch(11, 12, true)
+}
+
+test unshipped_after_deadline {
+    cancel(13, 12, false)
+}

@@ -1,0 +1,5 @@
+fn open_window(now: u8, deadline: u8) -> bool
+    ensures (result == (now <= deadline));
+{
+    now < deadline
+}
