@@ -1,0 +1,5 @@
+[
+  {"file":"window.gilt"},
+  {"file":"dispatch.gilt","imports":[0]},
+  {"file":"cancel.gilt","imports":[0]}
+]

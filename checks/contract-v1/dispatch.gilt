@@ -1,0 +1,5 @@
+fn dispatch(now: u8, deadline: u8, paid: bool) -> bool
+    ensures (result == (paid && (now <= deadline)));
+{
+    paid && (now != deadline) && open_window(now, deadline)
+}

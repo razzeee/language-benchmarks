@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "semantics": "proof-pure-unsigned-v2",
+  "functions": {
+    "cancel": {
+      "parameters": [
+        [
+          "now",
+          "u8"
+        ],
+        [
+          "deadline",
+          "u8"
+        ],
+        [
+          "shipped",
+          "bool"
+        ]
+      ],
+      "returns": "bool",
+      "requires": [],
+      "ensures": [
+        "(result == ((now > deadline) && (shipped == false)))"
+      ]
+    },
+    "dispatch": {
+      "parameters": [
+        [
+          "now",
+          "u8"
+        ],
+        [
+          "deadline",
+          "u8"
+        ],
+        [
+          "paid",
+          "bool"
+        ]
+      ],
+      "returns": "bool",
+      "requires": [],
+      "ensures": [
+        "(result == (paid && (now <= deadline)))"
+      ]
+    },
+    "open_window": {
+      "parameters": [
+        [
+          "now",
+          "u8"
+        ],
+        [
+          "deadline",
+          "u8"
+        ]
+      ],
+      "returns": "bool",
+      "requires": [],
+      "ensures": [
+        "(result == (now <= deadline))"
+      ]
+    }
+  }
+}
