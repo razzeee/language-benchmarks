@@ -9,19 +9,27 @@ from report import load_results, report
 ROOT = Path(__file__).resolve().parent
 
 
-def compiler_tables(sections):
+def tables(sections, studies=False):
     if not sections:
         return
-    yield '<section id="compiler" aria-label="Native backend decision">'
+    if studies:
+        yield '<section id="studies" class="reports" aria-label="Comparative studies">'
+        yield '<div class="native-filters"><label>Study<select id="study">'
+        yield "".join(f"<option>{escape(title)}</option>" for title, *_ in sections)
+        yield '</select></label><label>Show<select id="study-filter"></select></label></div>'
+    else:
+        yield '<section id="compiler" class="reports" aria-label="Native backend decision">'
     runs = [title for title, _, columns, _ in sections if columns[:2] == ["Workload", "Backend"]]
     for title, notes, columns, rows in sections:
-        if title == runs[0]:
+        if runs and title == runs[0]:
             yield '<div class="native-filters"><label>Compiler and timing method<select id="native-run">'
             yield "".join(f"<option>{escape(name)}</option>" for name in runs)
             yield '</select></label><label>Workload<select id="native-case">'
             yield "".join(f"<option>{escape(name)}</option>" for name in dict.fromkeys(r[0] for r in rows))
             yield '</select></label></div>'
-        if title in runs:
+        if studies:
+            yield f'<article data-study="{escape(title)}">'
+        elif title in runs:
             yield f'<article data-native-run="{escape(title)}">'
         yield f"<h2>{escape(title)}</h2>"
         for note in notes:
@@ -37,14 +45,26 @@ def compiler_tables(sections):
                     cells[3:] = ['<td colspan="4">unsupported</td>']
                 yield "<tr>" + "".join(cells) + "</tr>"
             yield "</tbody></table></div>"
-        if title in runs:
+        if studies or title in runs:
             yield "</article>"
     yield '<a href="#">Back to Split</a></section>'
 
 
 def build(directory):
     results = load_results(directory)
-    list(report(*results))
+    studies = []
+    list(report(*results, studies=studies))
+    results[0].pop("comparisons")
+    for docs in results[0].get("catalog", {}).get("versions", {}).values():
+        for doc in docs:
+            eligible = []
+            doc["excluded"] = []
+            for arm in doc["arms"]:
+                if doc["checked"] is True and doc["parity"] is True and not arm["disqualified"]:
+                    eligible.append(arm)
+                else:
+                    doc["excluded"].append(arm)
+            doc["arms"] = eligible
     sections = results[0].pop("decision", [])
     data = json.dumps(results, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
@@ -62,7 +82,8 @@ def build(directory):
         .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
         .replace("COMPILER_LINK", '<a href="#compiler">Native builds</a>' if sections else "")
-        .replace("COMPILER_TABLES", "\n".join(compiler_tables(sections)))
+        .replace("STUDY_TABLES", "\n".join(tables(studies, studies=True)))
+        .replace("COMPILER_TABLES", "\n".join(tables(sections)))
         .replace("APP_DATA", (ROOT / "dashboard.js").read_text())
         .replace("POLICY_DATA", embed("dashboard.mjs"))
         .replace("RESULT_DATA", data)

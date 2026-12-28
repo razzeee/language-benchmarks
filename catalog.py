@@ -9,7 +9,7 @@ from workloads import digest
 REVISION = "0e90979cd3e180ba52350dc0aea21c9154237f90"
 LATEST = "v0.0.17"
 GAPS = {
-    "1brc": "Check per-station counts, extrema and rounded means on validated rows.",
+    "1brc": "The reduced fixture uses three stations. Match Blood's key distribution and row count.",
     "blood-test": "Match test discovery, assertions and process startup.",
     "bob-3d": "Freeze the scene and compare rendered frames.",
     "brotli": "Compare decoded bytes on the same compressed corpus.",
@@ -19,7 +19,7 @@ GAPS = {
     "cli-suite": "Search covers selected commands. The compiler snapshot differs. Match the remaining tools.",
     "compile-scale": "Split uses different file chains and edits. Replay the upstream project sizes.",
     "compile-time": "Match build steps and cache state across compilers.",
-    "csv": "Check quoted fields, embedded newlines and invalid records.",
+    "csv": "The local fixture compares gilt and Python. Match Blood's quoting and rejection rules.",
     "float-url": "Compare float bits and parsed URL components.",
     "grep": "The CLI subset omits the full Linux and OpenSubtitles search corpus.",
     "http": "Match request payloads and validate response bodies.",

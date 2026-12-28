@@ -156,6 +156,24 @@ python3 verification.py run/verification.json
 python3 json_stream.py "$JSON_DIR" run/stream.json
 ```
 
+### Rebuild the comparative studies
+
+Choose [Studies](results/index.html#studies) to filter solver sessions by
+array configuration, tagged calls by route or Blood suites by local parity.
+Unchecked, failed and disqualified commands remain under exclusions.
+The CSV and station fixtures compare gilt with Python. Neither establishes
+local Blood parity.
+
+The offline builds read the [quantified cases](checks/quantified-v1.md)
+and both [solver runs](checks/solver-limits-v1.md) from `checks/`.
+They read `csv.json`, `csv-replay.json`, `stations.json`, `tagged.json`,
+`models.json` and `scanner.json` from the directory passed to `report.py`
+and `dashboard.py`. Use a fresh directory for new runs. Save the output of
+`python3 models.py` as `models.json` and follow the
+[scanner instructions](checks/scanner-v1.md) for `scanner.json`.
+The archived CSV runs used different gilt binaries. Compare each pair
+within its own run. The station receipt records a skipped full request.
+
 ### Check local CSV decoding
 
 Run `python3 csv_comparison.py run/csv.json --rounds 10 --copies 10000`

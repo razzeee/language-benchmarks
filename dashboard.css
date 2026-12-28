@@ -110,23 +110,23 @@ h1 {
 .tools a:hover {
   color: var(--red);
 }
-#compiler {
+.reports {
   border-block-start: 1px solid var(--rule);
   margin-block-start: 4rem;
   padding-block-start: 1px;
 }
-#compiler h2 {
+.reports h2 {
   margin-block: 2rem 1rem;
 }
-#compiler p {
+.reports p {
   max-width: 90ch;
   margin-block-end: 1rem;
   overflow-wrap: anywhere;
 }
-#compiler div {
+.reports div {
   overflow-x: auto;
 }
-#compiler .native-filters {
+.reports .native-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
@@ -136,36 +136,36 @@ h1 {
   flex: 1 1 20rem;
   margin: 0;
 }
-#compiler table {
+.reports table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.94rem;
   white-space: nowrap;
 }
-#compiler :is(th, td) {
+.reports :is(th, td) {
   text-align: end;
   padding: 0.5rem;
   border-block-end: 1px solid var(--rule);
 }
-#compiler th {
+.reports th {
   color: var(--muted);
   font-weight: normal;
 }
-#compiler :is(th, td):first-child {
+.reports :is(th, td):first-child {
   text-align: start;
   padding-inline-start: 0;
   position: sticky;
   inset-inline-start: 0;
   background: var(--bg);
 }
-#compiler tbody tr:hover {
+.reports tbody tr:hover {
   color: var(--red);
 }
 @media (max-width: 620px) {
-  #compiler table {
+  .reports table {
     font-size: 0.86rem;
   }
-  #compiler :is(th, td) {
+  .reports :is(th, td) {
     padding-inline: 0.22rem;
   }
   #compiler table:has(th:nth-child(7)) :is(th, td):first-child {

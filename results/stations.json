@@ -1,0 +1,18 @@
+{
+  "task": "local-1brc-v1",
+  "tier": "exploratory",
+  "limits": {
+    "max_rows": 1000000,
+    "address_bytes": 67108864,
+    "cpu_seconds": 10,
+    "wall_seconds": 120
+  },
+  "input_rows": 1000000000,
+  "size": "full",
+  "validation": "Generated valid ASCII rows only. Check sorted station, count, min, max and mean in tenths, ties toward positive infinity.",
+  "rows": {},
+  "order": [],
+  "rounds": 10,
+  "status": "skipped",
+  "reason": "row budget is 1000000"
+}

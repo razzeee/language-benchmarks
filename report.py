@@ -8,6 +8,7 @@ from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
 from calibrate import RULE, select_model
 from catalog import REVISION, coverage
 from compiler_decision import sections
+import comparisons
 from efficiency import paired_times
 from workloads import corpus, digest
 
@@ -48,6 +49,7 @@ def load_results(directory):
         return json.loads((directory / f"{name}.json").read_text())
 
     local = read("local")
+    local["comparisons"] = list(comparisons.sections(directory))
     if (directory / "compiler.json").exists():
         local["decision"] = list(sections(read("compiler")))
     for name in (
@@ -83,7 +85,7 @@ def load_results(directory):
     )
 
 
-def report(local, grep, agent, published, scale):
+def report(local, grep, agent, published, scale, *, studies=None):
     checks = {}
     yield "# Language benchmark results"
     yield ""
@@ -322,7 +324,13 @@ def report(local, grep, agent, published, scale):
                 yield ""
             for name, row in group["rows"].items():
                 summary = verify(row, group["rounds"])
-                ratio, interval = paired_times(group, name, reference)
+                if "execute" not in summary:
+                    yield f"{task}: {name} excluded ({row['status']})."
+                    yield ""
+                    continue
+                ratio, interval = None, None
+                if group["rows"].get(reference, {}).get("status") == "matched":
+                    ratio, interval = paired_times(group, name, reference)
                 if bool(group.get("package_ranges_uj") and not unavailable) != (
                     "package_j" in summary["execute"]
                 ):
@@ -337,7 +345,7 @@ def report(local, grep, agent, published, scale):
                         phase(summary, "execute"),
                         phase(summary, "execute", stat="p95"),
                         phase(summary, "execute", "max_rss_kib"),
-                        f"{ratio:.3f}",
+                        f"{ratio:.3f}" if ratio is not None else "",
                         f"{interval[0]:.3f} to {interval[1]:.3f}"
                         if interval and name != reference
                         else "",
@@ -414,6 +422,15 @@ def report(local, grep, agent, published, scale):
                 for k, s in m["summary_ms"].items()
             ),
         )
+    for title, notes, columns, rows in local.get("comparisons", []):
+        if studies is not None:
+            studies.append((title, notes, columns, rows))
+        yield f"## {title}"
+        yield ""
+        for note in notes:
+            yield note
+            yield ""
+        yield from table(columns, rows)
     if "catalog" in local:
         yield "## Imported Blood receipts"
         yield ""
@@ -440,16 +457,19 @@ def report(local, grep, agent, published, scale):
         yield ""
         yield "Files include all published versions except the cross-suite post-merge verification record. CLI includes film-cli6. Files can contain no timing documents. Unchecked includes missing parity checks. Failed counts checked documents without confirmed parity. Noisy and disqualified count whole commands. The separate per-pass figures below never count as local checks."
         yield ""
-        yield from table(
-            ["Suite", "Runner", "Local parity", "Upstream files", "Documents",
-             "Unchecked", "Failed", "Noisy", "Disqualified", "Difference or next step"],
-            (
-                [name, "yes" if row["runner"] else "no", checks.get(name, "none"),
-                 row["files"], row["documents"], row["unchecked"], row["failed"],
-                 row["noisy"], row["disqualified"], row["gap"]]
-                for name, row in coverage(local["catalog"]).items()
-            ),
-        )
+        columns = ["Suite", "Runner", "Local parity", "Upstream files", "Documents",
+                   "Unchecked", "Failed", "Noisy", "Disqualified", "Difference or next step"]
+        rows = [
+            [name, "yes" if row["runner"] else "no", checks.get(name, "none"),
+             row["files"], row["documents"], row["unchecked"], row["failed"],
+             row["noisy"], row["disqualified"], row["gap"]]
+            for name, row in coverage(local["catalog"]).items()
+        ]
+        if studies is not None:
+            studies.append(("Blood suite coverage", [
+                f"Revision {REVISION}. Local parity requires gilt and Blood to match the same oracle. The other columns count upstream receipts and whole commands across versions.",
+            ], columns, rows))
+        yield from table(columns, rows)
     if aggregate(agent["trials"]) != agent["summary"]:
         raise ValueError("incorrect agent totals")
     choice = select_model(agent["trials"])

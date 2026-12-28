@@ -323,6 +323,120 @@ Both gilt commands rejected the same boundary mutation with the same witness. Ti
 | invalid | 0.1787 | 0.1863 |
 | repair | 0.1801 | 0.1939 |
 
+## Quantified solver limits v1
+
+python3 quantified.py checks 24 cases. SHA-256 of checks/quantified-v1.json: 62ce46a6fc8cc0a0288dd0b26777911f6c877298921a37f71ba3eaad6c0b42af.
+
+Each case has admission and violation queries. One observation per query and configuration gives no confidence interval. A lost session leaves the second query unanswered.
+
+The default cvc5 configuration rejected constant arrays. See checks/solver-limits-v1.md for resource limits and individual query receipts.
+
+python3 solver_limits.py --default-arrays: Z3 version 4.16.0 - 64 bit, cvc5 1.5.0 [git 2a078f0 on branch HEAD]
+
+python3 solver_limits.py: Z3 version 4.16.0 - 64 bit, cvc5 1.5.0 [git 2a078f0 on branch HEAD]
+
+| cvc5 arrays | Session | Solver | Queries | Expected answers | Other outcomes | First failing size |
+| --- | --- | --- | --- | --- | --- | --- |
+| default | fresh | z3 | 48 | 46 | timeout: 2 | 1024 |
+| default | fresh | cvc5 | 48 | 0 | process_failure: 48 | 4 |
+| default | paired | z3 | 48 | 28 | session_lost: 10, timeout: 10 | 4 |
+| default | paired | cvc5 | 48 | 0 | process_failure: 24, session_lost: 24 | 4 |
+| arrays-exp | fresh | z3 | 48 | 46 | timeout: 2 | 1024 |
+| arrays-exp | fresh | cvc5 | 48 | 35 | timeout: 11, unknown: 2 | 1024 |
+| arrays-exp | paired | z3 | 48 | 28 | session_lost: 10, timeout: 10 | 4 |
+| arrays-exp | paired | cvc5 | 48 | 33 | session_lost: 6, timeout: 7, unknown: 2 | 1024 |
+
+## Local CSV v1
+
+Check every field and reject four malformed inputs.
+
+python3 csv_comparison.py csv.json --copies 10000 --rounds 10
+
+Input SHA-256: 19621f1925888a85e824282fc9050bb98bae87bca6184723bad39e5a1aa1d17c.
+
+gilt: sha256:0c9d2d63645aba7809fad58b439b924ea8cf41f866b96937a6117fa99b600d67; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]
+
+Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood's.
+
+| Rows | Rounds | gilt median ms | Python median ms | Python / gilt | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| 30000 | 10 | 3.147 | 37.641 | 12.166 | 11.184 to 12.846 |
+
+## Local CSV replay v1
+
+This repeat uses a different gilt binary. Each run has its own paired interval.
+
+python3 csv_comparison.py csv-replay.json --copies 10000 --rounds 10
+
+Input SHA-256: 19621f1925888a85e824282fc9050bb98bae87bca6184723bad39e5a1aa1d17c.
+
+gilt: sha256:43ef6585ee6f03a00fb849709ba4fff61540e8236850e18e2ea0265aacd4cb46; python: 3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]
+
+Times include startup and I/O. The interval for the median paired ratio assumes independent rounds. These inputs differ from Blood's.
+
+| Rows | Rounds | gilt median ms | Python median ms | Python / gilt | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| 30000 | 10 | 3.299 | 36.915 | 11.411 | 10.245 to 12.637 |
+
+## Local 1BRC v1
+
+Check each station on generated ASCII rows. The budget limits reduced runs to one million rows.
+
+Requested size: full. This receipt covers only that size.
+
+python3 station_comparison.py stations.json --rows 1000000000 --rounds 10
+
+| Evidence | Reason |
+| --- | --- |
+| unavailable | skipped: row budget is 1000000 |
+
+## Tagged calls v1
+
+Compare batches within one route and use. Startup covers a separate process. Each V8 allocation profile includes host overhead.
+
+python3 tagged_calls.py tagged.json --repeats 128 --rounds 2
+
+Input SHA-256: 816ccb6292905e500769d7e27f1e7ef5bbf16e0e15ff08ffac786d0d48a395ab.
+
+gilt: sha256:2a9277c0cbb38e972a36305bbade5052b9109fb03356ec23884d289a503c3faa; gcc: gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3); node: v26.15.1
+
+Fewer than six rounds give no paired 95% interval.
+
+| Route | Call | Calls | Rounds | Median batch ns | Median startup ns | Profile bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| native | scalar/immediate | 1152 | 2 | 2150.0 | 704591.0 | No native allocation counter |
+| native | scalar/escaping | 1152 | 2 | 1505.0 | 704591.0 | No native allocation counter |
+| native | option/immediate | 1152 | 2 | 1500.0 | 704591.0 | No native allocation counter |
+| native | option/escaping | 1152 | 2 | 1865.0 | 704591.0 | No native allocation counter |
+| native | result/immediate | 1152 | 2 | 1915.0 | 704591.0 | No native allocation counter |
+| native | result/escaping | 1152 | 2 | 1905.0 | 704591.0 | No native allocation counter |
+| web | scalar/immediate | 1152 | 2 | 111770.0 | 33327946.0 | 440672 |
+| web | scalar/escaping | 1152 | 2 | 82845.0 | 33327946.0 | 440920 |
+| web | option/immediate | 1152 | 2 | 285941.0 | 33327946.0 | 522040 |
+| web | option/escaping | 1152 | 2 | 120230.5 | 33327946.0 | 351480 |
+| web | result/immediate | 1152 | 2 | 342485.5 | 33327946.0 | 478344 |
+| web | result/escaping | 1152 | 2 | 131020.5 | 33327946.0 | 345208 |
+| wasm | scalar/immediate | 1152 | 2 | 41035.0 | 36779528.5 | 334872 |
+| wasm | scalar/escaping | 1152 | 2 | 34470.0 | 36779528.5 | 334960 |
+| wasm | option/immediate | 1152 | 2 | 43040.0 | 36779528.5 | 335000 |
+| wasm | option/escaping | 1152 | 2 | 3693998.5 | 36779528.5 | 347656 |
+| wasm | result/immediate | 1152 | 2 | 43605.0 | 36779528.5 | 334872 |
+| wasm | result/escaping | 1152 | 2 | 3652753.0 | 36779528.5 | 359400 |
+
+## Correctness checks v1
+
+The maintenance protocols specify deterministic scorer checks. They give no estimate of agent success. No rehearsal results are archived here.
+
+Synthetic counters give no measured joules. Only search and JSON runs with package readings can report energy.
+
+| Study | Evidence | Source SHA-256 or scope | Command |
+| --- | --- | --- | --- |
+| Model replay | unavailable | No models.json receipt | python3 models.py |
+| Scanner | unavailable | No scanner.json receipt | python3 scanner_comparison.py scanner.json --installed SCAN --rust RUST |
+| Contract migration | controls only | Inclusive deadlines and partial repairs | python3 -m unittest test_contract_migration |
+| Stale result | controls only | Old and cancelled callbacks | python3 -m unittest test_stale_result |
+| Package energy | synthetic controls | Wrap, denied access and ambiguous intervals | python3 -m unittest test_suite.Benchmarks.test_energy_interval test_suite.Benchmarks.test_paired_energy |
+
 ## Imported Blood receipts
 
 These [upstream measurements](catalog.json) ran on separate hardware. Each row below counts whole invocations across the version's timing documents.
@@ -347,7 +461,7 @@ Files include all published versions except the cross-suite post-merge verificat
 
 | Suite | Runner | Local parity | Upstream files | Documents | Unchecked | Failed | Noisy | Disqualified | Difference or next step |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1brc | yes | none | 3 | 12 | 2 | 0 | 45 | 0 | Check per-station counts, extrema and rounded means on validated rows. |
+| 1brc | yes | none | 3 | 12 | 2 | 0 | 45 | 0 | The reduced fixture uses three stations. Match Blood's key distribution and row count. |
 | blood-test | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Match test discovery, assertions and process startup. |
 | bob-3d | no | none | 0 | 0 | 0 | 0 | 0 | 0 | Freeze the scene and compare rendered frames. |
 | brotli | yes | none | 1 | 5 | 0 | 0 | 0 | 0 | Compare decoded bytes on the same compressed corpus. |
@@ -357,7 +471,7 @@ Files include all published versions except the cross-suite post-merge verificat
 | cli-suite | yes | 6 searches | 4 | 34 | 2 | 0 | 59 | 0 | Search covers selected commands. The compiler snapshot differs. Match the remaining tools. |
 | compile-scale | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Split uses different file chains and edits. Replay the upstream project sizes. |
 | compile-time | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Match build steps and cache state across compilers. |
-| csv | yes | none | 2 | 44 | 0 | 0 | 273 | 0 | Check quoted fields, embedded newlines and invalid records. |
+| csv | yes | none | 2 | 44 | 0 | 0 | 273 | 0 | The local fixture compares gilt and Python. Match Blood's quoting and rejection rules. |
 | float-url | no | none | 9 | 29 | 0 | 0 | 93 | 0 | Compare float bits and parsed URL components. |
 | grep | yes | none | 0 | 0 | 0 | 0 | 0 | 0 | The CLI subset omits the full Linux and OpenSubtitles search corpus. |
 | http | yes | none | 3 | 2 | 0 | 0 | 6 | 0 | Match request payloads and validate response bodies. |

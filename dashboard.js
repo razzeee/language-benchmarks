@@ -217,8 +217,9 @@ for (const [version, docs] of entries(local.catalog?.versions ?? {}).reverse()) 
   for (const doc of docs) {
     targets.push({
       name: `${version} / ${doc.file.split("/").pop().replace(".json", "")} / ${doc.path.join(" / ")}`,
-      rows: Object.fromEntries(doc.arms.map((a, i) => [`${i + 1}. ${a.name}${a.noisy ? " (noisy)" : ""}${a.disqualified ? " (disqualified)" : ""}`, a.ms])),
+      rows: Object.fromEntries(doc.arms.map((a, i) => [`${i + 1}. ${a.name}${a.noisy ? " (noisy)" : ""}`, a.ms])),
       receipt: [!!doc.checked, !!doc.parity],
+      excluded: doc.excluded.map(a => `${a.name}: ${fmt(a.ms)} ms${a.noisy ? " (noisy)" : ""}${a.disqualified ? " (disqualified)" : ""}`),
       unit: "ms",
       invocation: true,
     });
@@ -319,7 +320,7 @@ function switchMetric() {
   $("targets").hidden = !grouped;
   for (const b of $("targets").querySelectorAll("button"))
     b.setAttribute("aria-pressed", b.value === platform);
-  const excluded = [];
+  const excluded = [...(current.excluded ?? [])];
   rows = [];
   const targets = entries(current.rows).filter(
     ([id]) => visible(grouped, platform === "all", webTargets.has(id), platform === "web"),
@@ -357,7 +358,7 @@ function switchMetric() {
   }
   $("excluded").hidden = !excluded.length;
   $("excluded").querySelector("summary").textContent =
-    `${excluded.length} without this measure`;
+    current.invocation ? `${excluded.length} excluded from comparison` : `${excluded.length} without this measure`;
   $("excluded").querySelector("p").textContent = excluded.join("; ");
   $("measure").textContent = $("metric").selectedOptions[0].text;
   if (current.receipt) render_receipt($("description"), ...current.receipt);
@@ -408,7 +409,7 @@ function render() {
           return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}${samples}</b><span class="track"><span class="bar" style="width:${pct(score(r))}%"></span>${dots}</span><strong>${display(r)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
         })
         .join("")
-    : "No measurements for this workload.";
+    : current.excluded?.length ? "No eligible measurements." : "No measurements for this workload.";
   if (view === "local" && rows.length)
     $("plot").insertAdjacentHTML(
       "beforeend",
@@ -651,7 +652,7 @@ $("rival").onchange = () => {
 function detail() {
   const row = rows.find((r) => r.id === selected);
   if (!row) {
-    $("headline").textContent = "No measurements for this workload.";
+    $("headline").textContent = $("plot").textContent;
     $("matchup").hidden = true;
     $("details").textContent = "No target selected.";
     return;
@@ -771,6 +772,27 @@ $("download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 switchView("local");
+
+function filterStudies() {
+  for (const article of document.querySelectorAll("[data-study]")) {
+    article.hidden = article.dataset.study !== $("study").value;
+    if (article.hidden) continue;
+    const coverage = article.querySelector("th").textContent === "Suite";
+    const rows = [...article.querySelectorAll("tbody tr")];
+    const key = row => coverage
+      ? row.cells[2].textContent === "none" ? "No local parity" : "Local parity"
+      : row.cells[0].textContent;
+    if (this !== $("study-filter")) {
+      const keys = [...new Set(rows.map(key))];
+      options($("study-filter"), [["", "All rows"], ...keys.map(k => [k, k])]);
+      $("study-filter").disabled = keys.length < 2;
+    }
+    for (const row of rows)
+      row.hidden = !!$("study-filter").value && key(row) !== $("study-filter").value;
+  }
+}
+$("study").onchange = $("study-filter").onchange = filterStudies;
+filterStudies();
 
 if ($("native-run")) {
   const filterNative = () => {
