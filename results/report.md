@@ -337,6 +337,59 @@ These [upstream measurements](catalog.json) ran on separate hardware. Each row b
 | v0.0.16 | 199 | 199 | 797 | 467 |
 | v0.0.17 | 235 | 233 | 887 | 564 |
 
+## Blood suite coverage
+
+Catalog revision `0e90979cd3e180ba52350dc0aea21c9154237f90`. Run `python3 report.py results` to rebuild this table offline. Runner means the suite has a top-level `run.sh`.
+
+Local parity names only the subset where gilt and Blood matched the local oracle. None means no matching pair here. See the local sections above for inputs and tool differences.
+
+Files include all published versions except the cross-suite post-merge verification record. CLI includes film-cli6. Files can contain no timing documents. Unchecked includes missing parity checks. Failed counts checked documents without confirmed parity. Noisy and disqualified count whole commands. The separate per-pass figures below never count as local checks.
+
+| Suite | Runner | Local parity | Upstream files | Documents | Unchecked | Failed | Noisy | Disqualified | Difference or next step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1brc | yes | none | 3 | 12 | 2 | 0 | 45 | 0 | Check per-station counts, extrema and rounded means on validated rows. |
+| blood-test | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Match test discovery, assertions and process startup. |
+| bob-3d | no | none | 0 | 0 | 0 | 0 | 0 | 0 | Freeze the scene and compare rendered frames. |
+| brotli | yes | none | 1 | 5 | 0 | 0 | 0 | 0 | Compare decoded bytes on the same compressed corpus. |
+| bsqlite | yes | none | 4 | 129 | 0 | 0 | 219 | 0 | Replay the same transactions and compare query results. |
+| bvr41 | yes | none | 2 | 90 | 0 | 0 | 256 | 0 | Map the 41 rival cases to independent expected outputs. |
+| clbg-kernels | no | Fannkuch N=10 | 36 | 36 | 0 | 0 | 66 | 0 | Only Fannkuch N=10 has a local adapter. Check the other kernels. |
+| cli-suite | yes | 6 searches | 4 | 34 | 2 | 0 | 59 | 0 | Search covers selected commands. The compiler snapshot differs. Match the remaining tools. |
+| compile-scale | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Split uses different file chains and edits. Replay the upstream project sizes. |
+| compile-time | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Match build steps and cache state across compilers. |
+| csv | yes | none | 2 | 44 | 0 | 0 | 273 | 0 | Check quoted fields, embedded newlines and invalid records. |
+| float-url | no | none | 9 | 29 | 0 | 0 | 93 | 0 | Compare float bits and parsed URL components. |
+| grep | yes | none | 0 | 0 | 0 | 0 | 0 | 0 | The CLI subset omits the full Linux and OpenSubtitles search corpus. |
+| http | yes | none | 3 | 2 | 0 | 0 | 6 | 0 | Match request payloads and validate response bodies. |
+| http-c10k | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Reproduce the concurrency barrier and count completed requests. |
+| image | yes | none | 3 | 27 | 0 | 0 | 24 | 0 | Check decoded pixels per codec. |
+| json | yes | traversal | 5 | 76 | 0 | 0 | 333 | 0 | Local checks cover event traversal only. Check DOM and typed decoding separately. |
+| lossless | yes | none | 1 | 30 | 0 | 0 | 38 | 0 | Compare decoded audio samples and video frames. |
+| lz4 | yes | none | 3 | 15 | 0 | 0 | 5 | 0 | Check block and frame round trips separately. |
+| markdown | yes | none | 3 | 28 | 21 | 0 | 140 | 0 | Compare rendered output under the same extension rules. |
+| ninja | no | none | 3 | 6 | 3 | 0 | 18 | 0 | Match build graphs and verify rebuilt targets. |
+| order-book | no | none | 1 | 0 | 0 | 0 | 0 | 0 | Replay orders and compare fills and remaining depth. |
+| parquet | no | none | 3 | 18 | 0 | 0 | 88 | 0 | Verify projected values and nulls by column. |
+| pdf-toolkit | no | none | 3 | 24 | 18 | 0 | 55 | 0 | Check page counts and extracted text. |
+| proto | yes | none | 3 | 21 | 0 | 0 | 90 | 0 | Compare wire bytes and decoded messages. |
+| ray-tracer | no | none | 2 | 0 | 0 | 0 | 0 | 0 | Render the same stairs scene and check pixels. |
+| regex | yes | none | 5 | 220 | 0 | 0 | 261 | 0 | CLI search uses different tools. Compare engine match offsets. |
+| related-post-gen | no | none | 6 | 6 | 6 | 0 | 58 | 0 | Match corpus size and tie breaking for related posts. |
+| scheduler | yes | none | 1 | 0 | 0 | 0 | 0 | 0 | Match task limits and count completed tasks. |
+| smhasher3-hash | no | none | 15 | 24 | 0 | 0 | 24 | 0 | Check hash vectors at each message size. |
+| svg-render | no | none | 3 | 12 | 12 | 0 | 39 | 0 | Compare raster output at fixed dimensions. |
+| temporal-mini | no | none | 3 | 18 | 3 | 0 | 39 | 0 | Replay workflow histories and check final states. |
+| toml | yes | none | 3 | 26 | 0 | 0 | 153 | 0 | Check parsed values and comment preservation. |
+| tree-sitter | yes | none | 6 | 30 | 0 | 0 | 121 | 0 | Compare fresh trees and trees after identical edits. |
+| wasm | yes | none | 0 | 0 | 0 | 0 | 0 | 0 | Published sizes omit runtime checks. Validate both engines. |
+| wasm-opt | no | none | 3 | 30 | 20 | 0 | 94 | 0 | Check module behavior before and after optimization. |
+| wireguard | no | none | 3 | 3 | 0 | 0 | 3 | 0 | Verify packet round trips on matched payloads. |
+| workflows-10k | yes | none | 2 | 0 | 0 | 0 | 0 | 0 | Check retries and committed results per workflow. |
+| yaml | yes | none | 1 | 5 | 0 | 0 | 10 | 0 | Match parser schemas and compare decoded values. |
+| zlib | yes | none | 4 | 15 | 0 | 0 | 3 | 0 | Match compression levels and check decompressed bytes. |
+| zoekt | no | none | 3 | 15 | 3 | 0 | 35 | 0 | Build the same index and compare search hits. |
+| zstd | yes | none | 1 | 4 | 0 | 0 | 3 | 0 | Match compression settings and verify round trips. |
+
 ## Clearing model selection
 
 Default: gpt-6.3-astra. Each model tried the same task twice per language. A hidden failure passed the public checks. Only independent passes enter the mutation audit.

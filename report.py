@@ -6,6 +6,7 @@ from agents import aggregate
 from bench import summarize
 from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN
 from calibrate import RULE, select_model
+from catalog import REVISION, coverage
 from compiler_decision import sections
 from efficiency import paired_times
 from workloads import corpus, digest
@@ -83,6 +84,7 @@ def load_results(directory):
 
 
 def report(local, grep, agent, published, scale):
+    checks = {}
     yield "# Language benchmark results"
     yield ""
     for title, notes, columns, rows in local.get("decision", []):
@@ -158,6 +160,9 @@ def report(local, grep, agent, published, scale):
                         phase(summary, "workspace_bytes"),
                     ]
                 )
+        if suite["task"] == "fannkuch" and suite["upstream"] == REVISION:
+            if all(suite["rows"].get(k, {}).get("status") == "matched" for k in ("gilt", "blood")):
+                checks["clbg-kernels"] = "Fannkuch N=10"
         yield from table(
             [
                 "Language",
@@ -274,6 +279,8 @@ def report(local, grep, agent, published, scale):
             ]
         )
     yield from table(["Tool", "Status", "Median", "p95", "Peak RSS KiB"], rows)
+    if all(grep["rows"].get(k, {}).get("status") == "matched" for k in ("bgrep", "gilt-fixed")):
+        checks["cli-suite"] = "fixed log pattern"
     for key, heading, note in (
         (
             "search",
@@ -293,6 +300,17 @@ def report(local, grep, agent, published, scale):
         yield note
         yield ""
         reference = "gilt-pcre2" if key == "search" else "gilt"
+        groups = local[key]["groups"]
+        rival = "bgrep" if key == "search" else "blood"
+        if groups and all(
+            group["rows"].get(tool, {}).get("status") == "matched"
+            for group in groups.values()
+            for tool in (reference, rival)
+        ):
+            if key == "search":
+                checks["cli-suite"] = f"{len(groups)} searches"
+            else:
+                checks["json"] = "traversal"
         yield "Each ratio divides the target time by gilt time in the same round. Below 1 means faster. The interval covers the median ratio with at least 95% confidence under independent, identically distributed rounds. A range spanning 1 leaves the ordering uncertain. Intervals require six rounds and exclude self-comparisons. CPU time sums user and system time across workers."
         yield ""
         rows = []
@@ -410,6 +428,24 @@ def report(local, grep, agent, published, scale):
                 ]
             )
         yield from table(["Version", "Documents", "Parity", "Commands", "Noisy"], rows)
+        yield "## Blood suite coverage"
+        yield ""
+        yield f"Catalog revision `{REVISION}`. Run `python3 report.py results` to rebuild this table offline. Runner means the suite has a top-level `run.sh`."
+        yield ""
+        yield "Local parity names only the subset where gilt and Blood matched the local oracle. None means no matching pair here. See the local sections above for inputs and tool differences."
+        yield ""
+        yield "Files include all published versions except the cross-suite post-merge verification record. CLI includes film-cli6. Files can contain no timing documents. Unchecked includes missing parity checks. Failed counts checked documents without confirmed parity. Noisy and disqualified count whole commands. The separate per-pass figures below never count as local checks."
+        yield ""
+        yield from table(
+            ["Suite", "Runner", "Local parity", "Upstream files", "Documents",
+             "Unchecked", "Failed", "Noisy", "Disqualified", "Difference or next step"],
+            (
+                [name, "yes" if row["runner"] else "no", checks.get(name, "none"),
+                 row["files"], row["documents"], row["unchecked"], row["failed"],
+                 row["noisy"], row["disqualified"], row["gap"]]
+                for name, row in coverage(local["catalog"]).items()
+            ),
+        )
     if aggregate(agent["trials"]) != agent["summary"]:
         raise ValueError("incorrect agent totals")
     choice = select_model(agent["trials"])
