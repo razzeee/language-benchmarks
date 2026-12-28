@@ -12,7 +12,7 @@ import repair
 from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import PATTERN, make_log
-from calibrate import STUDY, protocol, select_model
+from calibrate import STUDY, protocol, select_model, trial_timer
 from dashboard import build
 from efficiency import counters, joules, packages, paired_times
 from json_stream import oracle
@@ -330,6 +330,57 @@ def trial(*states):
 
 
 class Agents(unittest.TestCase):
+    def test_trial_timer_excludes_mutations_and_preserves_receipts(self):
+        study = Mock()
+        generate, assess = study.f.generate, study.f.assess
+        row = ["model", "rust", 0]
+
+        def run(row):
+            folder = study.OUT / "model-rust-0"
+            if folder.exists():
+                return
+            folder.mkdir()
+            (folder / "prompt-1.json").touch()
+            for _ in range(2):
+                study.f.generate()
+                study.f.assess("clearing", "rust", {})
+            study.f.assess("clearing", "rust", {}, 1)
+            study.f.assess("clearing", "rust", {})
+            study.f.assess("clearing", "rust", {})
+
+        with tempfile.TemporaryDirectory() as tmp, trial_timer(study) as timed:
+            study.OUT = Path(tmp)
+            with patch("calibrate.time.perf_counter_ns", side_effect=range(0, 12_000_000_000, 10**9)):
+                timed(row, run)
+                timed(row, run)
+        study.f.save.assert_called_once_with(
+            study.OUT / "model-rust-0/timing.json",
+            {"requests": [1, 1], "checks": [1, 1, 1, 1], "elapsed": 11},
+        )
+        self.assertIs(study.f.generate, generate)
+        self.assertIs(study.f.assess, assess)
+        self.assertEqual(assess.call_count, 5)
+
+    def test_timing_populations(self):
+        repaired = dict(trial("public-fail", "pass"), timing={
+            "requests": [1, 3], "checks": [0.2, 0.3, 0.4, 0.1], "elapsed": 6,
+        })
+        failed = dict(trial("hidden-fail"), id="failed", timing={
+            "requests": [7], "checks": [1, 1, 1], "elapsed": 12,
+        })
+        timeout = dict(trial("timeout"), id="timeout", timing={"requests": [180], "checks": []})
+        old = dict(trial("pass"), id="old")
+        self.assertNotIn("timing", aggregate([old])[0])
+        timing = aggregate([repaired, failed, timeout, old])[0]["timing"]
+        self.assertEqual(timing["request_seconds"], {"median": 5, "samples": 4})
+        self.assertEqual(timing["grading_seconds"], {"median": 2, "samples": 2})
+        self.assertEqual(timing["pass_seconds"], {"median": 6, "samples": 1})
+        self.assertNotIn("pass_seconds", aggregate([failed])[0]["timing"])
+        for value in (True, -1, float("nan"), float("inf"), 4):
+            repaired["timing"]["elapsed"] = value
+            with self.assertRaises(ValueError):
+                aggregate([repaired])
+
     @unittest.skipUnless(
         shutil.which("gilt") and shutil.which(os.getenv("GILT_Z3", "z3")),
         "requires gilt and Z3",

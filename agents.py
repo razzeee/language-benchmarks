@@ -1,7 +1,9 @@
 import argparse
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
+from statistics import median
 
 import repair
 from calibrate import STUDY, protocol, select_model
@@ -140,6 +142,8 @@ def historical(root, selected_study=None):
             "turns": [],
             "faults": {},
         }
+        if (d / "timing.json").is_file():
+            trial["timing"] = load(d / "timing.json")
         usage = "transport" if study == "frontend-search-matrix" else "usage"
         for n in (1, 2):
             grade = d / f"grade-{n}.json"
@@ -208,6 +212,48 @@ def historical(root, selected_study=None):
         yield trial
 
 
+def timing_summary(rows):
+    requests, checks, passes = [], [], []
+    for trial in rows:
+        if "timing" not in trial:
+            continue
+        timing = trial["timing"]
+        turns = trial["turns"]
+        passed = turns[-1]["outcome"] == "pass"
+        if not isinstance(timing, dict) or not all(
+            isinstance(timing.get(key), list) for key in ("requests", "checks")
+        ):
+            raise ValueError("invalid trial timing")
+        calls, grades = timing["requests"], timing["checks"]
+        if len(calls) != len(turns) or len(grades) > len(turns) + 2:
+            raise ValueError("inconsistent timing counts")
+        samples = calls + grades
+        if "elapsed" in timing:
+            samples.append(timing["elapsed"])
+        if any(type(s) not in (int, float) or not math.isfinite(s) or s < 0 for s in samples):
+            raise ValueError("invalid trial duration")
+        if passed and "elapsed" not in timing:
+            raise ValueError("missing time to pass")
+        if "elapsed" in timing and (
+            len(grades) < 3 or timing["elapsed"] + 1e-9 < sum(calls) + sum(grades)
+        ):
+            raise ValueError("inconsistent elapsed time")
+        requests.extend(calls)
+        if grades:
+            checks.append(sum(grades))
+        if passed:
+            passes.append(timing["elapsed"])
+    return {
+        key: {"median": median(values), "samples": len(values)}
+        for key, values in (
+            ("request_seconds", requests),
+            ("grading_seconds", checks),
+            ("pass_seconds", passes),
+        )
+        if values
+    }
+
+
 def aggregate(trials):
     groups = defaultdict(list)
     seen = set()
@@ -256,8 +302,10 @@ def aggregate(trials):
         passed = sum(t["turns"][-1]["outcome"] == "pass" for t in rows)
         unknown = sum(a["tokens"] is None for a in turns)
         total = None if unknown else sum(counts.values())
+        timing = timing_summary(rows)
         results.append(
             {
+                **({"timing": timing} if timing else {}),
                 "study": study,
                 "task": task,
                 "language": lang,

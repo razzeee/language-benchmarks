@@ -52,6 +52,11 @@ const phases = {
   artifact_bytes: "Artifact size",
   workspace_bytes: "Project size",
 };
+const timingNotes = {
+  request_seconds: "Median time per model request, including retries, failed requests and session setup. Provider load and network latency vary.",
+  grading_seconds: "Median total grading time per assessed trial. Includes public checks, repairs and both independent checks when reached. Hardware and concurrent jobs affect timing.",
+  pass_seconds: "Median time from the first request through the final reference check for successful trials only. Includes repairs. Provider load and network latency vary.",
+};
 const agentMeasures = {
   final_pass: "Final passes",
   first_pass: "First-try passes",
@@ -70,6 +75,9 @@ const agentMeasures = {
   timeouts: "Timeouts",
   no_response: "No response",
   unknown_usage: "Unknown usage",
+  request_seconds: "Request time",
+  grading_seconds: "Grading time",
+  pass_seconds: "Time to pass",
 };
 const denominators = {
   first_pass: "scheduled",
@@ -77,11 +85,14 @@ const denominators = {
   missed_defects: "defects",
 };
 function agentValue(r, key) {
+  if (key in timingNotes) return r.timing?.[key]?.median ?? null;
   if (denominators[key] && !r[denominators[key]]) return null;
   return key in r ? r[key] : r.unknown_usage ? null : r.known_tokens[key];
 }
 function agentLabel(r, key) {
   const value = agentValue(r, key);
+  if (value == null && key in timingNotes)
+    return key === "pass_seconds" && !r.final_pass ? "No passes" : "No timing";
   if (value == null) return key === "missed_defects" ? "No audit"
     : key === "tokens_per_pass" && !r.final_pass ? "No passes" : "Incomplete";
   return denominators[key] ? `${value} / ${r[denominators[key]]}` : fmt(value);
@@ -271,10 +282,8 @@ function switchTask() {
     $("subtitle").textContent = `${current.model}. ${
       new Set(counts).size === 1 ? `${counts[0]} trials per target` : `${counts.reduce((a, b) => a + b)} trials`
     } in this comparison. ${agents.trials.length} archived trials overall.`;
-    items = entries(agentMeasures).filter(
-      ([id]) =>
-        id !== "missed_defects" ||
-        Object.values(current.rows).some((r) => r.defects),
+    items = entries(agentMeasures).filter(([id]) =>
+      Object.values(current.rows).some(r => agentValue(r, id) != null),
     );
   } else
     items = [
@@ -297,7 +306,7 @@ function switchMetric() {
     view === "published"
       ? current.unit
       : view === "agents"
-        ? ""
+        ? key in timingNotes ? "s" : ""
         : rss || size
           ? "KiB"
           : runMetrics[suffix]?.unit ?? "ms";
@@ -337,7 +346,8 @@ function switchMetric() {
     } else if (view === "agents") {
       const value = agentValue(r, key);
       if (value == null) {
-        const reason = key === "tokens_per_pass" && !r.final_pass ? "no passes"
+        const reason = ["tokens_per_pass", "pass_seconds"].includes(key) && !r.final_pass ? "no passes"
+          : key in timingNotes ? "no timing"
           : key === "missed_defects" ? "no audit" : "incomplete usage";
         excluded.push(`${title(id)}: ${reason}`);
         continue;
@@ -351,6 +361,8 @@ function switchMetric() {
   $("excluded").querySelector("p").textContent = excluded.join("; ");
   $("measure").textContent = $("metric").selectedOptions[0].text;
   if (current.receipt) render_receipt($("description"), ...current.receipt);
+  else if (view === "agents" && key in timingNotes)
+    $("description").textContent = `${timingNotes[key]} Timings exclude seeded defects. Small samples can vary widely.`;
   else if (view === "agents" && denominators[key])
     $("description").textContent = key === "missed_defects"
       ? "Missed defects are seeded changes that the agent's checks accepted. Bars show the share missed."
@@ -380,7 +392,7 @@ function render() {
   $("order").title = asc ? "Sort highest first" : "Sort lowest first";
   const max = plotMax();
   const limit = denominators[metric] ? "100%" : `${fmt(max)} ${unit}`;
-  const heading = view === "local" ? "Median" : metric === "tokens_per_pass" ? "Per pass"
+  const heading = view === "local" || metric in timingNotes ? "Median" : metric === "tokens_per_pass" ? "Per pass"
     : metric === "missed_defects" ? "Missed" : denominators[metric] ? "Passed"
     : view === "agents" ? "Total" : "Result";
   const pct = (n) => (100 * n) / max;
@@ -391,7 +403,9 @@ function render() {
           const dots = (r.samples ?? [])
             .map((n) => `<i style="left:${pct(n)}%"></i>`)
             .join("");
-          return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}</b><span class="track"><span class="bar" style="width:${pct(score(r))}%"></span>${dots}</span><strong>${display(r)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
+          const samples = metric in timingNotes
+            ? `<small class="sample-count">n=${r.raw.timing[metric].samples}</small>` : "";
+          return `<button class="lane" value="${i}" aria-pressed="${selected === r.id}" aria-controls="details"><b>${text(r.label)}${samples}</b><span class="track"><span class="bar" style="width:${pct(score(r))}%"></span>${dots}</span><strong>${display(r)}</strong>${view === "local" ? `<span class="p95">${fmt(r.p95)}</span>` : ""}<span class="ratio"></span></button>`;
         })
         .join("")
     : "No measurements for this workload.";
@@ -442,7 +456,7 @@ function highlight(row) {
     .replace("cpu", "CPU");
   const description = metric === "execute" ? "runtime" : measurement;
   $("headline").textContent =
-    view === "local"
+    view === "local" || metric in timingNotes
       ? `${name}: median ${description}`
       : `${name}: ${measurement}`;
   if (view === "local") {
@@ -589,8 +603,9 @@ function compare(targets) {
       final_pass: "Final", repair_requests: "Repairs" };
     for (const key of new Set([...first, ...Object.keys(labels)])) {
       const numbers = participants.map(([, r]) => agentScore(r, key));
-      if (key === "missed_defects" && numbers.every(n => n == null)) continue;
-      column(labels[key], participants.map(([, r]) => agentLabel(r, key)), "", numbers, !!denominators[key]);
+      if ((key === "missed_defects" || key in timingNotes) && numbers.every(n => n == null)) continue;
+      column(labels[key], participants.map(([, r]) => agentLabel(r, key)),
+        key in timingNotes ? "median, s" : "", numbers, !!denominators[key]);
     }
   }
   const table = $("matrix").querySelector("table");
@@ -673,12 +688,17 @@ function detail() {
       facts.push(["Executable", `${fmt(r.binary_bytes / 1024)} KiB`]);
     if (row.id === "mojo") caption += " (object emission)";
   } else if (view === "agents") {
+    if (metric in timingNotes) facts.push(["Timed samples", r.timing[metric].samples]);
     facts.push(
       ...["first_pass", "final_pass", "tokens_per_pass", "repair_requests",
         "hidden_fail", "missed_defects", "rejected", "timeouts", "no_response", "unknown_usage"]
         .filter(key => key !== metric)
         .map(key => [agentMeasures[key], agentLabel(r, key)]),
     );
+    for (const [key, timing] of entries(r.timing ?? {})) {
+      if (key !== metric)
+        facts.push([agentMeasures[key], `${fmt(timing.median)} s, n=${timing.samples}`]);
+    }
     caption = r.model.id
       ? `${r.model.id} ${r.model.variant ?? ""}`
       : JSON.stringify(r.model);

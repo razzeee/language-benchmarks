@@ -179,6 +179,14 @@ the single-model run alongside the archive. Use `--calibration` instead
 for the four-model comparison. Each import replaces the corresponding
 study in the output file. Keep raw answers outside Git.
 
+Fresh clearing trials save `timing.json` alongside the responses. Split
+reports median seconds per model request, total grading seconds per assessed
+trial and elapsed seconds per successful trial. The latter starts at the
+first request and ends after the independent and reference checks. It
+includes repairs and excludes the seeded defects. Provider load, network
+latency and local contention can change these times. Timing does not affect
+model selection. Resuming an interrupted trial leaves its timing unavailable.
+
 For a separate repair experiment, use `calibrate.py --compact` and import
 with `agents.py --compact`. The first request stays the same. A public
 rejection sends a short diagnostic, including the counterexample when

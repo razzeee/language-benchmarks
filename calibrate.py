@@ -3,7 +3,10 @@ import hashlib
 import json
 import os
 import sys
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 import repair
@@ -123,6 +126,54 @@ def protocol(compare, compact=False):
     )
 
 
+@contextmanager
+def trial_timer(study):
+    worker = threading.local()
+    generate, assess = study.f.generate, study.f.assess
+
+    def request(*args, **kwargs):
+        start = time.perf_counter_ns()
+        if not worker.requests:
+            worker.start = start
+        try:
+            return generate(*args, **kwargs)
+        finally:
+            worker.requests.append((time.perf_counter_ns() - start) / 1e9)
+
+    def check(task, arm, solution, hidden=0, **kwargs):
+        if worker.finished is not None:
+            return assess(task, arm, solution, hidden, **kwargs)
+        start = time.perf_counter_ns()
+        result = assess(task, arm, solution, hidden, **kwargs)
+        end = time.perf_counter_ns()
+        worker.checks.append((end - start) / 1e9)
+        if worker.independent:
+            worker.finished = end
+        worker.independent = bool(hidden)
+        return result
+
+    def timed(row, trial):
+        folder = study.OUT / "-".join(map(str, row))
+        resumed = (folder / "prompt-1.json").exists()
+        worker.requests = []
+        worker.checks = []
+        worker.independent = False
+        worker.finished = None
+        trial(row)
+        if resumed or not worker.requests:
+            return
+        timing = {"requests": worker.requests, "checks": worker.checks}
+        if worker.finished is not None:
+            timing["elapsed"] = (worker.finished - worker.start) / 1e9
+        study.f.save(folder / "timing.json", timing)
+
+    study.f.generate, study.f.assess = request, check
+    try:
+        yield timed
+    finally:
+        study.f.generate, study.f.assess = generate, assess
+
+
 def run(compiler, evidence, compare, compact=False):
     if not os.getenv("AUTHOR_WORK") or not os.getenv("AUTHOR_GILT"):
         raise ValueError("set AUTHOR_WORK and AUTHOR_GILT")
@@ -150,17 +201,21 @@ def run(compiler, evidence, compare, compact=False):
     else:
         study.f.save(freeze, study.config)
 
+    def trial(row):
+        if compact:
+            repair.trial(study, row)
+        else:
+            study.trial(row)
+
     def trials(language):
         for row in study.config["schedule"]:
             if row[1] == language:
-                if compact:
-                    repair.trial(study, row)
-                else:
-                    study.trial(row)
+                timed(row, trial)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(study.run, LANGUAGES))
-        list(pool.map(trials, LANGUAGES))
+        with trial_timer(study) as timed:
+            list(pool.map(trials, LANGUAGES))
 
 
 if __name__ == "__main__":

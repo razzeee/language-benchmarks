@@ -506,6 +506,23 @@ def report(local, grep, agent, published, scale):
         ],
         rows,
     )
+    timed = [a for a in agent["summary"] if "timing" in a]
+    if timed:
+        yield "### Agent timing"
+        yield ""
+        yield "Medians in seconds with sample counts. Request time includes failed calls. Grading sums checks per assessed trial. Time to pass includes repairs and covers successful trials only. All three exclude seeded defects. Provider load, network latency and hardware vary."
+        yield ""
+        rows = []
+        for a in timed:
+            row = [a["study"], a["task"], a["language"], models.index(json.dumps(a["model"], sort_keys=True)) + 1]
+            for key in ("request_seconds", "grading_seconds", "pass_seconds"):
+                sample = a["timing"].get(key)
+                row.append(f"{sample['median']:.4f}, n={sample['samples']}" if sample else "")
+            rows.append(row)
+        yield from table(
+            ["Study", "Task", "Language", "Model", "Request", "Grading", "Time to pass"],
+            rows,
+        )
     yield "## Published targets"
     yield ""
     yield f"Blood {published['version']}. The site reports time per pass. These figures come from the [pinned upstream results](https://github.com/anomalyco/blood-benchmarks/tree/{published['pin']}/results/v0.0.17)."
