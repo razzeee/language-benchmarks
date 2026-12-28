@@ -156,6 +156,23 @@ python3 verification.py run/verification.json
 python3 json_stream.py "$JSON_DIR" run/stream.json
 ```
 
+### Check local CSV decoding
+
+Run `python3 csv_comparison.py run/csv.json --rounds 10 --copies 10000`
+with gilt on `PATH`. Each copy has three ASCII records with three fields.
+The fixture uses commas, double quotes, doubled quotes, LF and CRLF.
+Both parsers must preserve embedded line endings and empty fields. Split
+checks the exact bytes with NUL after each field and byte 30 after each row.
+For each malformed input, the parser must emit no complete row and end
+its output with byte 31.
+The checks cover unclosed quotes, text after a closing quote and wrong
+field counts.
+
+Only the valid input runs in timed rounds. Split alternates command order
+and checks every output again. Times include startup, file reads and output.
+This fixture compares gilt with Python's strict CSV reader. It does not
+reproduce the upstream Blood workload.
+
 ### Compare the cost of a completed run
 
 The search and JSON tables pair each tool's elapsed time with gilt's in the
