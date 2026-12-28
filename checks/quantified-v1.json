@@ -1,0 +1,366 @@
+[
+  {
+    "goal": "array",
+    "size": 4,
+    "case": "valid",
+    "span": [
+      256,
+      269
+    ],
+    "source_sha256": "cdf8a1e38cf6b82be407685ae2b5a915cc425922d59a7591c8fe201bc3107383",
+    "control": {
+      "admitted_indices": 4,
+      "failing_indices": []
+    },
+    "expected_admission": "sat",
+    "admission_sha256": "1e7103568ab173087ec79a926f9610c7f553377beb0e3e20b66d1ec649cf106a",
+    "expected_violation": "unsat",
+    "violation_sha256": "6d06f2362d7eb8e9f494344d005163bfab27a3e7cdd140fa4e775c8494256f3e"
+  },
+  {
+    "goal": "array",
+    "size": 4,
+    "case": "faulty",
+    "span": [
+      256,
+      269
+    ],
+    "source_sha256": "6c2cea0621fb6d41f62a750cc6c5e4a790225ada5d0611790a858343a53dd01a",
+    "control": {
+      "admitted_indices": 4,
+      "failing_indices": [
+        3
+      ]
+    },
+    "expected_admission": "sat",
+    "admission_sha256": "8fc7c8c64a7f4c4f27b9714abc00d01e41e1af314b37254855edd6002d50ba95",
+    "expected_violation": "sat",
+    "violation_sha256": "911fa9292c1bd903e75495b50e41607f033ca968a89043022bb331860134a28a"
+  },
+  {
+    "goal": "array",
+    "size": 4,
+    "case": "inadmissible",
+    "span": [
+      256,
+      269
+    ],
+    "source_sha256": "55180f620f57a9b148f23b5504e093361c21106a39fd68045d6cee54f94ce3a1",
+    "control": {
+      "admitted_indices": 0,
+      "failing_indices": []
+    },
+    "expected_admission": "unsat",
+    "admission_sha256": "2d61ebd8ebd62197412f3a91a12c8f34bf5a1a56fd862da131f42d8401f5df51",
+    "expected_violation": "unsat",
+    "violation_sha256": "c1528a6631ac027e75461bbd93a2fc863c9082b9fd36af9a1e502c73f02a838f"
+  },
+  {
+    "goal": "array",
+    "size": 64,
+    "case": "valid",
+    "span": [
+      261,
+      274
+    ],
+    "source_sha256": "318fa517043c92c9eec1156fcb94f8a79441d924e5847b74953e30d0b77d6124",
+    "expected_admission": "sat",
+    "admission_sha256": "74209a04c98ee828af38b5f6be2535cfaeab11593847373ff53f8628c0eb0fad",
+    "expected_violation": "unsat",
+    "violation_sha256": "4690b9db95ac58e5bf6f15e6988e8a70c505a60fe54530690579a5762ffb183e"
+  },
+  {
+    "goal": "array",
+    "size": 64,
+    "case": "faulty",
+    "span": [
+      261,
+      274
+    ],
+    "source_sha256": "1a515aaef5bae22724d547052284b2785be97b8450635e8f9445c9c9b332da01",
+    "expected_admission": "sat",
+    "admission_sha256": "006648d546122b623220991bf942ea256bb86b1e99943161e6d5c27141035203",
+    "expected_violation": "sat",
+    "violation_sha256": "e2d390941766d46af1eb7193280afcabce821734fbfe423a09e396a79d257a78"
+  },
+  {
+    "goal": "array",
+    "size": 64,
+    "case": "inadmissible",
+    "span": [
+      260,
+      273
+    ],
+    "source_sha256": "18da8a729222b02bb1bfb94c27eb16b0db62d6b1549602da82304ae8ac2bdea3",
+    "expected_admission": "unsat",
+    "admission_sha256": "4b135df23755e19a7d1fe3d9679d7de55c3ce6bdd77e3a8708c9a65eb7d28df2",
+    "expected_violation": "unsat",
+    "violation_sha256": "afdde5740e5e58035e2173f949f2caf0070b0bcf9a1e5768e5acec0d118d359f"
+  },
+  {
+    "goal": "array",
+    "size": 1024,
+    "case": "valid",
+    "span": [
+      271,
+      284
+    ],
+    "source_sha256": "fd65a0e053936e23f56a6a959eb0f794769f266db23fb3de34dcec16f503e150",
+    "expected_admission": "sat",
+    "admission_sha256": "d93e2a73455240bffd8a2eaba38b4783212740e0a062c240832daee4f6e0b0c7",
+    "expected_violation": "unsat",
+    "violation_sha256": "0161db35d9c01112aec87450f1b1a3da213c13676e3d65ab405b6a6b27122b71"
+  },
+  {
+    "goal": "array",
+    "size": 1024,
+    "case": "faulty",
+    "span": [
+      271,
+      284
+    ],
+    "source_sha256": "22cad49c68b8c21e3a6f54742ddfa92ce296b86cc3024b3de3b0deac0d0f47fb",
+    "expected_admission": "sat",
+    "admission_sha256": "6eb875da9c987cf23d16c5e734ed486539922f222ed16be3ea4963e4c53797f7",
+    "expected_violation": "sat",
+    "violation_sha256": "f831cbf19a47cb61a34ceda08bcccfc8f951fe519ab469115491515f5b965585"
+  },
+  {
+    "goal": "array",
+    "size": 1024,
+    "case": "inadmissible",
+    "span": [
+      268,
+      281
+    ],
+    "source_sha256": "5d3c3c6df3b37355508e3913fc0717e1d78cb0734c5c1213d8775c7b1885a717",
+    "expected_admission": "unsat",
+    "admission_sha256": "2d956d232fd604aa265bad89be577238d391b887273e45a68dc8919b51785126",
+    "expected_violation": "unsat",
+    "violation_sha256": "6860184b1de19cb4a453aa187c5d4d23691f9e81e8eff271325188ac335e1a13"
+  },
+  {
+    "goal": "array",
+    "size": 65536,
+    "case": "valid",
+    "span": [
+      276,
+      289
+    ],
+    "source_sha256": "20fa2b01d9c082609838f673ef23b05c6959b8786dc7d0302a04e7a7a343e82e",
+    "expected_admission": "sat",
+    "admission_sha256": "683bd37a90da1441c4019076c94fb0015603b03760883e3a9517b1057a8ac25b",
+    "expected_violation": "unsat",
+    "violation_sha256": "e526a11715b46528a1ea2433c8172c78b024211d893b77bed053969172b0b33d"
+  },
+  {
+    "goal": "array",
+    "size": 65536,
+    "case": "faulty",
+    "span": [
+      276,
+      289
+    ],
+    "source_sha256": "e4d9fd2e3e4fe124c82897c392ec8d6cc005f7c60d16cd4ae51b6ccfd861dbab",
+    "expected_admission": "sat",
+    "admission_sha256": "e867d8c10e8f1d0ef26221f64d8b5a5c22b6cdb47688f90f653529e856d141ed",
+    "expected_violation": "sat",
+    "violation_sha256": "9362b3df35630ba757a219b572f84717d06d0f71bb04ba482ca53504f5e0a9d7"
+  },
+  {
+    "goal": "array",
+    "size": 65536,
+    "case": "inadmissible",
+    "span": [
+      272,
+      285
+    ],
+    "source_sha256": "8a6fc049ec992743d3267f9b1b29ef8281af8f226b95079ddc8cd041ce7aa49d",
+    "expected_admission": "unsat",
+    "admission_sha256": "d72f19f2b49822130af3cf56b31ec669638b059acd6d78233b1d91ee3eb30e34",
+    "expected_violation": "unsat",
+    "violation_sha256": "b62a02264714f8db9169309c4ab299c78acf373056736bc4a86c37256edc46c9"
+  },
+  {
+    "goal": "loop",
+    "size": 4,
+    "case": "valid",
+    "span": [
+      99,
+      122
+    ],
+    "source_sha256": "102b2af24e955b95d717325d7c3175bac8ee8d925c1a6c4147ef8c65e15eb8a5",
+    "control": {
+      "admitted_indices": 4,
+      "failing_indices": []
+    },
+    "expected_admission": "sat",
+    "admission_sha256": "3441153df611eee7b916c04532e2bb5e1ec6a43093ec0ac55bff5636dfdf19af",
+    "expected_violation": "unsat",
+    "violation_sha256": "8e7dd1481ed42b81f62bd6e674666e770c43fb1155aeb5d2a86ada3411ea108b"
+  },
+  {
+    "goal": "loop",
+    "size": 4,
+    "case": "faulty",
+    "span": [
+      99,
+      122
+    ],
+    "source_sha256": "9b472bebcd5aa98d9f40479dccbb74f561378a28951a0f4c539836b1d688b916",
+    "control": {
+      "admitted_indices": 4,
+      "failing_indices": [
+        3
+      ]
+    },
+    "expected_admission": "sat",
+    "admission_sha256": "c2217c70a2183e675d2e9193c643704ddc879be07c15b8b39b46a4a265289852",
+    "expected_violation": "sat",
+    "violation_sha256": "75c951afdc6f0e024f37cac66edc99f0136a4451bcb097755756ea45ecde2691"
+  },
+  {
+    "goal": "loop",
+    "size": 4,
+    "case": "inadmissible",
+    "span": [
+      99,
+      122
+    ],
+    "source_sha256": "1fe5ddc89bdedcc00dfaeab98e53b79e5674b0203f38a1d9dfcf7e807d4fc4b0",
+    "control": {
+      "admitted_indices": 0,
+      "failing_indices": []
+    },
+    "expected_admission": "unsat",
+    "admission_sha256": "06125041a9daf5ba8b46245834166befaa349a2bbcc0ecfaa96e68363dbb10ab",
+    "expected_violation": "unsat",
+    "violation_sha256": "7f6ec01f9030b097ffd5224f4c8f07ce956060295af4fbfe0670f5795bbd2067"
+  },
+  {
+    "goal": "loop",
+    "size": 64,
+    "case": "valid",
+    "span": [
+      102,
+      125
+    ],
+    "source_sha256": "f9f61185206c33d252d7a188e97593993fffc3854283e40ea41631afcd9d6b1f",
+    "expected_admission": "sat",
+    "admission_sha256": "fad1a6eab8b4d030dde90c2634e0242281a631672fa3b512b6cd11fcdc15aecf",
+    "expected_violation": "unsat",
+    "violation_sha256": "765e6471941622da5626dc1b2b72611e1f23b27491cac6f65bdfaf66f7b2a140"
+  },
+  {
+    "goal": "loop",
+    "size": 64,
+    "case": "faulty",
+    "span": [
+      102,
+      125
+    ],
+    "source_sha256": "c295a0bc360986b0f113bd37a3e2904f1dfb29a1dcaaababa2ea705424bf97d1",
+    "expected_admission": "sat",
+    "admission_sha256": "65d287f74d3a749219dea2f93756dea1a2d3125aa18ba42f1346cd04f713bb33",
+    "expected_violation": "sat",
+    "violation_sha256": "8fb6d75434531ec5e0b07d0e1f49e9964bd84f84f99de3d77ce251fbcb27eb06"
+  },
+  {
+    "goal": "loop",
+    "size": 64,
+    "case": "inadmissible",
+    "span": [
+      101,
+      124
+    ],
+    "source_sha256": "f764b820f554995872ee80b862e267e8b3f0146b3e2acc847b5dd79803a39fed",
+    "expected_admission": "unsat",
+    "admission_sha256": "4e5330469b4ef392f867d7e8fdc3b3dbd1869bbba593842e488262d31f1f6ebb",
+    "expected_violation": "unsat",
+    "violation_sha256": "dce51cec57872598ba7005986a4a82f312943af9a453a5da28f48f2d0033d278"
+  },
+  {
+    "goal": "loop",
+    "size": 1024,
+    "case": "valid",
+    "span": [
+      108,
+      131
+    ],
+    "source_sha256": "5e65fb98ce3580f325100fac750e07e7aa0df1f3e49898f3c32071f59a4db9ee",
+    "expected_admission": "sat",
+    "admission_sha256": "81b4d02d880dab338836f0a72f49dab2be3721e1a005c88ad94da141d9fd0013",
+    "expected_violation": "unsat",
+    "violation_sha256": "d897797a2e618ca284d296fdefc75394c2d6046dbccb28f761027aefe67afc79"
+  },
+  {
+    "goal": "loop",
+    "size": 1024,
+    "case": "faulty",
+    "span": [
+      108,
+      131
+    ],
+    "source_sha256": "704ada36a439e6fb56e383fec6c141aab14ffd8c5644c32d69ff7fa0529cdfea",
+    "expected_admission": "sat",
+    "admission_sha256": "922bbc41c69671d18333bc516a3ff723ba74a7f8fd510af7994280070aabf54b",
+    "expected_violation": "sat",
+    "violation_sha256": "1e477a69027e786227d0f88c16877962ea97b0b548d47e41f863b60dd4cb6ef9"
+  },
+  {
+    "goal": "loop",
+    "size": 1024,
+    "case": "inadmissible",
+    "span": [
+      105,
+      128
+    ],
+    "source_sha256": "5675b01d51d2fdae3d2d3bcc7ceb2cb22e1a9d598b625adcfeb7abcfd96153cd",
+    "expected_admission": "unsat",
+    "admission_sha256": "c8279a11ec09068f76bf20e8e042368187cb2f2d9dcdca5ff520759c0c06bdc5",
+    "expected_violation": "unsat",
+    "violation_sha256": "0f0b4c51cedf3c58e484b95a6b82a90c6af9c16e853bb0f35d588f73de2e88d0"
+  },
+  {
+    "goal": "loop",
+    "size": 65536,
+    "case": "valid",
+    "span": [
+      111,
+      134
+    ],
+    "source_sha256": "941b7441f8f7e570ea573a436d2230a1810337cafcc1c961f4a406878f10b1cd",
+    "expected_admission": "sat",
+    "admission_sha256": "9f40c998f395fc04ef1cc904213947804eba799efc65a0bbb908bc83487dfdcb",
+    "expected_violation": "unsat",
+    "violation_sha256": "3558118c80304d8de4231c6e7b132cdfaac3ab284d154b1a1fa1782984c7c213"
+  },
+  {
+    "goal": "loop",
+    "size": 65536,
+    "case": "faulty",
+    "span": [
+      111,
+      134
+    ],
+    "source_sha256": "81cafe32590eb101575350b036b81c627387e6743757e85f4e9cbc7f58175939",
+    "expected_admission": "sat",
+    "admission_sha256": "d554738f20648a0edfce4cc49759fc7610fe5abf22829d7da11c0282a6ebef5e",
+    "expected_violation": "sat",
+    "violation_sha256": "c8c75e0905c4572747cb6c1df46faeabc9261dcdfc8e332f270a67cbb87fb811"
+  },
+  {
+    "goal": "loop",
+    "size": 65536,
+    "case": "inadmissible",
+    "span": [
+      107,
+      130
+    ],
+    "source_sha256": "d44f13b0d8b480be1e8eda6ab8714b597c2040c0b40b2e543a5aa4fb8ed9b4ab",
+    "expected_admission": "unsat",
+    "admission_sha256": "f3021aef96b1a3a9d253241e1a979f742a778471be062ad28c8f9f4a6ca93c0e",
+    "expected_violation": "unsat",
+    "violation_sha256": "dfd7ed026fff355b05d2a8db0e6bd7f2c44ca41dd6a76967fe7ce10a6a17161d"
+  }
+]
