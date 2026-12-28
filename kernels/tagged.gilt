@@ -1,0 +1,23 @@
+fn scalar(x: u64) -> u64 {
+    if x == 1 { 255 } else { x }
+}
+
+fn option(x: u64) -> Option<u64> {
+    if x == 1 { None } else { Some(x) }
+}
+
+fn result_value(x: u64) -> Result<u64, u8> {
+    if x == 1 { Err(255) } else { Ok(x) }
+}
+
+fn scalar_now(x: u64) -> u64 {
+    scalar(x)
+}
+
+fn option_now(x: u64) -> u64 {
+    match option(x) { None => 255, Some(value) => value }
+}
+
+fn result_now(x: u64) -> u64 {
+    match result_value(x) { Ok(value) => value, Err(code) => 255 }
+}

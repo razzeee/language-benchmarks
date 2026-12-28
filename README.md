@@ -190,6 +190,28 @@ Each command gets 64 MiB of address space, 10 CPU seconds and 120 seconds
 of wall time. Requests above one million rows, including `--rows 1000000000`,
 produce a skipped receipt before compilation or input generation.
 
+### Compare scalar and tagged calls
+
+Run `python3 tagged_calls.py run/tagged.json --rounds 5 --repeats 4096`
+with gilt, Z3, GCC and Node. Each block has nine inputs. The scalar function
+maps 1 to 255 and preserves other values. The `Option<u64>` and
+`Result<u64, u8>` functions return `None` and `Err(255)` at 1. Immediate
+matches recover the scalar answer. Escaping calls retain each raw result
+until the batch ends. Split checks every output against Python integers
+before timing any route and again after each batch. This distinguishes
+`Ok(255)` from `Err(255)` and checks payloads through `2^64 - 1`.
+
+Startup covers a fresh process through exit, including module loading.
+Steady samples time one batch of calls and stores after five warmup batches.
+Split reverses the order each round. The native client compiles the emitted
+C with `gcc -O2`. Node calls the JavaScript and Wasm exports. Compare within
+each route because the host conversions and runtime checks differ.
+
+Separate Node processes measure the change in V8 `total_allocated_bytes`
+over one batch. This includes host allocations and counter overhead. It
+cannot identify which objects the optimizer removed. Native rows and Node
+versions without the counter report unavailable bytes as `null`.
+
 ### Compare the cost of a completed run
 
 The search and JSON tables pair each tool's elapsed time with gilt's in the
