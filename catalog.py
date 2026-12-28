@@ -8,6 +8,96 @@ from workloads import digest
 
 REVISION = "0e90979cd3e180ba52350dc0aea21c9154237f90"
 LATEST = "v0.0.17"
+GAPS = {
+    "1brc": "Check per-station counts, extrema and rounded means on validated rows.",
+    "blood-test": "Match test discovery, assertions and process startup.",
+    "bob-3d": "Freeze the scene and compare rendered frames.",
+    "brotli": "Compare decoded bytes on the same compressed corpus.",
+    "bsqlite": "Replay the same transactions and compare query results.",
+    "bvr41": "Map the 41 rival cases to independent expected outputs.",
+    "clbg-kernels": "Only Fannkuch N=10 has a local adapter. Check the other kernels.",
+    "cli-suite": "Search covers selected commands. The compiler snapshot differs. Match the remaining tools.",
+    "compile-scale": "Split uses different file chains and edits. Replay the upstream project sizes.",
+    "compile-time": "Match build steps and cache state across compilers.",
+    "csv": "Check quoted fields, embedded newlines and invalid records.",
+    "float-url": "Compare float bits and parsed URL components.",
+    "grep": "The CLI subset omits the full Linux and OpenSubtitles search corpus.",
+    "http": "Match request payloads and validate response bodies.",
+    "http-c10k": "Reproduce the concurrency barrier and count completed requests.",
+    "image": "Check decoded pixels per codec.",
+    "json": "Local checks cover event traversal only. Check DOM and typed decoding separately.",
+    "lossless": "Compare decoded audio samples and video frames.",
+    "lz4": "Check block and frame round trips separately.",
+    "markdown": "Compare rendered output under the same extension rules.",
+    "ninja": "Match build graphs and verify rebuilt targets.",
+    "order-book": "Replay orders and compare fills and remaining depth.",
+    "parquet": "Verify projected values and nulls by column.",
+    "pdf-toolkit": "Check page counts and extracted text.",
+    "proto": "Compare wire bytes and decoded messages.",
+    "ray-tracer": "Render the same stairs scene and check pixels.",
+    "regex": "CLI search uses different tools. Compare engine match offsets.",
+    "related-post-gen": "Match corpus size and tie breaking for related posts.",
+    "scheduler": "Match task limits and count completed tasks.",
+    "smhasher3-hash": "Check hash vectors at each message size.",
+    "svg-render": "Compare raster output at fixed dimensions.",
+    "temporal-mini": "Replay workflow histories and check final states.",
+    "toml": "Check parsed values and comment preservation.",
+    "tree-sitter": "Compare fresh trees and trees after identical edits.",
+    "wasm": "Published sizes omit runtime checks. Validate both engines.",
+    "wasm-opt": "Check module behavior before and after optimization.",
+    "wireguard": "Verify packet round trips on matched payloads.",
+    "workflows-10k": "Check retries and committed results per workflow.",
+    "yaml": "Match parser schemas and compare decoded values.",
+    "zlib": "Match compression levels and check decompressed bytes.",
+    "zoekt": "Build the same index and compare search hits.",
+    "zstd": "Match compression settings and verify round trips.",
+}
+
+
+def receipt_suite(path):
+    name = Path(path).stem
+    for prefix, suite in (
+        ("clbg-", "clbg-kernels"),
+        ("film-cli6", "cli-suite"),
+        ("float-parse", "float-url"),
+        ("url-parse", "float-url"),
+    ):
+        if name.startswith(prefix):
+            return suite
+    if name in GAPS:
+        return name
+    for suite in GAPS:
+        if name.startswith(suite + "-"):
+            return suite
+    raise ValueError(f"unclassified receipt: {path}")
+
+
+def coverage(data):
+    difference = data["suites"].keys() ^ GAPS.keys()
+    if data["revision"] != REVISION or difference:
+        raise ValueError(f"expected {REVISION}, suite differences: {sorted(difference)}")
+    rows = {
+        key: dict(runner=data["suites"][key]["runner"], files=0, documents=0,
+                  unchecked=0, failed=0, noisy=0, disqualified=0, gap=gap)
+        for key, gap in GAPS.items()
+    }
+    files = {}
+    for path in data["receipts"]:
+        if path == "results/v0.0.12-main-std/post-merge-verify.json":
+            continue
+        files[path] = rows[receipt_suite(path)]
+        files[path]["files"] += 1
+    for docs in data["versions"].values():
+        for doc in docs:
+            row = files[doc["file"]]
+            row["documents"] += 1
+            if doc["checked"] is not True:
+                row["unchecked"] += 1
+            elif doc["parity"] is not True:
+                row["failed"] += 1
+            for flag in ("noisy", "disqualified"):
+                row[flag] += sum(bool(arm[flag]) for arm in doc["arms"])
+    return rows
 
 
 def documents(node, path=()):
@@ -89,13 +179,15 @@ def catalog(root):
     )
     if counts != (42, 162, 235, 887, 564, 233):
         raise ValueError(f"unexpected upstream coverage: {counts}")
-    return {
+    result = {
         "revision": REVISION,
         "files": files,
         "suites": suites,
         "receipts": receipts,
         "versions": versions,
     }
+    coverage(result)
+    return result
 
 
 if __name__ == "__main__":
