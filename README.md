@@ -173,6 +173,23 @@ and checks every output again. Times include startup, file reads and output.
 This fixture compares gilt with Python's strict CSV reader. It does not
 reproduce the upstream Blood workload.
 
+### Check local station aggregates
+
+Run `python3 station_comparison.py run/stations.json --rounds 10 --rows 70000`
+with gilt, `prlimit` and GNU time installed. This reduced 1BRC comparison
+repeats seven valid ASCII records across three two-letter station names.
+It covers neither malformed rows nor the upstream distribution of keys.
+
+Split computes each station's count, minimum, maximum and mean from a
+separate list of integer tenths. Halfway cases round toward positive
+infinity. Both gilt and Python must match every station before timing
+starts and in each alternating round. Times include process startup,
+file reads and sorted output.
+
+Each command gets 64 MiB of address space, 10 CPU seconds and 120 seconds
+of wall time. Requests above one million rows, including `--rows 1000000000`,
+produce a skipped receipt before compilation or input generation.
+
 ### Compare the cost of a completed run
 
 The search and JSON tables pair each tool's elapsed time with gilt's in the

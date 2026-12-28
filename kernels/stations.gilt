@@ -1,0 +1,50 @@
+program {
+    let counts[676];
+    let totals[676];
+    let lows[676];
+    let highs[676];
+    lines(1) {
+        let key = (byte(0) - 65) * 26 + byte(1) - 65;
+        let i = 3;
+        let negative = byte(i) == 45;
+        if negative { i = i + 1; }
+        let magnitude = 0;
+        while i < length {
+            if byte(i) != 46 { magnitude = magnitude * 10 + byte(i) - 48; }
+            i = i + 1;
+        }
+        let value = 1000 + magnitude;
+        if negative { value = 1000 - magnitude; }
+        if counts[key] == 0 || value < lows[key] { lows[key] = value; }
+        if counts[key] == 0 || value > highs[key] { highs[key] = value; }
+        totals[key] = totals[key] + value;
+        counts[key] = counts[key] + 1;
+    }
+    let k = 0;
+    let stats[3];
+    while k < 676 {
+        let n = counts[k];
+        if n {
+            emit(65 + k / 26);
+            emit(65 + k % 26);
+            write(" ");
+            write(n);
+            stats[0] = lows[k];
+            stats[1] = highs[k];
+            stats[2] = (totals[k] + n / 2) / n;
+            let j = 0;
+            while j < 3 {
+                write(" ");
+                if stats[j] < 1000 {
+                    write("-");
+                    write(1000 - stats[j]);
+                } else {
+                    write(stats[j] - 1000);
+                }
+                j = j + 1;
+            }
+            emit(10);
+        }
+        k = k + 1;
+    }
+}
