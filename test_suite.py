@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -11,18 +12,94 @@ from unittest.mock import Mock, patch
 import repair
 from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
-from blood import PATTERN, make_log
+from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN, make_log
 from calibrate import STUDY, protocol, select_model, trial_timer
 from dashboard import build
 from efficiency import counters, joules, packages, paired_times
 from json_stream import oracle
 from loops import SOURCE, compare
-from report import verify
+from report import report, verify
 from scale import FUNCTIONS, sources
+from search import timed
 from workloads import corpus, policy
 
 
 class Benchmarks(unittest.TestCase):
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "0", "SPLIT_PACKAGE_MAX_WATTS": "100"})
+    def test_energy_requires_authorization(self):
+        path = Mock()
+        with self.assertRaises(PermissionError):
+            counters({"package-0": (path, 100)})
+        path.read_text.assert_not_called()
+        with patch("search.packages") as discover:
+            commands = {"gilt": ["true"], "blood": ["true"]}
+            for enabled, reason in [("0", "disabled"), ("1", "no Linux powercap")]:
+                os.environ["SPLIT_ENERGY"] = enabled
+                discover.side_effect = RuntimeError("no Linux powercap package counters")
+                group = timed(ROOT, commands, b"", False, random.Random(1), 1)
+                if enabled == "0":
+                    discover.assert_not_called()
+                self.assertIn(reason, group["energy_unavailable"])
+                self.assertEqual(group["package_ranges_uj"], {})
+                for row in group["rows"].values():
+                    self.assertNotIn("package_j", verify(row, 1)["execute"])
+
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "1", "SPLIT_PACKAGE_MAX_WATTS": "100"})
+    @patch("search.packages", return_value={"package-0": (None, 1000000)})
+    def test_paired_energy(self, packages):
+        readings = [{"package-0": 900000}, {"package-0": 100000}] * 4
+        commands = {"a": ["true"], "b": ["true"]}
+        for failure in [None, PermissionError(), InterruptedError(), FileNotFoundError()]:
+            trace = readings.copy()
+            if failure:
+                trace[-1] = failure
+            with patch("bench.counters", side_effect=trace), \
+                    patch("bench.time.perf_counter_ns", side_effect=[0, 1, 2000000, 3000000] * 4):
+                group = timed(ROOT, commands, b"", False, random.Random(1), 1)
+            self.assertEqual(group["validated_runs"], 2)
+            self.assertEqual(group["package_max_watts"], 100)
+            self.assertIn("loadavg_1m", group)
+            for row in group["rows"].values():
+                summary = verify(row, 1)["execute"]
+                if failure:
+                    self.assertIn(type(failure).__name__, group["energy_unavailable"])
+                    self.assertNotIn("package_j", summary)
+                    self.assertNotIn("package_j", row["samples"][0]["execute"])
+                else:
+                    self.assertEqual(summary["package_j"]["median"], 0.2)
+
+    def test_energy_interval(self):
+        zones = {"package-0": (None, 1000000)}
+        before = {"package-0": 900000}
+        after = {"package-0": 100000}
+        self.assertEqual(joules(zones, before, after, 3000000, 100), 0.2)
+        for elapsed, reason in [(10000000, "ambiguous"), (1000000, "exceeds")]:
+            with self.assertRaisesRegex(ValueError, reason):
+                joules(zones, before, after, elapsed, 100)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            joules(zones, before, {}, 3000000, 100)
+
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "1", "SPLIT_PACKAGE_MAX_WATTS": "100"})
+    @patch("search.packages", return_value={"package-0": (None, 1000000)})
+    def test_ambiguous_energy_report(self, packages):
+        commands = {"gilt": ["true"], "blood": ["true"]}
+        with patch("bench.counters", side_effect=[{"package-0": 1}, {"package-0": 2}]), \
+                patch("bench.time.perf_counter_ns", side_effect=[0, 1, 2, 10000000] + [1, 2] * 3):
+            group = timed(ROOT, commands, b"", False, random.Random(1), 1)
+        local = dict(cpu="cpu", platform="test", started_utc="today", suites=[],
+                     stream={"groups": {"fixture": group}}, verification={"groups": {}})
+        grep = dict(workload=LOG_ID, input_sha256=LOG_HASH, output_sha256=OUTPUT_HASH,
+                    pattern=PATTERN, rows={})
+        lines = []
+        for line in report(local, grep, {}, {}, dict(rounds=1, results=[])):
+            if line.startswith("## Verification"):
+                break
+            lines.append(line)
+        text = "\n".join(lines)
+        self.assertIn("ambiguous counter interval", text)
+        self.assertNotIn("Package J", text)
+        self.assertEqual(group["excluded_counter_elapsed_ns"], 10000000)
+
     def test_compact_repair(self):
         study = Mock()
         study.config = protocol(False, True)
@@ -96,7 +173,7 @@ class Benchmarks(unittest.TestCase):
         with self.assertRaises(ValueError):
             paired_times(group, "a", "b")
 
-    @patch.dict(os.environ, {"SPLIT_ENERGY_READER": "sudo-cat"})
+    @patch.dict(os.environ, {"SPLIT_ENERGY": "1", "SPLIT_ENERGY_READER": "sudo-cat"})
     @patch("efficiency.subprocess.run")
     def test_read_only_energy(self, run):
         path = Path("/sys/class/powercap/intel-rapl:0/energy_uj")
@@ -129,13 +206,15 @@ class Benchmarks(unittest.TestCase):
             before = counters(zones)
             self.assertEqual(len(before), 2)
             with self.assertRaises(ValueError):
-                joules(zones, before, before)
+                joules(zones, before, before, 3000000, 100)
             for path, _ in zones.values():
                 path.write_text("100000")
-            self.assertEqual(joules(zones, before, counters(zones)), 0.4)
-            with patch("bench.counters", side_effect=[before, counters(zones)]):
-                sample = measure(root, "cat", b"a", b"a", zones=zones)
+            self.assertEqual(joules(zones, before, counters(zones), 3000000, 100), 0.4)
+            with patch("bench.counters", side_effect=[before, counters(zones)]), \
+                    patch("bench.time.perf_counter_ns", side_effect=[0, 1, 2000000, 3000000]):
+                sample = measure(root, "cat", b"a", b"a", zones=zones, max_watts=100)
             self.assertEqual(sample["package_j"], 0.4)
+            self.assertEqual(sample["counter_elapsed_ns"], 3000000)
             self.assertGreaterEqual(sample["cpu_ms"], 0)
             with self.assertRaises(ValueError):
                 summarize([{"execute": sample}, {"execute": measure(root, "true")}])

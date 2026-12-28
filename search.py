@@ -28,7 +28,20 @@ def tree(root):
 
 
 def timed(root, commands, expected, unordered, rng, rounds):
-    zones = packages()
+    zones = {}
+    max_watts = 0
+    unavailable = "collection disabled"
+    if os.getenv("SPLIT_ENERGY", "0") != "0":
+        try:
+            max_watts = int(os.getenv("SPLIT_PACKAGE_MAX_WATTS", "0"))
+            if max_watts <= 0:
+                raise ValueError("SPLIT_PACKAGE_MAX_WATTS must be a positive integer")
+            zones = packages()
+            unavailable = None
+        except (OSError, RuntimeError, ValueError) as exc:
+            unavailable = f"{type(exc).__name__}: {exc}"
+    load = os.getloadavg()[0]
+    excluded = {}
     rows = {
         k: {"status": "matched", "command": " ".join(cmd), "samples": []}
         for k, cmd in commands.items()
@@ -39,15 +52,27 @@ def timed(root, commands, expected, unordered, rng, rounds):
         order.append(names)
         for name in names:
             sample = measure(
-                root, commands[name], expected=expected, unordered=unordered, zones=zones
+                root, commands[name], expected=expected, unordered=unordered,
+                zones={} if unavailable else zones, max_watts=max_watts
             )
+            if "energy_unavailable" in sample:
+                unavailable = sample.pop("energy_unavailable")
+                excluded["excluded_counter_elapsed_ns"] = sample.get("counter_elapsed_ns")
             if i >= 0:
                 rows[name]["samples"].append({"execute": sample})
     for row in rows.values():
+        if unavailable:
+            for sample in row["samples"]:
+                sample["execute"].pop("package_j", None)
         row["summary"] = summarize(row["samples"])
     return {
         "rows": rows,
         "order": order,
+        **excluded,
+        "validated_runs": rounds * len(commands),
+        "loadavg_1m": load,
+        "package_max_watts": max_watts if zones else None,
+        **({"energy_unavailable": unavailable} if unavailable else {}),
         "package_ranges_uj": {name: limit for name, (_, limit) in zones.items()},
         **({"energy_reader": os.getenv("SPLIT_ENERGY_READER", "direct")} if zones else {}),
         "rounds": rounds,

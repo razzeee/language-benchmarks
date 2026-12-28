@@ -13,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from efficiency import counters, joules
+from efficiency import COUNTER_ERRORS, counters, joules
 from workloads import REV, corpus, digest, policy, upstream
 
 ROOT = Path(__file__).resolve().parent
@@ -103,13 +103,20 @@ def write_files(directory, files):
             file.write_text(text)
 
 
-def measure(directory, command, data=b"", expected=None, *, unordered=False, zones=None):
+def measure(directory, command, data=b"", expected=None, *, unordered=False, zones=None,
+            max_watts=0):
     elapsed = peak = 0
-    cpu = energy = 0
+    cpu = energy = counter_elapsed = 0
+    unavailable = None
     for step in command.split(";") if isinstance(command,str) else [command]:
         with tempfile.NamedTemporaryFile() as rss:
+            if zones and not unavailable:
+                counter_start = time.perf_counter_ns()
+                try:
+                    before = counters(zones)
+                except COUNTER_ERRORS as exc:
+                    unavailable = f"{type(exc).__name__}: {exc}"
             if zones is not None:
-                before = counters(zones)
                 usage = resource.getrusage(resource.RUSAGE_CHILDREN)
             start = time.perf_counter_ns()
             child = subprocess.Popen(
@@ -129,8 +136,15 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False, zon
             elapsed += time.perf_counter_ns() - start
             if zones is not None:
                 end = resource.getrusage(resource.RUSAGE_CHILDREN)
-                energy += joules(zones, before, counters(zones))
                 cpu += end.ru_utime - usage.ru_utime + end.ru_stime - usage.ru_stime
+            if zones and not unavailable:
+                try:
+                    after = counters(zones)
+                    interval = time.perf_counter_ns() - counter_start
+                    counter_elapsed += interval
+                    energy += joules(zones, before, after, interval, max_watts)
+                except COUNTER_ERRORS as exc:
+                    unavailable = f"{type(exc).__name__}: {exc}"
             if child.returncode:
                 raise RuntimeError(
                     f"{step}: {(stderr + stdout).decode(errors='replace')[-750:]}"
@@ -145,8 +159,12 @@ def measure(directory, command, data=b"", expected=None, *, unordered=False, zon
     result = {"ms": elapsed / 1e6, "max_rss_kib": peak}
     if zones is not None:
         result["cpu_ms"] = cpu * 1000
-    if zones:
+    if unavailable:
+        result["energy_unavailable"] = unavailable
+    elif zones:
         result["package_j"] = energy
+    if counter_elapsed:
+        result["counter_elapsed_ns"] = counter_elapsed
     return result
 
 

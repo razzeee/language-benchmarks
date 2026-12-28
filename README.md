@@ -204,13 +204,16 @@ multiple comparisons. Repeat close calls on a quiet machine.
 
 New search and JSON runs record child user and system CPU time together in
 milliseconds, including the timing wrapper. Workers can consume more CPU
-time than the elapsed time. For package energy, set `SPLIT_ENERGY=1` before
-running either command. This requires readable
+time than the elapsed time. Only enable `SPLIT_ENERGY=1` with authorization
+to read package counters. Set `SPLIT_PACKAGE_MAX_WATTS` to a documented
+upper bound in whole watts for any one package, including short bursts.
+Leave collection disabled if you cannot establish that bound. Both commands
+require readable
 [Linux powercap](https://docs.kernel.org/power/powercap/powercap.html)
 package counters. The runner sums package joules per invocation and skips
-nested domains to avoid counting the same energy twice. Missing or unreadable
-counters and stagnant readings stop the run. Leave the option unset on
-unsupported machines. Older receipts have neither measurement.
+nested domains to avoid counting the same energy twice. If a counter stalls,
+disappears or refuses access, the report gives the reason and omits joules
+for every tool in that task. It keeps timings for validated runs.
 
 The default reader opens each counter directly. On a dedicated host where
 an administrator has independently authorized passwordless `/usr/bin/cat`
@@ -229,9 +232,12 @@ between counter reads. Compare runs using the same reader and avoid the
 subprocess reader for short samples.
 
 Measure on an idle, dedicated host. Package readings include other processes
-and exclude some system components. They allow one counter wrap per sample.
-Use enough work to span several counter updates and keep the interval well
-below the wrap period. For JSON, keep the same `--iterations` for all tools
+and exclude some system components. Receipts record the initial one-minute
+load average, validated run count and counter interval including both reads.
+Split rejects intervals where the power bound allows a full counter range
+of energy, even if the reading increased. A decrease within a shorter
+interval counts as one wrap. Split also rejects changes above the bound.
+For JSON, keep the same `--iterations` for all tools
 and divide joules by that count for energy per traversal. Watts measure
 the rate of energy use. A lower wattage can still cost more joules.
 

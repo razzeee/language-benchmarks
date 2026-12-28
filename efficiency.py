@@ -4,6 +4,8 @@ import statistics
 import subprocess
 from pathlib import Path
 
+COUNTER_ERRORS = (OSError, ValueError, subprocess.TimeoutExpired)
+
 
 def packages(root=Path("/sys/class/powercap")):
     if os.getenv("SPLIT_ENERGY", "0") == "0":
@@ -28,6 +30,8 @@ def packages(root=Path("/sys/class/powercap")):
 
 
 def counters(zones):
+    if os.getenv("SPLIT_ENERGY") != "1":
+        raise PermissionError("package energy collection disabled")
     readings = {}
     for name, (path, maximum) in zones.items():
         if os.getenv("SPLIT_ENERGY_READER") == "sudo-cat":
@@ -51,14 +55,23 @@ def counters(zones):
     return readings
 
 
-def joules(zones, before, after):
+def joules(zones, before, after, elapsed_ns, max_watts):
+    if not zones or before.keys() != zones.keys() or after.keys() != zones.keys():
+        raise ValueError("missing or changed package counters")
+    if elapsed_ns <= 0 or max_watts <= 0:
+        raise ValueError("invalid interval or power bound")
+    bound_nj = elapsed_ns * max_watts
     total = 0
     for name, (_, maximum) in zones.items():
+        if bound_nj >= maximum * 1000:
+            raise ValueError(f"ambiguous counter interval: {name}")
         delta = after[name] - before[name]
         if delta < 0:
             delta += maximum
         if delta <= 0:
             raise ValueError(f"no measurable energy change: {name}")
+        if delta * 1000 > bound_nj:
+            raise ValueError(f"energy exceeds package power bound: {name}")
         total += delta
     return total / 1e6
 

@@ -316,10 +316,14 @@ def report(local, grep, agent, published, scale):
         rows = []
         metrics = {}
         for task, group in local[key]["groups"].items():
+            unavailable = group.get("energy_unavailable")
+            if unavailable:
+                yield f"{task}: package energy unavailable. {unavailable}"
+                yield ""
             for name, row in group["rows"].items():
                 summary = verify(row, group["rounds"])
                 ratio, interval = paired_times(group, name, reference)
-                if bool(group.get("package_ranges_uj")) != (
+                if bool(group.get("package_ranges_uj") and not unavailable) != (
                     "package_j" in summary["execute"]
                 ):
                     raise ValueError("package counter metadata mismatch")
