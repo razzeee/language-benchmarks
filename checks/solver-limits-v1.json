@@ -1,0 +1,1739 @@
+{
+  "first_failure": {
+    "fresh": {
+      "z3": {
+        "loop/faulty/violation": 1024
+      },
+      "cvc5": {
+        "array/valid/admission": 1024,
+        "array/faulty/admission": 1024,
+        "array/faulty/violation": 1024,
+        "array/valid/violation": 65536,
+        "loop/valid/admission": 1024,
+        "loop/faulty/admission": 1024,
+        "loop/faulty/violation": 1024
+      }
+    },
+    "paired": {
+      "z3": {
+        "array/valid/admission": 4,
+        "array/valid/violation": 4,
+        "array/faulty/admission": 64,
+        "array/faulty/violation": 64,
+        "loop/faulty/admission": 64,
+        "loop/faulty/violation": 64
+      },
+      "cvc5": {
+        "array/valid/admission": 1024,
+        "array/valid/violation": 1024,
+        "array/faulty/admission": 1024,
+        "array/faulty/violation": 1024,
+        "loop/valid/admission": 1024,
+        "loop/valid/violation": 1024,
+        "loop/faulty/admission": 1024,
+        "loop/faulty/violation": 1024
+      }
+    }
+  },
+  "cases": [
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 23.748,
+          "peak_kib": 36548
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 19.433,
+          "peak_kib": 36084
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 33.232,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.608,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 13.421,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 14.693,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.38,
+          "peak_kib": 36940
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 21.201,
+          "peak_kib": 36740
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.571,
+          "peak_kib": 32400
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.263,
+          "peak_kib": 32084
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 21.348,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 11.734,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 116.409,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.645,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.634,
+          "peak_kib": 37136
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 32.584,
+          "peak_kib": 36792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 24.339,
+          "peak_kib": 36872
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 33.971,
+          "peak_kib": 37796
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 89.242,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 136.523,
+          "peak_kib": 19020
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.109,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 26.929,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.716,
+          "peak_kib": 32056
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.925,
+          "peak_kib": 31836
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.784,
+          "peak_kib": 37048
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 19.072,
+          "peak_kib": 35812
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.486,
+          "peak_kib": 23972
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 89.804,
+          "peak_kib": 21412
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.231,
+          "peak_kib": 23792
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.313,
+          "peak_kib": 25368
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 165.536,
+          "peak_kib": 36460
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 22.583,
+          "peak_kib": 36524
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.804,
+          "peak_kib": 31988
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.88,
+          "peak_kib": 32476
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.54,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.267,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.783,
+          "peak_kib": 35696
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.904,
+          "peak_kib": 39152
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 22.092,
+          "peak_kib": 36912
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.568,
+          "peak_kib": 35768
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.094,
+          "peak_kib": 37032
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 20.915,
+          "peak_kib": 37432
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.018,
+          "peak_kib": 38820
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.076,
+          "peak_kib": 37960
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 11.133,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 9.104,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.399,
+          "peak_kib": 32000
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.061,
+          "peak_kib": 32188
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.114,
+          "peak_kib": 36772
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.515,
+          "peak_kib": 35968
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.79,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 9.736,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 10.045,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 11.791,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 19.038,
+          "peak_kib": 37252
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 25.936,
+          "peak_kib": 37200
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.624,
+          "peak_kib": 32168
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.88,
+          "peak_kib": 32640
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 9.356,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.027,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 86.732,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.099,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.912,
+          "peak_kib": 37428
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.199,
+          "peak_kib": 36648
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.322,
+          "peak_kib": 37760
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 99.134,
+          "peak_kib": 39072
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 89.131,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 65.194,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.466,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.457,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.154,
+          "peak_kib": 31900
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.672,
+          "peak_kib": 32356
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.477,
+          "peak_kib": 36244
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.513,
+          "peak_kib": 36384
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 251.793,
+          "peak_kib": 19696
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.662,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 251.758,
+          "peak_kib": 20132
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.263,
+          "peak_kib": 24140
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.193,
+          "peak_kib": 36956
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.439,
+          "peak_kib": 39496
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.463,
+          "peak_kib": 31956
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 23.283,
+          "peak_kib": 32220
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.231,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.39,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unknown",
+          "elapsed_ms": 25.271,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.944,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.677,
+          "peak_kib": 36800
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.206,
+          "peak_kib": 35684
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 19.169,
+          "peak_kib": 36916
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.217,
+          "peak_kib": 39756
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unknown",
+          "elapsed_ms": 14.962,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 255.327,
+          "peak_kib": 36684
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.302,
+          "peak_kib": 18792
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 45.258,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.898,
+          "peak_kib": 32572
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.828,
+          "peak_kib": 32408
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 13.757,
+          "peak_kib": 16556
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.953,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.628,
+          "peak_kib": 34992
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 16.836,
+          "peak_kib": 35520
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 5.917,
+          "peak_kib": 35484
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 31.199,
+          "peak_kib": 16576
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 4.368,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 57.985,
+          "peak_kib": 18568
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.478,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.529,
+          "peak_kib": 33584
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.713,
+          "peak_kib": 33816
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.526,
+          "peak_kib": 35256
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 71.017,
+          "peak_kib": 20184
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.165,
+          "peak_kib": 19900
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 106.261,
+          "peak_kib": 20180
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 49.631,
+          "peak_kib": 20384
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 257.701,
+          "peak_kib": 35444
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.43,
+          "peak_kib": 33624
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 4.81,
+          "peak_kib": 34068
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 72.525,
+          "peak_kib": 17104
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 2.248,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.182,
+          "peak_kib": 24952
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.225,
+          "peak_kib": 35196
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.556,
+          "peak_kib": 35020
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 252.225,
+          "peak_kib": 24228
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 8.416,
+          "peak_kib": 15660
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.655,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 25.487,
+          "peak_kib": 33392
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.903,
+          "peak_kib": 33772
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.334,
+          "peak_kib": 35188
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.827,
+          "peak_kib": 43544
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.144,
+          "peak_kib": 44352
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.37,
+          "peak_kib": 34828
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.011,
+          "peak_kib": 33624
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.68,
+          "peak_kib": 33820
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.853,
+          "peak_kib": 15660
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.508,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 10.183,
+          "peak_kib": 16400
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 8.261,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 14.334,
+          "peak_kib": 34884
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.671,
+          "peak_kib": 34888
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 14.958,
+          "peak_kib": 34832
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 4.499,
+          "peak_kib": 34924
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 9.168,
+          "peak_kib": 16400
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 4.84,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.823,
+          "peak_kib": 17564
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.737,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.422,
+          "peak_kib": 33708
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.38,
+          "peak_kib": 33760
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 14.901,
+          "peak_kib": 34940
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.895,
+          "peak_kib": 34860
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 132.829,
+          "peak_kib": 19280
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.134,
+          "peak_kib": 18928
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 89.698,
+          "peak_kib": 19276
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 54.289,
+          "peak_kib": 19828
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.146,
+          "peak_kib": 35176
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.813,
+          "peak_kib": 33456
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.312,
+          "peak_kib": 33396
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 10.964,
+          "peak_kib": 15620
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.8,
+          "peak_kib": 18792
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 251.725,
+          "peak_kib": 20004
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 13.443,
+          "peak_kib": 35004
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.364,
+          "peak_kib": 35112
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.374,
+          "peak_kib": 34796
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 251.597,
+          "peak_kib": 22464
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 7.229,
+          "peak_kib": 18520
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.343,
+          "peak_kib": 18792
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.013,
+          "peak_kib": 33828
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 2.977,
+          "peak_kib": 34328
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 13.131,
+          "peak_kib": 35312
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.946,
+          "peak_kib": 35464
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unknown",
+          "elapsed_ms": 13.385,
+          "peak_kib": 19188
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 2.656,
+          "peak_kib": 18940
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "unknown",
+          "elapsed_ms": 8.511,
+          "peak_kib": 19184
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 254.312,
+          "peak_kib": 46012
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.054,
+          "peak_kib": 34932
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.476,
+          "peak_kib": 33756
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.318,
+          "peak_kib": 33936
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 31.821,
+          "peak_kib": 17572
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 1.593,
+          "peak_kib": 18920
+        }
+      }
+    }
+  ],
+  "version": 1,
+  "versions": {
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "cvc5": "cvc5 1.5.0 [git 2a078f0 on branch HEAD]"
+  },
+  "flags": {
+    "z3": [
+      "-in",
+      "-smt2"
+    ],
+    "cvc5": [
+      "--lang=smt2",
+      "--incremental",
+      "--arrays-exp"
+    ]
+  },
+  "wall_ms": 250,
+  "address_bytes": 201326592,
+  "quantified_v1_sha256": "62ce46a6fc8cc0a0288dd0b26777911f6c877298921a37f71ba3eaad6c0b42af"
+}

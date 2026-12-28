@@ -1,0 +1,1885 @@
+{
+  "first_failure": {
+    "fresh": {
+      "z3": {
+        "loop/faulty/violation": 1024
+      },
+      "cvc5": {
+        "array/valid/admission": 4,
+        "array/valid/violation": 4,
+        "array/faulty/admission": 4,
+        "array/faulty/violation": 4,
+        "array/inadmissible/admission": 4,
+        "array/inadmissible/violation": 4,
+        "loop/valid/admission": 4,
+        "loop/valid/violation": 4,
+        "loop/faulty/admission": 4,
+        "loop/faulty/violation": 4,
+        "loop/inadmissible/admission": 4,
+        "loop/inadmissible/violation": 4
+      }
+    },
+    "paired": {
+      "z3": {
+        "array/valid/admission": 4,
+        "array/valid/violation": 4,
+        "array/faulty/admission": 64,
+        "array/faulty/violation": 64,
+        "loop/faulty/admission": 64,
+        "loop/faulty/violation": 64
+      },
+      "cvc5": {
+        "array/valid/admission": 4,
+        "array/valid/violation": 4,
+        "array/faulty/admission": 4,
+        "array/faulty/violation": 4,
+        "array/inadmissible/admission": 4,
+        "array/inadmissible/violation": 4,
+        "loop/valid/admission": 4,
+        "loop/valid/violation": 4,
+        "loop/faulty/admission": 4,
+        "loop/faulty/violation": 4,
+        "loop/inadmissible/admission": 4,
+        "loop/inadmissible/violation": 4
+      }
+    }
+  },
+  "cases": [
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 21.676,
+          "peak_kib": 36568
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 18.84,
+          "peak_kib": 36292
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 21.616,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 21.619,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.405,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.891,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.849,
+          "peak_kib": 37304
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 20.454,
+          "peak_kib": 37060
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.806,
+          "peak_kib": 32252
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.387,
+          "peak_kib": 32200
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 22.905,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 25.912,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.594,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.849,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.68,
+          "peak_kib": 36800
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 32.801,
+          "peak_kib": 36712
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 88.024,
+          "peak_kib": 36844
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 30.504,
+          "peak_kib": 37676
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 39.202,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.631,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.169,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.135,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 53.716,
+          "peak_kib": 32048
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.987,
+          "peak_kib": 32368
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.588,
+          "peak_kib": 37084
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.02,
+          "peak_kib": 35928
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 37.857,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.291,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.727,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 17.53,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.004,
+          "peak_kib": 36652
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 20.668,
+          "peak_kib": 36844
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.718,
+          "peak_kib": 32080
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 13.923,
+          "peak_kib": 32168
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 19.121,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.766,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.701,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 20.968,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 19.351,
+          "peak_kib": 36812
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 16.584,
+          "peak_kib": 35448
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 17.905,
+          "peak_kib": 37032
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 18.672,
+          "peak_kib": 37084
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.094,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.733,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.436,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 18.883,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.359,
+          "peak_kib": 32176
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.286,
+          "peak_kib": 32584
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.095,
+          "peak_kib": 36944
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.128,
+          "peak_kib": 36032
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.395,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.729,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.897,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.919,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.493,
+          "peak_kib": 36616
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 19.458,
+          "peak_kib": 37588
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.4,
+          "peak_kib": 32084
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.923,
+          "peak_kib": 31912
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.665,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.661,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 31.951,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.691,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 23.952,
+          "peak_kib": 37660
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.409,
+          "peak_kib": 36768
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 22.163,
+          "peak_kib": 37792
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 101.005,
+          "peak_kib": 39472
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 26.005,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.579,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.663,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 20.473,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.76,
+          "peak_kib": 32200
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.75,
+          "peak_kib": 31664
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 17.683,
+          "peak_kib": 36972
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.146,
+          "peak_kib": 36220
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.239,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.492,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 32.742,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 20.245,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 19.034,
+          "peak_kib": 36568
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.679,
+          "peak_kib": 39324
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.942,
+          "peak_kib": 32028
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.965,
+          "peak_kib": 32244
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.382,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 27.608,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "valid",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.289,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.697,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 18.003,
+          "peak_kib": 36956
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 17.504,
+          "peak_kib": 36024
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "fresh",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.976,
+          "peak_kib": 37112
+        },
+        "violation": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.904,
+          "peak_kib": 39340
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.347,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 21.213,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "fresh",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.508,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "process_failure",
+          "elapsed_ms": 12.462,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.489,
+          "peak_kib": 31976
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.368,
+          "peak_kib": 32012
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 24.271,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.031,
+          "peak_kib": 34948
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 15.86,
+          "peak_kib": 35520
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 5.841,
+          "peak_kib": 35132
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 17.584,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 17.554,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 20.336,
+          "peak_kib": 33692
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.55,
+          "peak_kib": 33876
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.392,
+          "peak_kib": 34712
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 41.967,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.957,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.109,
+          "peak_kib": 35324
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.238,
+          "peak_kib": 33656
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.123,
+          "peak_kib": 34104
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 16.886,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 13.396,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.237,
+          "peak_kib": 34816
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.719,
+          "peak_kib": 35336
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 28.519,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 43.043,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.762,
+          "peak_kib": 33636
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.516,
+          "peak_kib": 33964
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.205,
+          "peak_kib": 34712
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 18.09,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 21.553,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.041,
+          "peak_kib": 35208
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "array",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 15.794,
+          "peak_kib": 33780
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.641,
+          "peak_kib": 33848
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 46.532,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 16.329,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 13.838,
+          "peak_kib": 34972
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.287,
+          "peak_kib": 35044
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 17.105,
+          "peak_kib": 35212
+        },
+        "violation": {
+          "outcome": "sat",
+          "elapsed_ms": 7.105,
+          "peak_kib": 35108
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 23.868,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 4,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 18.208,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 14.232,
+          "peak_kib": 33372
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.804,
+          "peak_kib": 33872
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 20.446,
+          "peak_kib": 35168
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 4.703,
+          "peak_kib": 34976
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 37.412,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.774,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.479,
+          "peak_kib": 35340
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 64,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.976,
+          "peak_kib": 33588
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.559,
+          "peak_kib": 33896
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 29.79,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.292,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 14.482,
+          "peak_kib": 35048
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.482,
+          "peak_kib": 35056
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.363,
+          "peak_kib": 35204
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 27.421,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 1024,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 16.527,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.685,
+          "peak_kib": 33612
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.057,
+          "peak_kib": 33976
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "valid",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "sat",
+          "elapsed_ms": 12.638,
+          "peak_kib": 34764
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 3.174,
+          "peak_kib": 35144
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 14.655,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "faulty",
+      "mode": "paired",
+      "order": [
+        "cvc5",
+        "z3"
+      ],
+      "disagreements": [],
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 32.413,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      },
+      "z3": {
+        "admission": {
+          "outcome": "timeout",
+          "elapsed_ms": 253.341,
+          "peak_kib": 34988
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    },
+    {
+      "goal": "loop",
+      "size": 65536,
+      "case": "inadmissible",
+      "mode": "paired",
+      "order": [
+        "z3",
+        "cvc5"
+      ],
+      "disagreements": [],
+      "z3": {
+        "admission": {
+          "outcome": "unsat",
+          "elapsed_ms": 12.251,
+          "peak_kib": 33508
+        },
+        "violation": {
+          "outcome": "unsat",
+          "elapsed_ms": 2.875,
+          "peak_kib": 33688
+        }
+      },
+      "cvc5": {
+        "admission": {
+          "outcome": "process_failure",
+          "elapsed_ms": 15.526,
+          "peak_kib": 18144,
+          "reply": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n",
+          "exit": 1
+        },
+        "violation": {
+          "outcome": "session_lost",
+          "elapsed_ms": null,
+          "peak_kib": null
+        }
+      }
+    }
+  ],
+  "version": 1,
+  "versions": {
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "cvc5": "cvc5 1.5.0 [git 2a078f0 on branch HEAD]"
+  },
+  "flags": {
+    "z3": ["-in", "-smt2"],
+    "cvc5": ["--lang=smt2", "--incremental"]
+  },
+  "wall_ms": 250,
+  "address_bytes": 201326592,
+  "quantified_v1_sha256": "62ce46a6fc8cc0a0288dd0b26777911f6c877298921a37f71ba3eaad6c0b42af"
+}
