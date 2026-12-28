@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "semantics": "proof-pure-unsigned-v2",
+  "functions": {
+    "canPublish": {
+      "parameters": [["current", "u64"], ["ticket", "u64"], ["active", "bool"]],
+      "returns": "bool",
+      "requires": [],
+      "ensures": ["(result == (active && (current == ticket)))"]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+[
+  ["start", "success:0", [false, "result 0"]],
+  ["start", "failure:0", [false, "error 0"]],
+  ["start", "cancel", "failure:0", [false, ""]]
+]

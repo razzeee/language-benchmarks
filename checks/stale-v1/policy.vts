@@ -1,0 +1,4 @@
+export function canPublish(current: u64, ticket: u64, active: boolean): boolean {
+    ensures(result === (active && current === ticket));
+    return current === ticket && active;
+}

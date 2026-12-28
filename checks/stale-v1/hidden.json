@@ -1,0 +1,12 @@
+{
+  "hidden:late-success": [
+    ["start", "start", "success:1", [false, "result 1"], "success:0", [false, "result 1"]]
+  ],
+  "hidden:pending": [
+    ["start", "start", "success:0", [true, ""], "success:1", [false, "result 1"]],
+    ["start", "start", "failure:0", [true, ""], "success:1", [false, "result 1"]]
+  ],
+  "hidden:cancel": [
+    ["start", "cancel", "success:0", [false, ""]]
+  ]
+}
