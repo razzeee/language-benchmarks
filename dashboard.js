@@ -771,3 +771,15 @@ $("download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 switchView("local");
+
+if ($("native-run")) {
+  const filterNative = () => {
+    for (const article of document.querySelectorAll("[data-native-run]")) {
+      article.hidden = article.dataset.nativeRun !== $("native-run").value;
+      for (const row of article.querySelectorAll("tbody tr"))
+        row.hidden = row.cells[0].textContent !== $("native-case").value;
+    }
+  };
+  $("native-run").onchange = $("native-case").onchange = filterNative;
+  filterNative();
+}

@@ -104,6 +104,81 @@ h1 {
   border-inline-start: 1px solid var(--rule);
   padding-inline-start: 16px;
 }
+.tools a {
+  color: inherit;
+}
+.tools a:hover {
+  color: var(--red);
+}
+#compiler {
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: 4rem;
+  padding-block-start: 1px;
+}
+#compiler h2 {
+  margin-block: 2rem 1rem;
+}
+#compiler p {
+  max-width: 90ch;
+  margin-block-end: 1rem;
+  overflow-wrap: anywhere;
+}
+#compiler div {
+  overflow-x: auto;
+}
+#compiler .native-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+.native-filters label {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+#compiler table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+#compiler :is(th, td) {
+  text-align: end;
+  padding: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+#compiler th {
+  color: var(--muted);
+  font-weight: normal;
+}
+#compiler :is(th, td):first-child {
+  text-align: start;
+  padding-inline-start: 0;
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--bg);
+}
+#compiler tbody tr:hover {
+  color: var(--red);
+}
+@media (max-width: 620px) {
+  #compiler table {
+    font-size: 0.86rem;
+  }
+  #compiler :is(th, td) {
+    padding-inline: 0.22rem;
+  }
+  #compiler table:has(th:nth-child(7)) :is(th, td):first-child {
+    min-width: 9ch;
+    width: 9ch;
+  }
+  #compiler table:has(th:nth-child(7)) :is(th, td):nth-child(2) {
+    position: sticky;
+    inset-inline-start: 9ch;
+    background: var(--bg);
+    box-shadow: 1px 0 var(--rule);
+  }
+}
 .intro {
   position: relative;
   width: 61%;

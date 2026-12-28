@@ -4,6 +4,76 @@
 
 Open [Split](results/index.html) in a browser to compare all measured targets for a workload. Scroll across the table for more measures. Choose Native or Web to narrow the publication policy results. Choose two targets at the top or select a chart row to set the baseline. The JSON download includes the current measure, filter and baseline. Split runs offline with embedded [IBM Plex Mono](Plex-OFL.txt) and [Barlow Condensed](Barlow-OFL.txt). The [tables](results/report.md) cover local compiler and runtime tests, archived agent trials and the targets published on [Blood's website](https://blood-lang.org/). The runner calls compiler executables and checks their output independently.
 
+## Native backend decision
+
+Open [Native builds](results/index.html#compiler) or the
+[tables](results/report.md#native-backend-decision). Keep C as the default.
+Direct reduced build time and program size on the supported cases.
+C handled all three small workloads and had the shortest mean block time.
+Changing the default requires separate approval.
+
+Choose a compiler, timing method and workload in Native builds. The warm
+process run reads 4,096 bytes of replies to repeated copies of the first
+request before starting the timer. It then submits the block. The timer
+includes the remaining warm-up output, pipe I/O and process exit. The
+historical run supplied all three blocks before timing the middle read.
+The child could have processed some requests already. Neither measure
+isolates CPU time.
+
+Regenerate both views offline from the saved [receipt](results/compiler.json):
+
+```sh
+python3 report.py results > results/report.md
+python3 dashboard.py results
+python3 -m unittest test_compiler_decision
+git diff --exit-code -- results
+```
+
+The receipt retains the historical matrix in `backends` and the warm process
+matrix in `fresh`. It includes paired edit rounds and separate profiles,
+workspace notifications through restoration and idle, command RSS, cache
+recovery and the solver failure reports. `candidate` holds the rejected
+experiment separately. Its results never enter the backend comparison.
+`original_sha256` identifies the original files. Split checks the paired
+measurements against those hashes after removing the five added identity
+fields from the baseline runs. The historical matrix has a separate digest
+for its portable copy because a tool path was removed.
+
+To collect independent measurements, use Linux x86-64, Split `0162b2b`
+for the warm process matrix or `0ab035a` for the historical runs,
+and gilt `871d064` with the tools listed in the receipt. Set `GILT_ROOT`
+to the absolute compiler checkout and `GILT_Z3` to Z3 4.16.0. Use a new
+executable scratch directory as `TMPDIR`. From Split, run:
+
+```sh
+mkdir run
+(cd "$GILT_ROOT" && cargo build --release --locked --bin gilt &&
+  bootstrap/gilt bootstrap "$TMPDIR/stage")
+export PATH="$GILT_ROOT/target/release:$PATH"
+python3 compiler_backends.py --root "$GILT_ROOT" --stage "$TMPDIR/stage/gilt" \
+  --shape fan-out --size 10 --seed 7 --rounds 2 --timeout 60 > run/backends.json
+python3 compiler_timing.py --shape fan-out --size 100 --seed 7 --timeout 15 \
+  --backends c --rounds 2 --warmups 1 > run/timing.json
+python3 compiler_memory.py --shape fan-out --size 100 --seed 7 --timeout 15 > run/memory.json
+python3 compiler_disk.py --shape fan-out --size 10 --seed 7 --timeout 15 > run/disk.json
+```
+
+Run each command alone. Compare the compiler and stage digests before
+pooling any observations. Keep new receipts separate. The 100-function
+project measurements use different inputs and commands from the 10-function
+backend comparison. Neither measures larger applications.
+
+The separate `large` receipt records attempts with Split `6121794`:
+
+```sh
+timeout 35 prlimit --as=536870912 --fsize=16777216 -- \
+  python3 compiler_corpus.py --sizes 1000 5000 --timeout 3 > run/scaling.jsonl
+```
+
+The run also checked scratch usage every 50 ms against a 64 MiB limit.
+The command exits nonzero. Both chains exceeded the compiler's call depth
+limit and the other four builds timed out. No smaller workload replaced them.
+
 ## Dashboard code
 
 [gilt](dashboard.gilt) decides which targets to show, classifies output parity and advances the table sort order. The [views](views.gilt) write the receipt description and accessibility attributes. The [JavaScript host](dashboard.js) supplies the elements and draws the charts. The offline build embeds the [compiled module](dashboard.mjs), so viewing results needs no compiler or network.

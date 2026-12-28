@@ -1,6 +1,7 @@
 import argparse
 import base64
 import json
+from html import escape
 from pathlib import Path
 
 from report import load_results, report
@@ -8,9 +9,43 @@ from report import load_results, report
 ROOT = Path(__file__).resolve().parent
 
 
+def compiler_tables(sections):
+    if not sections:
+        return
+    yield '<section id="compiler" aria-label="Native backend decision">'
+    runs = [title for title, _, columns, _ in sections if columns[:2] == ["Workload", "Backend"]]
+    for title, notes, columns, rows in sections:
+        if title == runs[0]:
+            yield '<div class="native-filters"><label>Compiler and timing method<select id="native-run">'
+            yield "".join(f"<option>{escape(name)}</option>" for name in runs)
+            yield '</select></label><label>Workload<select id="native-case">'
+            yield "".join(f"<option>{escape(name)}</option>" for name in dict.fromkeys(r[0] for r in rows))
+            yield '</select></label></div>'
+        if title in runs:
+            yield f'<article data-native-run="{escape(title)}">'
+        yield f"<h2>{escape(title)}</h2>"
+        for note in notes:
+            yield f"<p>{escape(note)}</p>"
+        if columns:
+            yield f'<div role="region" aria-label="{escape(title)}" tabindex="0">'
+            yield f'<table aria-label="{escape(title)}"><thead><tr>'
+            yield "".join(f'<th scope="col">{escape(c)}</th>' for c in columns)
+            yield "</tr></thead><tbody>"
+            for row in rows:
+                cells = [f"<td>{escape(str(v))}</td>" for v in row]
+                if title in runs and "unsupported" in row:
+                    cells[3:] = ['<td colspan="4">unsupported</td>']
+                yield "<tr>" + "".join(cells) + "</tr>"
+            yield "</tbody></table></div>"
+        if title in runs:
+            yield "</article>"
+    yield '<a href="#">Back to Split</a></section>'
+
+
 def build(directory):
     results = load_results(directory)
     list(report(*results))
+    sections = results[0].pop("decision", [])
     data = json.dumps(results, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
     )
@@ -26,6 +61,8 @@ def build(directory):
         .replace("MONO_LICENSE", (ROOT / "Plex-OFL.txt").read_text())
         .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
+        .replace("COMPILER_LINK", '<a href="#compiler">Native builds</a>' if sections else "")
+        .replace("COMPILER_TABLES", "\n".join(compiler_tables(sections)))
         .replace("APP_DATA", (ROOT / "dashboard.js").read_text())
         .replace("POLICY_DATA", embed("dashboard.mjs"))
         .replace("RESULT_DATA", data)

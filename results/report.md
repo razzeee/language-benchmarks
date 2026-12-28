@@ -1,5 +1,127 @@
 # Language benchmark results
 
+## Native backend decision
+
+Keep C as the default. Changing it needs separate approval. C handled all three small cases and had the shortest mean wall time for each block on a warm process. Direct built and started faster where supported. Production direct rejected the transfer signature. LLVM rejected the graph precondition and the installed compiler has no LLVM backend.
+
+AMD Ryzen 5 3600XT, 6 cores, 12 threads. Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. gilt 0.1.0 at 871d064, Python 3.15.3, rustc 1.100.1, Z3 version 4.16.0 - 64 bit, gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3), Ubuntu clang version 21.1.8 (++20251221032842+2078da43e25a-1~exp1~20251221153008.77).
+
+Mean times in ms on one shared host. After one warm-up, Split ran two rounds and reversed the order for the second. Build includes verification with fresh caches. Start measures empty input through exit. Requests per block: scalar 23,552, transfer 8,640, graph 20,700. Bytes measure the executable alone. Graph uses 10 functions in a fan-out, seed 7. Compare one workload, compiler and timing method at a time. Both methods include I/O.
+
+## Production compiler, warm process
+
+Split checked each inline proof and the executable output.
+
+Split 0162b2b read 4,096 warm-up bytes before starting the timer. Block includes submitting the requests, the last warm-up reply, output and process exit.
+
+| Workload | Backend | n | Build | Start | Block | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| scalar | C | 2 | 126.256 | 0.687 | 0.572 | 11168 |
+| scalar | direct | 2 | 86.315 | 0.380 | 60.057 | 450 |
+| scalar | LLVM | 2 | 204.962 | 0.749 | 2.156 | 12872 |
+| transfer | C | 2 | 184.865 | 0.624 | 1.771 | 11168 |
+| transfer | direct | 0 | unsupported |  |  |  |
+| transfer | LLVM | 2 | 262.592 | 0.662 | 2.166 | 12872 |
+| graph | C | 2 | 252.928 | 0.568 | 0.548 | 11168 |
+| graph | direct | 2 | 202.252 | 0.323 | 46.918 | 1579 |
+| graph | LLVM | 0 | unsupported |  |  |  |
+
+## Installed compiler, warm process
+
+Split checked standalone proof status and output. The stage reports less proof detail.
+
+Split 0162b2b read 4,096 warm-up bytes before starting the timer. Block includes submitting the requests, the last warm-up reply, output and process exit.
+
+| Workload | Backend | n | Build | Start | Block | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| scalar | C | 2 | 148.620 | 0.632 | 0.599 | 13048 |
+| scalar | direct | 2 | 77.921 | 0.374 | 60.872 | 550 |
+| scalar | LLVM | 0 | unsupported |  |  |  |
+| transfer | C | 2 | 158.145 | 0.641 | 1.389 | 13168 |
+| transfer | direct | 2 | 82.090 | 0.289 | 133.482 | 1029 |
+| transfer | LLVM | 0 | unsupported |  |  |  |
+| graph | C | 2 | 152.285 | 0.600 | 0.503 | 13560 |
+| graph | direct | 2 | 79.580 | 0.354 | 44.577 | 1809 |
+| graph | LLVM | 0 | unsupported |  |  |  |
+
+## Production compiler, historical read
+
+Split checked each inline proof and the executable output.
+
+Split 0ab035a supplied all input up front. Read measures the parent reading the middle of three blocks. The child could already have buffered output.
+
+| Workload | Backend | n | Build | Start | Read | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| scalar | C | 2 | 129.438 | 0.636 | 0.374 | 11168 |
+| scalar | direct | 2 | 85.952 | 0.313 | 80.453 | 450 |
+| scalar | LLVM | 2 | 167.981 | 0.741 | 1.714 | 12872 |
+| transfer | C | 2 | 173.176 | 0.682 | 1.246 | 11168 |
+| transfer | direct | 0 | unsupported |  |  |  |
+| transfer | LLVM | 2 | 236.147 | 0.694 | 1.965 | 12872 |
+| graph | C | 2 | 263.456 | 0.694 | 0.338 | 11168 |
+| graph | direct | 2 | 208.312 | 0.328 | 57.055 | 1579 |
+| graph | LLVM | 0 | unsupported |  |  |  |
+
+## Installed compiler, historical read
+
+Split checked standalone proof status and output. The stage reports less proof detail.
+
+Split 0ab035a supplied all input up front. Read measures the parent reading the middle of three blocks. The child could already have buffered output.
+
+| Workload | Backend | n | Build | Start | Read | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| scalar | C | 2 | 137.482 | 0.590 | 0.422 | 13048 |
+| scalar | direct | 2 | 73.195 | 0.295 | 78.241 | 550 |
+| scalar | LLVM | 0 | unsupported |  |  |  |
+| transfer | C | 2 | 158.515 | 0.609 | 1.217 | 13168 |
+| transfer | direct | 2 | 81.521 | 0.294 | 178.864 | 1029 |
+| transfer | LLVM | 0 | unsupported |  |  |  |
+| graph | C | 2 | 157.241 | 0.631 | 0.321 | 13560 |
+| graph | direct | 2 | 77.915 | 0.303 | 56.576 | 1809 |
+| graph | LLVM | 0 | unsupported |  |  |  |
+
+## Clean builds and edits
+
+100 functions, fan-out, seed 7. Mean wall ms over two rounds after one warm-up. Clean starts with empty caches. Later steps share 64 MiB per cache. Hits count reused proof queries in the C build. Project verify runs separately without code generation. Rejected steps measure time to report an error.
+
+| Phase | Result | C build | Hits | Project verify |
+| --- | --- | --- | --- | --- |
+| clean | passed | 1,697.471 | 0 | 1,511.118 |
+| unchanged | passed | 186.377 | 200 | 1,648.438 |
+| leaf | passed | 204.284 | 198 | 1,584.592 |
+| fan-out | passed | 1,696.835 | 0 | 1,605.535 |
+| contract | rejected | 2.334 | 0 | 3.664 |
+| unsafe | rejected | 86.684 | 198 | 1,572.273 |
+| signature | rejected | 2.149 | 0 | 2.635 |
+| restore | passed | 188.710 | 200 | 1,550.719 |
+
+## Direct backend disk use
+
+10 functions. Bytes across one clean build and two edit cycles per budget. Cache limits per kind were zero, 384 bytes and 64 MiB. Output and temporary files show maxima. Native and proof caches show final retention. The 1 ms scans can miss short writes. Zero means none observed. The graph produced no native cache entries to damage. Recovery matched clean builds after corruption and interrupted writes for graph proofs and both scalar caches. This sweep cannot rank backends by disk use.
+
+| Budget | n | Output | Temporary | Native | Proof |
+| --- | --- | --- | --- | --- | --- |
+| disabled | 15 | 7987 | 0 | 0 | 0 |
+| constrained | 15 | 7995 | 1579 | 0 | 384 |
+| normal | 15 | 7987 | 64 | 0 | 1344 |
+
+## Larger C builds
+
+Each build had three seconds. Both chains exceeded the supported call depth of 64. The other builds timed out. These attempts give no completed build times.
+
+| Functions | independent | chain | fan-out |
+| --- | --- | --- | --- |
+| 1000 | timeout | unsupported | timeout |
+| 5000 | timeout | unsupported | timeout |
+
+## Verification limits
+
+One separate 100-function verify cycle peaked at 40.72 MiB of sampled tree RSS. The workspace retained 4.79 MiB after two cycles and 100 ms idle. Scans can miss peaks and count shared pages twice. Live allocations were unavailable. Other work overlapped the memory measurements, so the before and after peaks cannot establish a regression bound.
+
+Two project verification rounds took 9.386 and 9.572 seconds before grouping Z3 queries and 4.954 and 4.848 seconds with grouping. We rejected the change. When the solver failed on f96, grouping hid the f99 counterexample x = 255. Restoring the original compiler restored the diagnostic. All tables use the original compiler.
+
+## Local language comparisons
+
 Exploratory run on AMD Ryzen 5 3600XT 6-Core Processor, Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. Started 2026-12-26T02:46:59Z. Times are in milliseconds. Blank cells mean no measurement.
 
 ## Search publication

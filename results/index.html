@@ -113,6 +113,81 @@ h1 {
   border-inline-start: 1px solid var(--rule);
   padding-inline-start: 16px;
 }
+.tools a {
+  color: inherit;
+}
+.tools a:hover {
+  color: var(--red);
+}
+#compiler {
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: 4rem;
+  padding-block-start: 1px;
+}
+#compiler h2 {
+  margin-block: 2rem 1rem;
+}
+#compiler p {
+  max-width: 90ch;
+  margin-block-end: 1rem;
+  overflow-wrap: anywhere;
+}
+#compiler div {
+  overflow-x: auto;
+}
+#compiler .native-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+.native-filters label {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+#compiler table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+#compiler :is(th, td) {
+  text-align: end;
+  padding: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+#compiler th {
+  color: var(--muted);
+  font-weight: normal;
+}
+#compiler :is(th, td):first-child {
+  text-align: start;
+  padding-inline-start: 0;
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--bg);
+}
+#compiler tbody tr:hover {
+  color: var(--red);
+}
+@media (max-width: 620px) {
+  #compiler table {
+    font-size: 0.86rem;
+  }
+  #compiler :is(th, td) {
+    padding-inline: 0.22rem;
+  }
+  #compiler table:has(th:nth-child(7)) :is(th, td):first-child {
+    min-width: 9ch;
+    width: 9ch;
+  }
+  #compiler table:has(th:nth-child(7)) :is(th, td):nth-child(2) {
+    position: sticky;
+    inset-inline-start: 9ch;
+    background: var(--bg);
+    box-shadow: 1px 0 var(--rule);
+  }
+}
 .intro {
   position: relative;
   width: 61%;
@@ -934,6 +1009,7 @@ dialog pre {
 <body>
 <header>
 <div class="tools">
+<a href="#compiler">Native builds</a>
 <button id="info" aria-label="How to read these benchmarks">Method</button>
 <button id="theme" aria-label="Switch color scheme"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
 </div>
@@ -988,6 +1064,130 @@ dialog pre {
 <details id="excluded"><summary></summary><p></p></details>
 </section>
 </main>
+<section id="compiler" aria-label="Native backend decision">
+<h2>Native backend decision</h2>
+<p>Keep C as the default. Changing it needs separate approval. C handled all three small cases and had the shortest mean wall time for each block on a warm process. Direct built and started faster where supported. Production direct rejected the transfer signature. LLVM rejected the graph precondition and the installed compiler has no LLVM backend.</p>
+<p>AMD Ryzen 5 3600XT, 6 cores, 12 threads. Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44. gilt 0.1.0 at 871d064, Python 3.15.3, rustc 1.100.1, Z3 version 4.16.0 - 64 bit, gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3), Ubuntu clang version 21.1.8 (++20251221032842+2078da43e25a-1~exp1~20251221153008.77).</p>
+<p>Mean times in ms on one shared host. After one warm-up, Split ran two rounds and reversed the order for the second. Build includes verification with fresh caches. Start measures empty input through exit. Requests per block: scalar 23,552, transfer 8,640, graph 20,700. Bytes measure the executable alone. Graph uses 10 functions in a fan-out, seed 7. Compare one workload, compiler and timing method at a time. Both methods include I/O.</p>
+<div class="native-filters"><label>Compiler and timing method<select id="native-run">
+<option>Production compiler, warm process</option><option>Installed compiler, warm process</option><option>Production compiler, historical read</option><option>Installed compiler, historical read</option>
+</select></label><label>Workload<select id="native-case">
+<option>scalar</option><option>transfer</option><option>graph</option>
+</select></label></div>
+<article data-native-run="Production compiler, warm process">
+<h2>Production compiler, warm process</h2>
+<p>Split checked each inline proof and the executable output.</p>
+<p>Split 0162b2b read 4,096 warm-up bytes before starting the timer. Block includes submitting the requests, the last warm-up reply, output and process exit.</p>
+<div role="region" aria-label="Production compiler, warm process" tabindex="0">
+<table aria-label="Production compiler, warm process"><thead><tr>
+<th scope="col">Workload</th><th scope="col">Backend</th><th scope="col">n</th><th scope="col">Build</th><th scope="col">Start</th><th scope="col">Block</th><th scope="col">Bytes</th>
+</tr></thead><tbody>
+<tr><td>scalar</td><td>C</td><td>2</td><td>126.256</td><td>0.687</td><td>0.572</td><td>11168</td></tr>
+<tr><td>scalar</td><td>direct</td><td>2</td><td>86.315</td><td>0.380</td><td>60.057</td><td>450</td></tr>
+<tr><td>scalar</td><td>LLVM</td><td>2</td><td>204.962</td><td>0.749</td><td>2.156</td><td>12872</td></tr>
+<tr><td>transfer</td><td>C</td><td>2</td><td>184.865</td><td>0.624</td><td>1.771</td><td>11168</td></tr>
+<tr><td>transfer</td><td>direct</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>transfer</td><td>LLVM</td><td>2</td><td>262.592</td><td>0.662</td><td>2.166</td><td>12872</td></tr>
+<tr><td>graph</td><td>C</td><td>2</td><td>252.928</td><td>0.568</td><td>0.548</td><td>11168</td></tr>
+<tr><td>graph</td><td>direct</td><td>2</td><td>202.252</td><td>0.323</td><td>46.918</td><td>1579</td></tr>
+<tr><td>graph</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+</tbody></table></div>
+</article>
+<article data-native-run="Installed compiler, warm process">
+<h2>Installed compiler, warm process</h2>
+<p>Split checked standalone proof status and output. The stage reports less proof detail.</p>
+<p>Split 0162b2b read 4,096 warm-up bytes before starting the timer. Block includes submitting the requests, the last warm-up reply, output and process exit.</p>
+<div role="region" aria-label="Installed compiler, warm process" tabindex="0">
+<table aria-label="Installed compiler, warm process"><thead><tr>
+<th scope="col">Workload</th><th scope="col">Backend</th><th scope="col">n</th><th scope="col">Build</th><th scope="col">Start</th><th scope="col">Block</th><th scope="col">Bytes</th>
+</tr></thead><tbody>
+<tr><td>scalar</td><td>C</td><td>2</td><td>148.620</td><td>0.632</td><td>0.599</td><td>13048</td></tr>
+<tr><td>scalar</td><td>direct</td><td>2</td><td>77.921</td><td>0.374</td><td>60.872</td><td>550</td></tr>
+<tr><td>scalar</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>transfer</td><td>C</td><td>2</td><td>158.145</td><td>0.641</td><td>1.389</td><td>13168</td></tr>
+<tr><td>transfer</td><td>direct</td><td>2</td><td>82.090</td><td>0.289</td><td>133.482</td><td>1029</td></tr>
+<tr><td>transfer</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>graph</td><td>C</td><td>2</td><td>152.285</td><td>0.600</td><td>0.503</td><td>13560</td></tr>
+<tr><td>graph</td><td>direct</td><td>2</td><td>79.580</td><td>0.354</td><td>44.577</td><td>1809</td></tr>
+<tr><td>graph</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+</tbody></table></div>
+</article>
+<article data-native-run="Production compiler, historical read">
+<h2>Production compiler, historical read</h2>
+<p>Split checked each inline proof and the executable output.</p>
+<p>Split 0ab035a supplied all input up front. Read measures the parent reading the middle of three blocks. The child could already have buffered output.</p>
+<div role="region" aria-label="Production compiler, historical read" tabindex="0">
+<table aria-label="Production compiler, historical read"><thead><tr>
+<th scope="col">Workload</th><th scope="col">Backend</th><th scope="col">n</th><th scope="col">Build</th><th scope="col">Start</th><th scope="col">Read</th><th scope="col">Bytes</th>
+</tr></thead><tbody>
+<tr><td>scalar</td><td>C</td><td>2</td><td>129.438</td><td>0.636</td><td>0.374</td><td>11168</td></tr>
+<tr><td>scalar</td><td>direct</td><td>2</td><td>85.952</td><td>0.313</td><td>80.453</td><td>450</td></tr>
+<tr><td>scalar</td><td>LLVM</td><td>2</td><td>167.981</td><td>0.741</td><td>1.714</td><td>12872</td></tr>
+<tr><td>transfer</td><td>C</td><td>2</td><td>173.176</td><td>0.682</td><td>1.246</td><td>11168</td></tr>
+<tr><td>transfer</td><td>direct</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>transfer</td><td>LLVM</td><td>2</td><td>236.147</td><td>0.694</td><td>1.965</td><td>12872</td></tr>
+<tr><td>graph</td><td>C</td><td>2</td><td>263.456</td><td>0.694</td><td>0.338</td><td>11168</td></tr>
+<tr><td>graph</td><td>direct</td><td>2</td><td>208.312</td><td>0.328</td><td>57.055</td><td>1579</td></tr>
+<tr><td>graph</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+</tbody></table></div>
+</article>
+<article data-native-run="Installed compiler, historical read">
+<h2>Installed compiler, historical read</h2>
+<p>Split checked standalone proof status and output. The stage reports less proof detail.</p>
+<p>Split 0ab035a supplied all input up front. Read measures the parent reading the middle of three blocks. The child could already have buffered output.</p>
+<div role="region" aria-label="Installed compiler, historical read" tabindex="0">
+<table aria-label="Installed compiler, historical read"><thead><tr>
+<th scope="col">Workload</th><th scope="col">Backend</th><th scope="col">n</th><th scope="col">Build</th><th scope="col">Start</th><th scope="col">Read</th><th scope="col">Bytes</th>
+</tr></thead><tbody>
+<tr><td>scalar</td><td>C</td><td>2</td><td>137.482</td><td>0.590</td><td>0.422</td><td>13048</td></tr>
+<tr><td>scalar</td><td>direct</td><td>2</td><td>73.195</td><td>0.295</td><td>78.241</td><td>550</td></tr>
+<tr><td>scalar</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>transfer</td><td>C</td><td>2</td><td>158.515</td><td>0.609</td><td>1.217</td><td>13168</td></tr>
+<tr><td>transfer</td><td>direct</td><td>2</td><td>81.521</td><td>0.294</td><td>178.864</td><td>1029</td></tr>
+<tr><td>transfer</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+<tr><td>graph</td><td>C</td><td>2</td><td>157.241</td><td>0.631</td><td>0.321</td><td>13560</td></tr>
+<tr><td>graph</td><td>direct</td><td>2</td><td>77.915</td><td>0.303</td><td>56.576</td><td>1809</td></tr>
+<tr><td>graph</td><td>LLVM</td><td>0</td><td colspan="4">unsupported</td></tr>
+</tbody></table></div>
+</article>
+<h2>Clean builds and edits</h2>
+<p>100 functions, fan-out, seed 7. Mean wall ms over two rounds after one warm-up. Clean starts with empty caches. Later steps share 64 MiB per cache. Hits count reused proof queries in the C build. Project verify runs separately without code generation. Rejected steps measure time to report an error.</p>
+<div role="region" aria-label="Clean builds and edits" tabindex="0">
+<table aria-label="Clean builds and edits"><thead><tr>
+<th scope="col">Phase</th><th scope="col">Result</th><th scope="col">C build</th><th scope="col">Hits</th><th scope="col">Project verify</th>
+</tr></thead><tbody>
+<tr><td>clean</td><td>passed</td><td>1,697.471</td><td>0</td><td>1,511.118</td></tr>
+<tr><td>unchanged</td><td>passed</td><td>186.377</td><td>200</td><td>1,648.438</td></tr>
+<tr><td>leaf</td><td>passed</td><td>204.284</td><td>198</td><td>1,584.592</td></tr>
+<tr><td>fan-out</td><td>passed</td><td>1,696.835</td><td>0</td><td>1,605.535</td></tr>
+<tr><td>contract</td><td>rejected</td><td>2.334</td><td>0</td><td>3.664</td></tr>
+<tr><td>unsafe</td><td>rejected</td><td>86.684</td><td>198</td><td>1,572.273</td></tr>
+<tr><td>signature</td><td>rejected</td><td>2.149</td><td>0</td><td>2.635</td></tr>
+<tr><td>restore</td><td>passed</td><td>188.710</td><td>200</td><td>1,550.719</td></tr>
+</tbody></table></div>
+<h2>Direct backend disk use</h2>
+<p>10 functions. Bytes across one clean build and two edit cycles per budget. Cache limits per kind were zero, 384 bytes and 64 MiB. Output and temporary files show maxima. Native and proof caches show final retention. The 1 ms scans can miss short writes. Zero means none observed. The graph produced no native cache entries to damage. Recovery matched clean builds after corruption and interrupted writes for graph proofs and both scalar caches. This sweep cannot rank backends by disk use.</p>
+<div role="region" aria-label="Direct backend disk use" tabindex="0">
+<table aria-label="Direct backend disk use"><thead><tr>
+<th scope="col">Budget</th><th scope="col">n</th><th scope="col">Output</th><th scope="col">Temporary</th><th scope="col">Native</th><th scope="col">Proof</th>
+</tr></thead><tbody>
+<tr><td>disabled</td><td>15</td><td>7987</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>constrained</td><td>15</td><td>7995</td><td>1579</td><td>0</td><td>384</td></tr>
+<tr><td>normal</td><td>15</td><td>7987</td><td>64</td><td>0</td><td>1344</td></tr>
+</tbody></table></div>
+<h2>Larger C builds</h2>
+<p>Each build had three seconds. Both chains exceeded the supported call depth of 64. The other builds timed out. These attempts give no completed build times.</p>
+<div role="region" aria-label="Larger C builds" tabindex="0">
+<table aria-label="Larger C builds"><thead><tr>
+<th scope="col">Functions</th><th scope="col">independent</th><th scope="col">chain</th><th scope="col">fan-out</th>
+</tr></thead><tbody>
+<tr><td>1000</td><td>timeout</td><td>unsupported</td><td>timeout</td></tr>
+<tr><td>5000</td><td>timeout</td><td>unsupported</td><td>timeout</td></tr>
+</tbody></table></div>
+<h2>Verification limits</h2>
+<p>One separate 100-function verify cycle peaked at 40.72 MiB of sampled tree RSS. The workspace retained 4.79 MiB after two cycles and 100 ms idle. Scans can miss peaks and count shared pages twice. Live allocations were unavailable. Other work overlapped the memory measurements, so the before and after peaks cannot establish a regression bound.</p>
+<p>Two project verification rounds took 9.386 and 9.572 seconds before grouping Z3 queries and 4.954 and 4.848 seconds with grouping. We rejected the change. When the solver failed on f96, grouping hid the f99 counterexample x = 255. Restoring the original compiler restored the diagnostic. All tables use the original compiler.</p>
+<a href="#">Back to Split</a></section>
 <dialog aria-labelledby="method">
 <form method="dialog"><button>Close</button></form>
 <h2 id="method">Reading the results</h2>
@@ -1966,6 +2166,18 @@ $("download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 switchView("local");
+
+if ($("native-run")) {
+  const filterNative = () => {
+    for (const article of document.querySelectorAll("[data-native-run]")) {
+      article.hidden = article.dataset.nativeRun !== $("native-run").value;
+      for (const row of article.querySelectorAll("tbody tr"))
+        row.hidden = row.cells[0].textContent !== $("native-case").value;
+    }
+  };
+  $("native-run").onchange = $("native-case").onchange = filterNative;
+  filterNative();
+}
 </script>
 </body>
 </html>
