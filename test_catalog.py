@@ -18,6 +18,17 @@ class CoverageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "digest"):
             catalog.coverage(self.data)
 
+    def test_historical_observations_are_complete_and_unchanged(self):
+        docs = self.data["versions"]["v0.0.12"]
+        ninja = next(doc for doc in docs
+                     if doc["file"] == "results/v0.0.12/ninja.json" and doc["checked"] is False)
+        ninja["checked"] = True
+        with self.subTest("unchecked receipt promoted"), self.assertRaisesRegex(ValueError, "catalog"):
+            catalog.coverage(self.data)
+        docs.remove(ninja)
+        with self.subTest("missing document"), self.assertRaisesRegex(ValueError, "catalog"):
+            catalog.coverage(self.data)
+
     def test_pinned_inventory(self):
         rows = catalog.coverage(self.data)
         self.assertEqual(len(rows), 42)

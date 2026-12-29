@@ -50,6 +50,23 @@ class Comparisons(unittest.TestCase):
             self.assertNotIn(f"| web | {name} |", text)
         self.assertNotIn("| native | scalar/immediate |", text)
 
+    def test_unavailable_profile_cannot_report_zero_bytes(self):
+        _, data, regenerate = self.editable("tagged-replay.json")
+        row = data["routes"]["web"]["rows"]["scalar/immediate"]
+        row["allocation"] = {"status": "unavailable", "bytes": 0}
+        line = next(line for line in regenerate().splitlines()
+                    if line.startswith("| web | scalar/immediate |"))
+        self.assertTrue(line.endswith("| unavailable |"), line)
+
+    def test_tagged_startup_requires_alternating_rounds(self):
+        _, data, regenerate = self.editable("tagged-replay.json")
+        for order in ([], [["native", "web", "wasm"]] * data["rounds"]):
+            with self.subTest(order=order):
+                data["startup_order"] = order
+                text = regenerate()
+                self.assertNotIn("| web | scalar/immediate |", text)
+                self.assertIn("invalid startup order", text)
+
     def test_paired_tagged_batches_compare_the_same_use(self):
         _, data, regenerate = self.editable("tagged-replay.json")
         rows = data["routes"]["native"]["rows"]
@@ -101,6 +118,16 @@ class Comparisons(unittest.TestCase):
         self.assertIn("row budget is 1000000", text)
         self.assertIn("| 70000 | 10 |", text)
         self.assertIn("| csv | yes | none |", text)
+
+    def test_scanner_checks_each_event_against_the_fixture(self):
+        _, data, regenerate = self.editable("scanner.json")
+        case = next(c for c in data["cases"] if c["name"] == "comment")
+        case["rust"]["events"][0] = [0, 7, 1]
+        case["rust"]["status"] = "mismatch"
+        self.assertIn("Scanner: pure comment | mismatch", regenerate())
+        case["rust"]["status"] = "pass"
+        case["installed"]["events"] = case["expected"] = case["rust"]["events"]
+        self.assertIn("Scanner: pure comment | mismatch", regenerate())
 
     def test_solver_failures_and_missing_receipts(self):
         lines = list(report(*load_results(RESULTS)))

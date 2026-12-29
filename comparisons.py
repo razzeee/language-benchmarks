@@ -4,6 +4,7 @@ from pathlib import Path
 from statistics import median
 
 import csv_comparison as csv
+import scanner_comparison as scanner
 import station_comparison as stations
 import tagged_calls as tagged
 from bench import summarize
@@ -132,7 +133,8 @@ def tagged_rows(data, notes):
         return len(values) == n and all(type(x) is int and x > 0 for x in values)
 
     rows = []
-    for route in ("native", "web", "wasm"):
+    routes = ["native", "web", "wasm"]
+    for route in routes:
         group = data["routes"].get(route, {})
         if group.get("status") != "matched":
             notes.append(f"{route}: {group.get('status', 'missing validation status')}.")
@@ -159,11 +161,23 @@ def tagged_rows(data, notes):
             ratio = ("", "")
             if kind != "scalar" and reference:
                 ratio = format_ratio(*paired_ratio(row["steady_ns"], reference))
-            allocation = row["allocation"]
+            allocation = row.get("allocation") or {}
+            count = allocation.get("bytes")
+            profile = "unavailable"
+            if allocation.get("status") == "unavailable":
+                profile = allocation.get("reason") or "unavailable"
+            elif (allocation.get("status") == "measured" and route != "native"
+                  and allocation.get("counter") == "V8 total_allocated_bytes"
+                  and allocation.get("samples") == 1 and type(count) is int and count >= 0):
+                profile = count
             rows.append([route, name, row["calls"], n, median(row["steady_ns"]), *ratio,
-                         median(group["startup_ns"]), allocation.get("reason", allocation["bytes"])])
+                         median(group["startup_ns"]), profile])
     if not rows:
         raise ValueError("no validated calls")
+    order = data.get("startup_order", [])
+    if len(order) != n or any(turn != (routes[::-1] if i % 2 else routes)
+                              for i, turn in enumerate(order)):
+        raise ValueError("invalid startup order")
     return rows
 
 
@@ -217,6 +231,24 @@ def timings(directory):
         yield title, notes, columns, rows
 
 
+def scanner_status(case):
+    fixture = next((item for item in scanner.CASES
+                    if (item["dialect"], item["name"]) == (case["dialect"], case["name"])), None)
+    if not fixture or case.get("source_sha256") != digest(fixture["source"].encode()):
+        return "mismatch"
+    statuses = {case.get("status")}
+    if any(case.get(key) != value for key, value in fixture.items()):
+        statuses.add("mismatch")
+    for side in ("installed", "rust"):
+        result = case.get(side, {})
+        statuses.add(result.get("status"))
+        if result.get("status") == "pass" and result.get("events") != fixture["expected"]:
+            statuses.add("mismatch")
+    if statuses == {"pass"}:
+        return "pass"
+    return next((s for s in ("failed", "mismatch", "unsupported") if s in statuses), "unavailable")
+
+
 def sections(directory):
     yield solver_table()
     yield from timings(directory)
@@ -239,7 +271,8 @@ def sections(directory):
             identity = info.get("sha256") or info.get("reason", "unavailable")
             identities.append(f"{title} {tool} SHA-256: {identity}.")
         for case in data[key]:
-            rows.append([f"{title}: {label.format(**case)}", case[field],
+            status = scanner_status(case) if name == "scanner" else case[field]
+            rows.append([f"{title}: {label.format(**case)}", status,
                          case.get("source_sha256", "unavailable"), command])
     rows.extend([
         ["Contract migration", "controls only", "Inclusive deadlines and partial repairs", "python3 -m unittest test_contract_migration"],

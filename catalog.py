@@ -80,6 +80,10 @@ def coverage(data):
     difference = data["suites"].keys() ^ GAPS.keys()
     if data["revision"] != REVISION or difference:
         raise ValueError(f"expected {REVISION}, suite differences: {sorted(difference)}")
+    if digest(json.dumps(data, sort_keys=True).encode()) != (
+        "5548e2d9be8b955549ed7310553d40e478aa92eb258c881126708f568de2d371"
+    ):
+        raise ValueError(f"historical catalog differs from {REVISION}")
     rows = {
         key: dict(runner=data["suites"][key]["runner"], files=0, documents=0,
                   unchecked=0, failed=0, noisy=0, disqualified=0, gap=gap)
