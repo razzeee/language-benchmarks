@@ -95,3 +95,35 @@ throughout. The three timed string rows omit `cache_bytes` and
 The receipt identifies the original `workloads`, `samples` and `comparisons`
 by the SHA-256 of each field encoded with
 `json.dumps(value, sort_keys=True, separators=(",", ":")).encode()`.
+
+## Five paired rounds under contention
+
+The [five-round receipt](results/type-cost-v1-contended.json) covers a separate
+release build at `6d217210` with tracked ticket changes. Its binary matched
+the three-round smoke run. The workload hash matches the preflight. The
+compiler hash differs, so the two sessions remain separate.
+
+After one warmup, all 19 workloads completed five rounds with no failures.
+All 285 timed rows and 285 profile rows matched the expected compiler,
+source and answer hashes. The receipt gives five-sample medians for each
+workload and phase. Each array follows the column list for its pass.
+
+For `shared-u8`, the timed medians were:
+
+| Phase | Build CPU (ms) | Build elapsed (ms) | Peak RSS (KiB) | Binary (bytes) | 3,072 calls (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clean | 446.961 | 440.534 | 67,856 | 11,168 | 0.739 |
+| No-op | 432.602 | 425.765 | 67,856 | 11,168 | 0.665 |
+| Edit | 428.498 | 421.508 | 67,856 | 11,168 | 0.650 |
+
+Separate `shared-u8` profiles recorded median Z3 elapsed times of 379.415,
+369.265 and 367.639 ms in phase order. Each phase had medians of 48 queries,
+55,957 SMT bytes and 33,880 KiB peak Z3 RSS. All 285 profiles reported
+solver metrics. None reported `functions_reused`. The 15 timed string rows
+lacked cache and retained disk sizes. All 15 string profiles peaked at 36
+requested bytes and retained zero after 1,000 cycles.
+
+Only the seven shared variants entered comparisons. All 189 metrics had
+five pairs and no arithmetic flags. Contention rules out a performance
+claim or budget decision. Collect five fresh pairs on an idle host and
+confirm any breach in a second idle session.
