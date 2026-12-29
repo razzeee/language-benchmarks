@@ -212,6 +212,19 @@ Each command gets 64 MiB of address space, 10 CPU seconds and 120 seconds
 of wall time. Requests above one million rows, including `--rows 1000000000`,
 produce a skipped receipt before compilation or input generation.
 
+### Compare retained inventory storage
+
+Set `GILT_ROOT` to a gilt checkout and `GILT_BIN` to its Cargo compiler.
+Run `python3 inventory_storage.py` with GCC available. Split checks the
+result, capacity and sorted contents after each of 18 requests against
+two fixed arrays. A mismatch stops the run before it reports byte counts.
+
+The map retained 0 bytes at first, 9 after the first add, 18 after the
+second and 27 after the third. It kept all 27 bytes after the last removal.
+The fixed arrays reserved 27 bytes throughout. These counts cover entry
+storage only: each map slot holds an eight-byte SKU and a one-byte count.
+They exclude metadata, allocator overhead and temporary copies during growth.
+
 ### Compare scalar and tagged calls
 
 Run `python3 tagged_calls.py run/tagged.json --rounds 5 --repeats 4096`
