@@ -1,13 +1,47 @@
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import runtime_services as services
 
 
 class ServiceCosts(unittest.TestCase):
+    @unittest.skipUnless(os.getenv("GILT_BIN"), "requires a native gilt compiler")
+    def test_native_constant_clocks_fail_before_comparison(self):
+        with tempfile.TemporaryDirectory() as work:
+            for name in ("wall", "monotonic"):
+                directory = Path(work) / name
+                src = directory.with_suffix(".gilt")
+                call = f"clock.{name}_ns()"
+                src.write_text(services.source(name).replace(call, "105"))
+                subprocess.run(
+                    [os.environ["GILT_BIN"], "runtime", src, "--backend", "c", "--out", directory],
+                    check=True, stdout=subprocess.DEVNULL, timeout=30,
+                )
+                services.instrument(directory, name)
+                for executable in ("program", "profile"):
+                    with self.subTest(name=name, executable=executable):
+                        with self.assertRaisesRegex(ValueError, f"{name}: expected ordered readings"):
+                            services.replay(directory / executable, name, executable == "profile")
+
+    def test_constant_clock_cannot_pass_both_host_intervals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            program = Path(directory) / "clock"
+            for name, output in (("wall", "105"), ("monotonic", "105\\n105")):
+                for profile in (False, True):
+                    counts = "echo 'profile 0 0 0 0 0 0 0 0' >&2" if profile else ""
+                    program.write_text(f"#!/bin/sh\nprintf '{output}\\n'\n{counts}\n")
+                    program.chmod(0o700)
+                    with self.subTest(name=name, profile=profile), patch.object(
+                        time, "clock_gettime_ns", side_effect=[100, 110, 120, 130]
+                    ):
+                        with self.assertRaisesRegex(ValueError, f"{name}.*120.*130"):
+                            services.replay(program, name, profile)
+
     def test_silent_success_cannot_pass_as_a_numeric_or_input_check(self):
         for name in ("numeric", "stdin"):
             with self.assertRaisesRegex(ValueError, "negative"):

@@ -5,12 +5,22 @@ Python 3.11 or newer, GCC, glibc, readelf and libcurl development files.
 The HTTP fixture uses IPv4 loopback. Run `python3 -m unittest
 test_runtime_services` with the same `GILT_BIN` to include the native matrix.
 
-[The sample](results/runtime-services.json) records one successful input
-per executable with a debug compiler identified by its SHA-256. Each
-program adds two to an argument and checks for 42. The service cases add
+[The historical v1 sample](results/runtime-services.json) records one successful input
+per executable with a debug compiler identified by its SHA-256. It checked
+only that wall time was positive and monotonic readings never decreased.
+It predates the independent clock checks in `runtime-services-v2`.
+
+Each program adds two to an argument and checks for 42. The service cases add
 one operation or a pair of monotonic reads. HTTP also needs a clock for
 its deadline. The transfer payload is one byte, `*`. File replacement
 starts with `old`. Numeric, stdin and file reads also have a failing input.
+
+In v2, each clock executable prints its readings. The runner reads the
+matching Linux clock before and after each run and checks that the readings
+fall within that interval in order. It runs each executable twice and
+requires disjoint intervals so a fixed value cannot pass both runs.
+Clock sizes and imports now include output. Compare them with the `output`
+case when assessing the cost of the clock calls.
 
 Both the native C executable and a separately instrumented copy must
 pass before the comparison. `bytes` measures the stripped executable on

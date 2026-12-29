@@ -6,14 +6,16 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 from threading import Thread
 
 
 CASES = {
     "numeric": ([], ""),
     "output": (["output"], "output.print(value);"),
-    "wall": (["clock"], "let t=clock.wall_ns(); assert(t>0);"),
-    "monotonic": (["clock"], "let a=clock.monotonic_ns(); let b=clock.monotonic_ns(); assert(b>=a);"),
+    "wall": (["output", "clock"], "let t=clock.wall_ns(); assert(t>0); output.print(t);"),
+    "monotonic": (["output", "clock"], "let a=clock.monotonic_ns(); let b=clock.monotonic_ns(); "
+                  "assert(b>=a); output.print(a); output.print(b);"),
     "stdin": (["stream"], "let r=stream.read(data,0,1);"),
     "stdout": (["stream"], "data[0]=value; let r=stream.write(data,0,1);"),
     "stderr": (["stream"], "data[0]=value; let r=stream.write_error(data,0,1);"),
@@ -43,8 +45,17 @@ PEAK = {
 ZERO = (0, 0, 0, 0)
 
 
-def validate(run, name, profile):
+def validate(run, name, profile, interval=None):
     stdout = {"output": b"42\n", "stdout": b"*"}.get(name, b"")
+    if name in ("wall", "monotonic"):
+        count = 1 if name == "wall" else 2
+        if interval is None or not re.fullmatch(rb"([0-9]{1,20}\n)" * count, run.stdout):
+            raise ValueError(f"{name}: missing clock interval or invalid readings {run.stdout!r}")
+        start, end = interval
+        readings = list(map(int, run.stdout.splitlines()))
+        if not start <= readings[0] <= readings[-1] <= end:
+            raise ValueError(f"{name}: expected ordered readings in [{start}, {end}], got {readings}")
+        stdout = run.stdout
     stderr = b"*" if name == "stderr" else b""
     if run.returncode or run.stdout != stdout or not run.stderr.startswith(stderr):
         raise ValueError(f"{name}: unexpected result {run}")
@@ -115,6 +126,18 @@ def replay(program, name, profile):
     with tempfile.TemporaryDirectory() as work:
         path = Path(work) / "data"
         args = [program, "40"]
+        if name in ("wall", "monotonic"):
+            clock = time.CLOCK_REALTIME if name == "wall" else time.CLOCK_MONOTONIC
+            previous = None
+            for _ in range(2):
+                start = time.clock_gettime_ns(clock)
+                if previous is not None and start <= previous:
+                    raise ValueError(f"{name}: host clock did not advance between runs")
+                run = subprocess.run(args, cwd=work, capture_output=True, timeout=5)
+                end = time.clock_gettime_ns(clock)
+                result = validate(run, name, profile, (start, end))
+                previous = end
+            return result
         if name.startswith("file_"):
             args.append(path)
             if name != "file_create":
@@ -196,7 +219,7 @@ def compare(compiler):
             row["bytes"] = program.stat().st_size
             row["delta_bytes"] = row["bytes"] - rows["numeric"]["bytes"]
         return {
-            "protocol": "runtime-services-v1",
+            "protocol": "runtime-services-v2",
             "compiler_sha256": compiler_hash,
             "abi": artifact["abi"],
             "gcc": subprocess.check_output(["gcc", "-dumpfullversion"], text=True).strip(),
