@@ -1,0 +1,33 @@
+# Native runtime services
+
+Run `GILT_BIN=/path/to/gilt python3 runtime_services.py` on Linux with
+Python 3.11 or newer, GCC, glibc, readelf and libcurl development files.
+The HTTP fixture uses IPv4 loopback. Run `python3 -m unittest
+test_runtime_services` with the same `GILT_BIN` to include the native matrix.
+
+[The sample](results/runtime-services.json) records one successful input
+per executable with a debug compiler identified by its SHA-256. Each
+program adds two to an argument and checks for 42. The service cases add
+one operation or a pair of monotonic reads. HTTP also needs a clock for
+its deadline. The transfer payload is one byte, `*`. File replacement
+starts with `old`. Numeric, stdin and file reads also have a failing input.
+
+Both the native C executable and a separately instrumented copy must
+pass before the comparison. `bytes` measures the stripped executable on
+disk and `delta_bytes` uses the numeric executable as its reference.
+`needed` lists direct ELF dependencies. `imports` lists undefined dynamic
+symbols without symbol versions. The numeric check accepts only libc
+and reviewed imports. These checks cover dynamic linking, excluding
+library sizes, transitive dependencies and runtime loading.
+
+`peak` records the maximum of each gilt I/O budget counter after successful
+reservations. `retained` records the outstanding reservations when the
+program returns. File and HTTP operations reserve handles, allocation
+slots, pending bytes and transfers. HTTP reserves 512 header bytes plus
+one body byte. Standard streams use inherited descriptors outside these
+budgets. The counters exclude process memory, stack buffers, OS descriptor
+counts and libcurl internals.
+
+Each service row includes the compiler's rejection for module and shared
+library emission. The comparison covers native C only. It measures no
+timings and makes no claims about other compilers, targets or inputs.
