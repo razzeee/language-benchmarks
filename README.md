@@ -225,6 +225,31 @@ The fixed arrays reserved 27 bytes throughout. These counts cover entry
 storage only: each map slot holds an eight-byte SKU and a one-byte count.
 They exclude metadata, allocator overhead and temporary copies during growth.
 
+### Compare packet storage
+
+On Linux with GCC and GNU ld, set `GILT_ROOT` and `GILT_BIN` as above and
+run `python3 packet_storage.py`. The C reader copies the selected header
+into a new reply. The gilt example reuses its buffer. Both start with two
+three-byte buffers and an eleven-byte budget. Choosing the left header
+releases the right buffer before growth. Each reader must match fixed
+reply bytes, diagnostics and exit codes before profiling or timing.
+
+Each row covers one fresh process in packet order. Split hashes the compact
+JSON array of argument lists. Separate builds wrap `calloc`, `free`,
+`memcpy` and `fputc` with GCC builtins disabled. Counts cover successful
+buffer allocations and explicit copies, including growth. Peak bytes count
+overlapping capacities. Live bytes measure capacity at the first output
+byte, or zero if there is no output. Retained bytes measure capacity still
+allocated at process exit before OS cleanup. The invalid byte traps with
+both inputs allocated. These counts exclude allocator overhead and I/O.
+
+`results/packet-storage.json` records a local run under contention. The
+example came from gilt revision `e69681c1`. The existing compiler's source
+revision was unknown, so the report identifies the binary by SHA-256.
+Each elapsed sample includes process startup, pipe I/O and checks for all
+eight packets with profiling disabled. The second round reverses reader
+order. These two samples cannot establish a speed difference.
+
 ### Compare inventory lookup specializations
 
 On Linux x86-64 with GCC, set `GILT_ROOT` and `GILT_BIN` as above and run
