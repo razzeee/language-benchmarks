@@ -1,0 +1,539 @@
+{
+  "protocol": "runtime-services-v3",
+  "stream_cleanup": {
+    "early_return": {
+      "acquired": 2,
+      "released": 2,
+      "peak": 2,
+      "retained": 0
+    },
+    "second_open_failure": {
+      "acquired": 1,
+      "released": 1,
+      "peak": 1,
+      "retained": 0
+    }
+  },
+  "compiler_sha256": "b426b853f9314c763f8b32e76b11d91c5c6282f4d0958145df7a11debab21c74",
+  "abi": "x86_64-redhat-linux",
+  "gcc": "16.2.1",
+  "cases": {
+    "numeric": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "f1588383bbd61d13ff727d78f2efe489bfe0e4156a57ab71694ff970794481d3",
+      "source_sha256": "cab8aff3ac9d7825b474283136c3b4c2db018d2da2db9f7fb745422cd704e093",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "exit",
+        "fflush",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite"
+      ],
+      "bytes": 11192,
+      "delta_bytes": 0
+    },
+    "output": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "d3cc33250c5af883f2deeb5c9b08f423012d46e4c3e636d53f7752ef3f4d9afd",
+      "source_sha256": "d82ebdfba8847fcc2189b5b4d8765fb595be18bf5d19de410d08a43cc6d53a56",
+      "module": "error[runtime-target]: `module` cannot check std.v1.output at startup; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot check std.v1.output at startup; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite"
+      ],
+      "bytes": 11208,
+      "delta_bytes": 16
+    },
+    "wall": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "4c727f70336dcb3fc11059853157caebef4957b13c0274d0a66a6ce0d5aa451f",
+      "source_sha256": "17404dcd0238a695360a1e5a89b3c1de9c75f2eb581ac24bdfa8cccc1b4b198b",
+      "module": "error[runtime-target]: `module` cannot use std.v1.clock; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.clock; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "clock_gettime",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite"
+      ],
+      "bytes": 11216,
+      "delta_bytes": 24
+    },
+    "monotonic": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "fba8befa04ce75823d36bb518d1cdf770b98f097260e73cfb3350eb41097df84",
+      "source_sha256": "1efac3b43ed066ca957d1a4f085507566d6f38cc55e9eb60f4aae2b301a15dd2",
+      "module": "error[runtime-target]: `module` cannot use std.v1.clock; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.clock; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "clock_gettime",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite"
+      ],
+      "bytes": 11216,
+      "delta_bytes": 24
+    },
+    "stdin": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 1,
+        "released": 1,
+        "peak": 1,
+        "retained": 0
+      },
+      "sha256": "03e655926406990f999b7c69e42fb625194a4cc94af753f511d50163573633c6",
+      "source_sha256": "1ce09283888cd7892f5228799c5035d2dd7c33ca644a53d9bd03817f94547a59",
+      "module": "error[runtime-target]: `module` cannot use std.v1.stream; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.stream; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite",
+        "read",
+        "write"
+      ],
+      "bytes": 11248,
+      "delta_bytes": 56
+    },
+    "stdout": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 1,
+        "released": 1,
+        "peak": 1,
+        "retained": 0
+      },
+      "sha256": "8ae89249925f53647d1322a7f88729ee24b5d65d430846e82ed79e03adea1912",
+      "source_sha256": "1ccce4ae828ea455d395eb1083feea307c269ac6a725f52dc74c54be233f5c59",
+      "module": "error[runtime-target]: `module` cannot use std.v1.stream; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.stream; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite",
+        "read",
+        "signal",
+        "write"
+      ],
+      "bytes": 11256,
+      "delta_bytes": 64
+    },
+    "stderr": {
+      "peak": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 1,
+        "released": 1,
+        "peak": 1,
+        "retained": 0
+      },
+      "sha256": "b0f5a1773a2edc840581a9ce066bfeca6a60385714d857b50469fa0cf82055f5",
+      "source_sha256": "e9261a2dab0f052539f5117e9e3625f1c89fc685d33562fd6225d3fb8baf8e87",
+      "module": "error[runtime-target]: `module` cannot use std.v1.stream; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.stream; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fcntl",
+        "fflush",
+        "fileno",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite",
+        "read",
+        "signal",
+        "write"
+      ],
+      "bytes": 11256,
+      "delta_bytes": 64
+    },
+    "file_read": {
+      "peak": {
+        "handles": 1,
+        "allocations": 0,
+        "pending_bytes": 1,
+        "transfers": 1
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "ce39c3ccd9edbcf6cbd73e37fa633e82ec87651ca9085295ada208cb22697a62",
+      "source_sha256": "9ba2e3a9ffad0d824380f9ed6472411577e7ed2855ee384e34dc98081ecd6682",
+      "module": "error[runtime-target]: `module` cannot use std.v1.file; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.file; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fflush",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fstat",
+        "fwrite",
+        "open",
+        "read"
+      ],
+      "bytes": 11272,
+      "delta_bytes": 80
+    },
+    "file_create": {
+      "peak": {
+        "handles": 2,
+        "allocations": 1,
+        "pending_bytes": 1,
+        "transfers": 1
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "ea8ebbf38d800e8de7f22ca9315fdc57c2d7ead79be980d69fc5050674a49a74",
+      "source_sha256": "2b73ed337fb9e3a9fe9d12f801eaf14ba10dca68b259b226f8787a4877fade45",
+      "module": "error[runtime-target]: `module` cannot use std.v1.file; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.file; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fflush",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "free",
+        "fsync",
+        "fwrite",
+        "link",
+        "malloc",
+        "memcpy",
+        "mkstemp",
+        "open",
+        "strcpy",
+        "strrchr",
+        "unlink",
+        "write"
+      ],
+      "bytes": 11336,
+      "delta_bytes": 144
+    },
+    "file_replace": {
+      "peak": {
+        "handles": 2,
+        "allocations": 1,
+        "pending_bytes": 1,
+        "transfers": 1
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "2799d9e2c2fc0e75cf4bfae08f4735f01a5970b9d363802e3623608fbbc24476",
+      "source_sha256": "1a5b51c1e36519faffd94b299ab0ad6f24965b62f6f3f34c88f79ce40c7a0cc2",
+      "module": "error[runtime-target]: `module` cannot use std.v1.file; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.file; use the native C backend",
+      "needed": [
+        "libc.so.6"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "close",
+        "exit",
+        "fflush",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "free",
+        "fsync",
+        "fwrite",
+        "malloc",
+        "memcpy",
+        "mkstemp",
+        "open",
+        "rename",
+        "strcpy",
+        "strrchr",
+        "unlink",
+        "write"
+      ],
+      "bytes": 11336,
+      "delta_bytes": 144
+    },
+    "http": {
+      "peak": {
+        "handles": 1,
+        "allocations": 1,
+        "pending_bytes": 513,
+        "transfers": 1
+      },
+      "retained": {
+        "handles": 0,
+        "allocations": 0,
+        "pending_bytes": 0,
+        "transfers": 0
+      },
+      "stream_descriptors": {
+        "acquired": 0,
+        "released": 0,
+        "peak": 0,
+        "retained": 0
+      },
+      "sha256": "314d3bd67dac887bb03efd9fa854705a2651f51b70e055aa6c7850c04a200242",
+      "source_sha256": "0417b751d3bd4ca0a824fb856ca56cecb83da9e5a15a7633cf2d1c1f99f344d0",
+      "module": "error[runtime-target]: `module` cannot use std.v1.http; use the native C backend",
+      "sharedlib": "error[runtime-target]: `sharedlib` cannot use std.v1.http; use the native C backend",
+      "needed": [
+        "libc.so.6",
+        "libcurl.so.4"
+      ],
+      "imports": [
+        "__errno_location",
+        "__gmon_start__",
+        "__isoc23_strtol",
+        "__isoc23_strtoull",
+        "__libc_start_main",
+        "clock_gettime",
+        "curl_easy_cleanup",
+        "curl_easy_getinfo",
+        "curl_easy_init",
+        "curl_easy_perform",
+        "curl_easy_setopt",
+        "curl_global_cleanup",
+        "curl_global_init",
+        "exit",
+        "fflush",
+        "fprintf",
+        "fputc",
+        "fputs",
+        "fwrite",
+        "memchr",
+        "memcpy",
+        "strcspn",
+        "strncmp",
+        "strspn"
+      ],
+      "bytes": 11352,
+      "delta_bytes": 160
+    }
+  }
+}

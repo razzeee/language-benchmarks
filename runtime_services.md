@@ -21,6 +21,11 @@ in the instrumented executable. It records peak and retained copies
 separately from reservations. `stream_cleanup` checks an early return
 after two acquisitions and a failure during the second acquisition.
 
+In the [v3 run](results/runtime-services-v3.json), stdin, stdout and stderr
+each acquired and released one descriptor. The early return released both
+copies. When the second acquisition failed, the program released the first.
+All 11 cases ended with zero outstanding reservations and no retained copies.
+
 Each program adds two to an argument and checks for 42. The service cases add
 one operation or a pair of monotonic reads. HTTP also needs a clock for
 its deadline. The transfer payload is one byte, `*`. File replacement
@@ -52,3 +57,15 @@ counts and libcurl internals.
 Each service row includes the compiler's rejection for module and shared
 library emission. The comparison covers native C only. It measures no
 timings and makes no claims about other compilers, targets or inputs.
+
+## Release build
+
+Split `652016aeea7bcabe9f4a26cc438ef8b225d21f88` ran runtime services v3
+and packet storage v2 under I/O contention. Both used the same release
+compiler as the three-round, four-language smoke check:
+
+- gilt revision `aa4eeacde66c7aff76c7bdabde4bfcb162ac9022`
+- Binary SHA-256 `b426b853f9314c763f8b32e76b11d91c5c6282f4d0958145df7a11debab21c74`
+
+Before and after the runs, the only tracked changes in gilt were edits
+to self-hosted compiler ticket 32 and type system ticket 54.
