@@ -1,0 +1,232 @@
+{
+  "protocol": "packet-storage-v2",
+  "compiler": "gilt 0.1.0",
+  "compiler_sha256": "b426b853f9314c763f8b32e76b11d91c5c6282f4d0958145df7a11debab21c74",
+  "source_sha256": "61d3ca861044853754f0358d134095147b859a29d9ec580d212e0263a79396f6",
+  "gcc": "gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+  "c_sha256": {
+    "copy": "baadf2b539983df89897db1667566041981114a9dd13e25a088331dbb4af3b83",
+    "reuse": "2104a50ec02dee934e054acd2d71a2019b53e24161f795bcffef148234de5f12",
+    "profile": "accbd0f772d3b7b7160884396acb76b19780604ffcbdb479e3063fab11b16263"
+  },
+  "packets": [
+    [
+      0,
+      17,
+      42,
+      91,
+      8,
+      0,
+      0
+    ],
+    [
+      1,
+      255,
+      1,
+      0,
+      255,
+      0,
+      0
+    ],
+    [
+      0,
+      17,
+      42,
+      91,
+      8,
+      2,
+      0
+    ],
+    [
+      1,
+      17,
+      42,
+      91,
+      8,
+      3,
+      0
+    ],
+    [
+      0,
+      17,
+      42,
+      91,
+      8,
+      3,
+      0
+    ],
+    [
+      1,
+      17,
+      42,
+      91,
+      8,
+      9,
+      0
+    ],
+    [
+      0,
+      17,
+      42,
+      91,
+      8,
+      2,
+      1
+    ],
+    [
+      0,
+      17,
+      42,
+      91,
+      256,
+      0,
+      0
+    ]
+  ],
+  "copy": {
+    "workload_sha256": "a461a6391d115fe2e9d25509326653838497607ac365c8ecf840aa4a4d8c13dc",
+    "profile": [
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 9,
+        "live_at_output_bytes": 3,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 6,
+        "live_at_output_bytes": 3,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 11,
+        "live_at_output_bytes": 5,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 9,
+        "live_at_output_bytes": 6,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 10,
+        "live_at_output_bytes": 4,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 7,
+        "live_at_output_bytes": 4,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 2,
+        "peak_bytes": 11,
+        "live_at_output_bytes": 0,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 2,
+        "copies": 0,
+        "copied_bytes": 0,
+        "peak_bytes": 6,
+        "live_at_output_bytes": 0,
+        "retained_bytes": 6
+      }
+    ],
+    "elapsed_ns": [
+      4683340,
+      4791200
+    ]
+  },
+  "reuse": {
+    "workload_sha256": "a461a6391d115fe2e9d25509326653838497607ac365c8ecf840aa4a4d8c13dc",
+    "profile": [
+      {
+        "allocations": 2,
+        "copies": 0,
+        "copied_bytes": 0,
+        "peak_bytes": 6,
+        "live_at_output_bytes": 6,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 2,
+        "copies": 0,
+        "copied_bytes": 0,
+        "peak_bytes": 6,
+        "live_at_output_bytes": 3,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 3,
+        "peak_bytes": 11,
+        "live_at_output_bytes": 8,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 3,
+        "peak_bytes": 9,
+        "live_at_output_bytes": 6,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 3,
+        "peak_bytes": 10,
+        "live_at_output_bytes": 7,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 3,
+        "peak_bytes": 7,
+        "live_at_output_bytes": 4,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 3,
+        "copies": 1,
+        "copied_bytes": 3,
+        "peak_bytes": 11,
+        "live_at_output_bytes": 0,
+        "retained_bytes": 0
+      },
+      {
+        "allocations": 2,
+        "copies": 0,
+        "copied_bytes": 0,
+        "peak_bytes": 6,
+        "live_at_output_bytes": 0,
+        "retained_bytes": 6
+      }
+    ],
+    "elapsed_ns": [
+      4442609,
+      4512420
+    ]
+  }
+}

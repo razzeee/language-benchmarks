@@ -256,6 +256,13 @@ Each elapsed sample includes process startup, pipe I/O and checks for all
 eight packets with profiling disabled. The second round reverses reader
 order. These two samples cannot establish a speed difference.
 
+In the [v2 run](results/packet-storage-v2.json), reuse avoided a two-byte
+copy on each of the first two packets. On the next five, growth copied
+three bytes each time. Both readers retained six bytes on the invalid
+packet and zero on the other seven. I/O contention limits what the two
+timing samples can tell us. See the [shared release build](runtime_services.md#release-build)
+for the compiler revision and digest.
+
 ### Compare two-source search modes
 
 Set `GILT_BIN` to the native gilt compiler and run `python3 search_modes.py`
