@@ -250,6 +250,40 @@ Each elapsed sample includes process startup, pipe I/O and checks for all
 eight packets with profiling disabled. The second round reverses reader
 order. These two samples cannot establish a speed difference.
 
+### Compare two-source search modes
+
+Set `GILT_BIN` to the native gilt compiler and run `python3 search_modes.py`
+on Linux with GCC. Each source supplies a one-byte success flag and a
+one-byte station ID. The sequential program checks the replies inline.
+The task program moves each reply to a child that checks the flag and
+yields before returning the ID. It runs with one cooperative worker or
+at most two native workers. The parent joins in source order.
+
+Before timing, every executable must return `7, 3` and `17, 29` in order
+on separate inputs. Cancellation must keep the previous result `42`.
+The cancelled children trap if dispatched. Split checks stdout, stderr
+and exit status again on the measured cases.
+
+`results/search-modes.json` records one local sample per mode under
+contention with GCC 16.2.1 at `-O0`. The SHA-256 identifies the debug
+compiler. Its exact source revision was unavailable. The samples cannot
+establish a performance difference.
+
+* Throughput is one successful search divided by wall time, including
+  process startup, pipe I/O and exit. It excludes compilation and profiling.
+* Cancellation latency uses the monotonic clock in a separate build.
+  It starts before skipping sequential work or cancelling both pending
+  children and ends after buffer cleanup. No host request is in flight.
+* Queue depth counts pending children before dispatch or cancellation.
+  The sequential program has no queue.
+* Admitted and retained bytes count buffer capacity charged to the gilt
+  budget at admission and after cleanup. They exclude thread stacks,
+  allocator overhead and other process memory.
+
+The probes depend on the generated C declarations for `admitted` and
+`drained`. Split refuses a changed layout. These observations cover
+scripted replies only. They do not measure browser or HTTP latency.
+
 ### Compare inventory lookup specializations
 
 On Linux x86-64 with GCC, set `GILT_ROOT` and `GILT_BIN` as above and run

@@ -1,0 +1,21 @@
+program {
+    budget(4);
+    let first = 42;
+    let second = 0;
+    buffer left[2,2] { buffer right[2,2] {
+        left[0] = 1;
+        left[1] = arg(2);
+        right[0] = 1;
+        right[1] = arg(3);
+        let admitted = 0;
+        if arg_is(1,"search") {
+            assert(left[0] == 1);
+            assert(right[0] == 1);
+            first = left[1];
+            second = right[1];
+        }
+    } else { assert(0); } } else { assert(0); }
+    let drained = 0;
+    print(first);
+    if second { print(second); }
+}

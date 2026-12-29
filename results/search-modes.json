@@ -1,0 +1,50 @@
+{
+  "compiler_sha256": "3a886cbd99d63b653dada552e62dd525dd4fab547a9fedb100c63f32edcdbe20",
+  "samples": {
+    "sequential": {
+      "search": {
+        "queue_depth": 0,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancel": {
+        "queue_depth": 0,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancellation_ns": 1050,
+      "elapsed_ns": 500301,
+      "searches_per_second": 1998.7967243719281
+    },
+    "cooperative": {
+      "search": {
+        "queue_depth": 2,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancel": {
+        "queue_depth": 2,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancellation_ns": 1010,
+      "elapsed_ns": 509711,
+      "searches_per_second": 1961.8960548232233
+    },
+    "parallel": {
+      "search": {
+        "queue_depth": 2,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancel": {
+        "queue_depth": 2,
+        "admitted_bytes": 4,
+        "retained_bytes": 0
+      },
+      "cancellation_ns": 820,
+      "elapsed_ns": 619211,
+      "searches_per_second": 1614.9583905970662
+    }
+  }
+}
