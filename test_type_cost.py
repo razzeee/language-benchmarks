@@ -4,6 +4,8 @@ from pathlib import Path
 import unittest
 
 from type_cost import allocations, budget, collect, comparisons, floating, integer, shared, strings
+from integer_cost import validate
+from workloads import digest
 
 
 class TypeCost(unittest.TestCase):
@@ -20,6 +22,18 @@ class TypeCost(unittest.TestCase):
                         replace(signed, edited_answers=signed.original_answers)):
             with self.assertRaises(ValueError):
                 shared(control, variant)
+
+    def test_constant_answers_cannot_replace_graph_calls(self):
+        cases = [integer("u8"), integer("i8")]
+        for index, case in enumerate(cases):
+            for revision, answer in (("clean", b"1"), ("edited", b"7")):
+                with self.subTest(case=case.name, revision=revision):
+                    source = getattr(case, revision)
+                    self.assertEqual(source.count(b"node0(x)"), 23)
+                    pair = cases.copy()
+                    pair[index] = replace(case, **{revision: source.replace(b"node0(x)", answer)})
+                    with self.assertRaises(ValueError):
+                        shared(*pair)
 
     def test_budget_requires_complete_pairs_and_both_allowances(self):
         def artifact(control, variant):
@@ -40,6 +54,17 @@ class TypeCost(unittest.TestCase):
             self.assertEqual(case.edited_answers, b"0\n1\n0\n0\n")
             with self.assertRaises(ValueError):
                 shared(integer("u8"), case)
+
+    def test_clean_string_library_cannot_answer_the_edit(self):
+        case = strings()
+        clean = b"x\0\xf0\x9f\x98\x80"
+        rows = [dict(phase=phase, source_sha256=digest(case.edited if phase == "edit" else case.clean),
+                     output_sha256=digest(clean), compiler_sha256="compiler")
+                for phase in ("clean", "no-op", "edit")]
+        with self.assertRaisesRegex(ValueError, "full-string edit: wrong output_sha256"):
+            validate(case, rows, "compiler")
+        rows[-1]["output_sha256"] = digest(b"y\0\xf0\x9f\x98\x80")
+        validate(case, rows, "compiler")
 
     def test_release_must_free_every_byte_after_observed_allocations(self):
         self.assertEqual(allocations(b"peak 36 bytes, retained 0 bytes\n"),
@@ -86,10 +111,21 @@ class TypeCost(unittest.TestCase):
                 self.assertEqual(row["allocations"]["retained_bytes"], 0)
 
     @unittest.skipUnless(os.getenv("GILT_TYPE_COMPILER"), "requires rebuilt gilt and GILT_ROOT")
-    def test_stale_graph_prevents_comparison(self):
-        case = integer("i8")
+    def test_stale_string_library_stops_warmup(self):
+        case = strings()
         result = collect(Path(os.environ["GILT_TYPE_COMPILER"]), Path(os.environ["GILT_ROOT"]),
-                         [integer("u8"), replace(case, edited=case.clean)], 1)
+                         [replace(case, edited=case.clean)], 1)
+        failure, = result["failures"]
+        self.assertEqual((failure["pass"], failure["phase"]), ("warmup", "edit"))
+        self.assertIn("prefix(kept, 3)", failure["error"])
+        self.assertFalse(result["samples"])
+        self.assertFalse(result["comparisons"])
+
+    @unittest.skipUnless(os.getenv("GILT_TYPE_COMPILER"), "requires rebuilt gilt and GILT_ROOT")
+    def test_stale_graph_prevents_comparison(self):
+        case = integer("i8", full=True)
+        result = collect(Path(os.environ["GILT_TYPE_COMPILER"]), Path(os.environ["GILT_ROOT"]),
+                         [integer("u8"), integer("i8"), replace(case, edited=case.clean)], 1)
         self.assertIn("expected 7", result["failures"][0]["error"])
         self.assertEqual(result["failures"][0]["pass"], "warmup")
         self.assertFalse(result["comparisons"])

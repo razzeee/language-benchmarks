@@ -18,8 +18,9 @@ An observed leak or failed assertion invalidates the run.
 ## What the samples cover
 
 The shared graph uses the 24 functions from the integer control. Only the
-input type varies. Each contract restricts `x` to 0 through 127. The runner
-checks all 3,072 calls for each signed and unsigned width. Every answer must
+input type varies. The runner checks both source revisions against the graph
+for that width before sampling. Each contract restricts `x` to 0 through 127.
+The runner checks all 3,072 calls for each signed and unsigned width. Every answer must
 be 1 before the shared callee edit and 7 afterwards. Only these workloads
 enter `comparisons`.
 
@@ -32,11 +33,13 @@ the shared graph restriction. Their execution samples have different sizes:
 * Each float policy adds one at its precision's rounding boundary. The
   four requests cover the tie, its successor, positive infinity and NaN.
   Double negation of the finite guard must preserve all four answers.
-* The string library has length and slice preconditions. Its edit changes
-  the suffix beyond the requested prefix. The pinned gilt native caller
+* The string library prepends `x` before slicing. The edit changes `x` to `y`.
+  Split checks all six bytes of the three-scalar prefix, including the NUL
+  and the four-byte emoji, in both builds. The pinned gilt native caller
   checks ownership after releasing the input, malformed text, allocation
-  limits and 1,000 join, terminal slice and release cycles. Its timed batch
-  includes setup and error checks. A separate build of the generated C with
+  limits and 1,000 cycles of joins, owned emoji slices, empty terminal
+  slices and releases. Its timed batch includes setup and error checks.
+  A separate build of the generated C with
   wrapped `malloc` and `free` checks forced allocation failures and reports
   peak live bytes during the loop and retained bytes after final release.
   These counts exclude allocator overhead. They do not measure process RSS.

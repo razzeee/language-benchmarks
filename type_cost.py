@@ -1,5 +1,6 @@
 import argparse
 from contextlib import nullcontext
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -66,12 +67,17 @@ def integer(ty, full=False):
 
 
 def shared(control, variant):
-    if (control.name != "shared-u8" or variant.name not in {"shared-" + ty for ty in WIDTHS}
-            or control.baseline != integer("u8").baseline
-            or variant.baseline != integer(variant.name.removeprefix("shared-")).baseline
-            or control.inputs != variant.inputs or control.original_answers != variant.original_answers
-            or control.edited_answers != variant.edited_answers):
-        raise ValueError("unmatched graph inputs or answers")
+    if control != integer("u8"):
+        raise ValueError("expected the shared-u8 control graph")
+    width = variant.name.removeprefix("shared-")
+    if width not in WIDTHS:
+        raise ValueError(f"unknown graph width: {width}")
+    parameter = f"x: {width}".encode()
+    expected = replace(control, name="shared-" + width, baseline=integer(width).baseline,
+                       clean=control.clean.replace(b"x: u8", parameter),
+                       edited=control.edited.replace(b"x: u8", parameter))
+    if variant != expected:
+        raise ValueError(f"unmatched shared graph: {variant.name}")
     return len(control.inputs.splitlines())
 
 
@@ -106,7 +112,7 @@ def strings():
 fn prefix(s: string, n: u64) -> string
     requires s.utf8_bytes <= 1048576 && n <= s.scalar_count;
     ensures result.scalar_count == n;
-{ (s + "x").slice(0, n) }
+{ ("x" + s).slice(0, n) }
 fn join(s: string) -> string
     requires s.utf8_bytes <= 1048576;
     ensures result.utf8_bytes == s.utf8_bytes + 2;
@@ -121,7 +127,8 @@ fn join(s: string) -> string
                     ensures=["(result.scalar_count == n)"]),
         join=dict(parameters=[s], returns="string", requires=["(s.utf8_bytes <= 1048576)"],
                   ensures=["(result.utf8_bytes == (s.utf8_bytes + 2))"]))
-    return Workload("full-string", source, source.replace(b'"x"', b'"y"'), trusted, b"", b"", b"")
+    return Workload("full-string", source, source.replace(b'"x"', b'"y"'), trusted, b"",
+                    b"x\0\xf0\x9f\x98\x80", b"y\0\xf0\x9f\x98\x80")
 
 
 def allocations(output):
@@ -133,7 +140,7 @@ def allocations(output):
 
 
 PHASES = ("clean", "no-op", "edit")
-CALLER = "6a550d5341082849fee9964318a43a0bebaa1f6adb40b0eb11a9409a67c89fb3"
+CALLER = "aff3feb47ed8c353c88ae1abdb8163c4af878682bc66ccde8d50fe0b0b169326"
 
 
 def string_sequence(root, compiler, case, context, caller):
@@ -182,11 +189,15 @@ def string_sequence(root, compiler, case, context, caller):
         subprocess.run([*gcc, "-L.", "-lprogram", "-Wl,-rpath,$ORIGIN", "-o", "program"],
                        cwd=out, check=True, timeout=30)
         output = subprocess.check_output([program], timeout=10)
+        expected = case.edited_answers if phase == "edit" else case.original_answers
+        check_answers(b"prefix(kept, 3)", expected, output)
         if mode == "profile":
             subprocess.run([*gcc, "-DTRACK_ALLOCATIONS", "program.c",
                             "-Wl,--wrap=malloc,--wrap=free", "-o", "tracked"],
                            cwd=out, check=True, timeout=30)
-            metrics["allocations"] = allocations(subprocess.check_output([out / "tracked"], timeout=10))
+            tracked = subprocess.check_output([out / "tracked"], timeout=10)
+            check_answers(b"prefix(kept, 3)", expected, tracked[:len(expected)])
+            metrics["allocations"] = allocations(tracked[len(expected):])
         rows.append(dict(context, **metrics, compiler_identity=report["compiler"],
                          compiler_sha256=report["compiler_sha256"], source_sha256=digest(source.read_bytes()),
                          output_sha256=digest(output)))
