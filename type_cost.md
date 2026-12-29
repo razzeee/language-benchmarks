@@ -75,6 +75,23 @@ time, peak RSS and SMT bytes under `solver`. A missing or mismatched query
 count leaves those metrics null. The compiler's `solver_ns` includes probe
 overhead. Compiler-only CPU and RSS and hardware counters are unavailable.
 
-No rebuilt compiler samples or budget decisions accompany this protocol.
-The existing control measurements predate float support. I/O contention
-and limited memory prevented a new run.
+## Rebuilt compiler preflight
+
+The [preflight receipt](results/type-cost-v1-preflight.json) covers one
+warmup and one round under contention. The gilt checkout at `9d1507d9` had
+tracked ticket changes. The same binary matched the smoke workload in all
+three rounds alongside Blood, Rust and C.
+
+All 19 workloads completed both passes without failures. The source and
+output hashes matched the expected revision in all 114 rows. Each string
+profile peaked at 36 requested bytes and retained zero after 1,000 cycles.
+All seven shared comparisons had one pair per metric. All 189 breach fields
+were null. This run supports no performance or budget conclusion.
+
+All 57 profiles reported solver metrics, but `functions_reused` was null
+throughout. The three timed string rows omit `cache_bytes` and
+`retained_disk_bytes`.
+
+The receipt identifies the original `workloads`, `samples` and `comparisons`
+by the SHA-256 of each field encoded with
+`json.dumps(value, sort_keys=True, separators=(",", ":")).encode()`.

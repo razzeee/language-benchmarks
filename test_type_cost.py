@@ -1,14 +1,33 @@
 from dataclasses import replace
+import json
 import os
 from pathlib import Path
 import unittest
 
-from type_cost import allocations, budget, collect, comparisons, floating, integer, shared, strings
+from type_cost import CALLER, WIDTHS, allocations, budget, collect, comparisons, floating, integer, shared, strings
 from integer_cost import validate
 from workloads import digest
 
 
 class TypeCost(unittest.TestCase):
+    def test_preflight_covers_every_width_and_both_revisions(self):
+        receipt = Path(__file__).parent / "results/type-cost-v1-preflight.json"
+        self.assertEqual(set(WIDTHS), {"u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"})
+        cases = [integer(ty, full) for full in (False, True) for ty in WIDTHS]
+        cases.extend([floating("f32"), floating("f64"), strings()])
+        workloads = {}
+        for case in cases:
+            if case.name.startswith("shared-"):
+                self.assertEqual(shared(cases[0], case), 3072)
+            workloads[case.name] = dict(
+                requests=len(case.inputs.splitlines()) if case.inputs else None,
+                input_sha256=digest(case.inputs) if case.inputs else CALLER,
+                baseline_sha256=digest(case.baseline),
+                clean_sha256=digest(case.clean), edit_sha256=digest(case.edited),
+                original_sha256=digest(case.original_answers), edited_sha256=digest(case.edited_answers))
+        encoded = json.dumps(workloads, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(digest(encoded), json.loads(receipt.read_text())["workloads_sha256"])
+
     def test_only_the_shared_graph_is_comparable(self):
         control = integer("u8")
         signed = integer("i8")
