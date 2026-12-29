@@ -2,6 +2,7 @@ import os
 from dataclasses import replace
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from installed_edit import graph
 from integer_cost import collect, solver_metrics, validate
@@ -9,6 +10,11 @@ from workloads import digest
 
 
 class IntegerCost(unittest.TestCase):
+    def test_legacy_solver_cannot_change_only_the_timed_pass(self):
+        with patch.dict(os.environ, {"PROOF_Z3": "other-z3"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "GILT_Z3"):
+                collect(Path(__file__), [], 1)
+
     @unittest.skipUnless(os.getenv("GILT_COST_COMPILER"), "requires a production gilt binary")
     def test_execution_and_solver_costs_come_from_separate_passes(self):
         samples = collect(Path(os.environ["GILT_COST_COMPILER"]), [graph()], 1)

@@ -138,7 +138,7 @@ class UnsupportedSignature(ValueError):
     pass
 
 
-def sequence(root, compiler, backend, workload, context):
+def sequence(root, compiler, backend, workload, context, check_tools=None):
     cache = root / "cache"
     cache.mkdir()
     baseline = root / "contracts.json"
@@ -148,6 +148,8 @@ def sequence(root, compiler, backend, workload, context):
     rows = []
     for phase in ("clean", "no-op", "edit"):
         context["phase"] = phase
+        if check_tools:
+            check_tools()
         if phase == "edit":
             source.write_bytes(workload.edited)
         expected = workload.edited_answers if phase == "edit" else workload.original_answers
@@ -179,6 +181,8 @@ def sequence(root, compiler, backend, workload, context):
                     raise UnsupportedSignature(run.stderr.decode())
                 raise ValueError((run.stderr + run.stdout).decode(errors="replace"))
             log.write_bytes(run.stdout)
+        if check_tools:
+            check_tools()
         report = json.loads((out / "build.json" if standalone else log).read_bytes())
         artifact, = report["artifacts"]
         program = out / "program"
