@@ -1,0 +1,30 @@
+record Item { count: u8 }
+record Part { code: u64 }
+record ItemEntry { key: u8, value: Item }
+record PartEntry { key: u8, value: Part }
+enum ItemLookup { FoundItem(Item), MissingItem }
+enum PartLookup { FoundPart(Part), MissingPart }
+
+fn lookup_item(entry: ItemEntry, key: u8) -> ItemLookup {
+    if entry.key == key { FoundItem(entry.value) } else { MissingItem }
+}
+
+fn lookup_part(entry: PartEntry, key: u8) -> PartLookup {
+    if entry.key == key { FoundPart(entry.value) } else { MissingPart }
+}
+
+test item {
+    lookup_item(ItemEntry { key: 1, value: Item { count: 0 } }, 1) == FoundItem(Item { count: 0 })
+}
+
+test part {
+    lookup_part(PartEntry { key: 2, value: Part { code: 300 } }, 2) == FoundPart(Part { code: 300 })
+}
+
+test absent_item {
+    lookup_item(ItemEntry { key: 1, value: Item { count: 0 } }, 2) == MissingItem
+}
+
+test absent_part {
+    lookup_part(PartEntry { key: 2, value: Part { code: 300 } }, 1) == MissingPart
+}

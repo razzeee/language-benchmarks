@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 
 
+PACKED_ENTRY_BYTES = ctypes.sizeof(ctypes.c_uint64) + ctypes.sizeof(ctypes.c_uint8)
+
 REQUESTS = [
     ("lookup", 10, 0),
     ("add", 10, 0),
@@ -82,7 +84,7 @@ def compare(requests, reports):
             raise ValueError(f"step {step} {request}: expected {expected!r}, got {line!r}")
         slots.append(int(line.split()[1]))
     return {
-        "map_bytes": [capacity * 9 for capacity in slots],
+        "map_bytes": [capacity * PACKED_ENTRY_BYTES for capacity in slots],
         "fixed_bytes": ctypes.sizeof(fixed.keys) + ctypes.sizeof(fixed.counts),
     }
 

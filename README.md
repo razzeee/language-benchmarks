@@ -225,6 +225,26 @@ The fixed arrays reserved 27 bytes throughout. These counts cover entry
 storage only: each map slot holds an eight-byte SKU and a one-byte count.
 They exclude metadata, allocator overhead and temporary copies during growth.
 
+### Compare inventory lookup specializations
+
+On Linux x86-64 with GCC, set `GILT_ROOT` and `GILT_BIN` as above and run
+`python3 inventory_specialization.py`. The `samples` comparison checks
+four lookups with two payload types. It expects six distinct instances
+for the generic source and zero for the concrete functions. The elapsed
+time includes parsing, type checking and running the examples.
+
+gilt cannot export generic functions. The native comparison builds two
+concrete functions in each library. One uses four record and enum
+specializations. The control declares each type separately. Split checks
+the tags and payloads for all four calls and reports `libprogram.so`
+bytes alone. The fixed arrays above measure retained storage separately.
+
+Split checks counts in a separate run before timing one fresh process
+with profiling disabled. Native build
+time includes GCC and publication. File caches and machine load can vary.
+These checks do not measure native generic function size or establish
+a speed difference. No timings or artifact sizes have been recorded yet.
+
 ### Compare scalar and tagged calls
 
 Run `python3 tagged_calls.py run/tagged.json --rounds 5 --repeats 4096`
