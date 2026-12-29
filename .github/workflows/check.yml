@@ -55,6 +55,10 @@ jobs:
         with:
           node-version: '22'
       - run: sha256sum --check checks/dashboard.sha256
+      - name: Install libcurl for runtime service tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
       - run: python3 -m unittest -v
       - run: python3 report.py results > results/report.md
       - run: python3 dashboard.py results
