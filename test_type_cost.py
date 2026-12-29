@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import patch
 
 from type_cost import CALLER, WIDTHS, allocations, budget, collect, comparisons, floating, integer, shared, strings
 from integer_cost import validate
@@ -10,6 +12,28 @@ from workloads import digest
 
 
 class TypeCost(unittest.TestCase):
+    def test_tool_change_during_warmup_stops_before_the_next_phase(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "tests").mkdir()
+            (root / "tests/native_strings.c").write_bytes(b"")
+            for name in ("gilt", "gcc", "z3"):
+                tool = root / name
+                tool.write_text("#!/bin/sh\necho version\n")
+                tool.chmod(0o700)
+            with patch.dict(os.environ, dict(PATH=work), clear=True):
+                compiler = root / "gilt"
+                compiler.write_text("""#!/bin/sh
+if [ "$1" = --version ]; then echo version; exit; fi
+echo 'echo replaced' >> "$PATH/z3"
+echo '{}'
+""")
+                result = collect(compiler, root, [integer("u8")], 1)
+            self.assertEqual(result["failures"][0]["phase"], "clean")
+            self.assertIn("z3 identity changed", result["failures"][0]["error"])
+            self.assertFalse(result["samples"])
+            self.assertFalse(result["comparisons"])
+
     def test_preflight_covers_every_width_and_both_revisions(self):
         receipt = Path(__file__).parent / "results/type-cost-v1-preflight.json"
         self.assertEqual(set(WIDTHS), {"u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"})

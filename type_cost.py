@@ -2,7 +2,6 @@ import argparse
 from contextlib import nullcontext
 from dataclasses import replace
 import json
-import os
 from pathlib import Path
 import platform
 import re
@@ -11,11 +10,9 @@ from statistics import median
 import subprocess
 import sys
 import tempfile
-import time
 
-from compiler_corpus import check_proof
 from installed_edit import Workload, check_answers, graph, profile, sequence
-from integer_cost import solver_metrics, solver_probe, validate
+from integer_cost import check_phase, solver_path, solver_probe, validate
 from native_edit import CACHE_BYTES, environment, measure
 from workloads import digest
 
@@ -143,7 +140,7 @@ PHASES = ("clean", "no-op", "edit")
 CALLER = "aff3feb47ed8c353c88ae1abdb8163c4af878682bc66ccde8d50fe0b0b169326"
 
 
-def string_sequence(root, compiler, case, context, caller):
+def string_sequence(root, compiler, case, context, caller, check_tools):
     if digest(caller) != CALLER:
         raise ValueError("unreviewed string caller")
     (root / "caller.c").write_bytes(caller)
@@ -156,6 +153,7 @@ def string_sequence(root, compiler, case, context, caller):
     rows = []
     for phase in PHASES:
         context["phase"] = phase
+        check_tools()
         if phase == "edit":
             source.write_bytes(case.edited)
         scratch = root / phase
@@ -174,6 +172,7 @@ def string_sequence(root, compiler, case, context, caller):
             metrics["artifact_bytes"] = (out / "libprogram.so").stat().st_size
         else:
             log.write_bytes(subprocess.check_output(command, env=env, timeout=120))
+        check_tools()
         report = json.loads(log.read_bytes())
         if trusted.read_bytes() != case.baseline:
             raise ValueError("string baseline changed")
@@ -198,6 +197,7 @@ def string_sequence(root, compiler, case, context, caller):
             tracked = subprocess.check_output([out / "tracked"], timeout=10)
             check_answers(b"prefix(kept, 3)", expected, tracked[:len(expected)])
             metrics["allocations"] = allocations(tracked[len(expected):])
+        check_tools()
         rows.append(dict(context, **metrics, compiler_identity=report["compiler"],
                          compiler_sha256=report["compiler_sha256"], source_sha256=digest(source.read_bytes()),
                          output_sha256=digest(output)))
@@ -206,33 +206,27 @@ def string_sequence(root, compiler, case, context, caller):
 
 def sample(root, compiler, case, context, caller, identity):
     mode = context["pass"]
-    with solver_probe(root) if mode == "profile" else nullcontext():
+    solver = solver_path()
+
+    def check_tools():
+        for name, actual in tools(compiler, solver).items():
+            if identity[name] != actual:
+                raise ValueError(f"{name} identity changed")
+
+    with solver_probe(root, solver) if mode == "profile" else nullcontext():
         if case.name == "full-string":
-            rows = string_sequence(root, compiler, case, context, caller)
+            rows = string_sequence(root, compiler, case, context, caller, check_tools)
         else:
-            rows = sequence(root, compiler, "c", case, context)
-    validate(case, rows, identity["sha256"])
+            rows = sequence(root, compiler, "c", case, context, check_tools)
+    validate(case, rows, identity["gilt"]["sha256"])
     for row in rows:
         phase = row["phase"]
         context["phase"] = phase
-        if row["compiler_identity"] != identity["version"]:
+        if row["compiler_identity"] != identity["gilt"]["version"]:
             raise ValueError("compiler version changed")
-        source = case.edited if phase == "edit" else case.clean
-        proof = json.loads((root / f"{phase}.json").read_bytes())["source_proof"]
-        check_proof(proof, source, case.baseline)
-        if mode == "timed":
-            program = root / phase / "out" / "program"
-            start = time.perf_counter_ns()
-            output = subprocess.check_output([program], input=case.inputs, timeout=10)
-            row["execution_ns"] = time.perf_counter_ns() - start
-            check_answers(case.inputs, case.edited_answers if phase == "edit" else case.original_answers, output)
-            if "retained_bytes" in row:
-                row["retained_disk_bytes"] = row.pop("retained_bytes")
-        elif mode == "profile":
-            log = root / f"{phase}-profiles" / "queries"
-            processes = list(map(json.loads, log.read_text().splitlines())) if log.exists() else []
-            row["solver_queries"] = proof.get("solver_queries")
-            row["solver"] = solver_metrics(processes, row["solver_queries"])
+        check_phase(root, case, row, mode)
+        if mode == "timed" and "retained_bytes" in row:
+            row["retained_disk_bytes"] = row.pop("retained_bytes")
     return rows
 
 
@@ -259,11 +253,9 @@ def comparisons(cases, samples, rounds):
     return result
 
 
-def tools(compiler):
-    if "PROOF_PROFILE" in os.environ or ("PROOF_Z3" in os.environ and "GILT_Z3" not in os.environ):
-        raise ValueError("unset PROOF_PROFILE and set GILT_Z3 explicitly for a custom solver")
+def tools(compiler, solver=None):
     result = {}
-    for name, tool, flag in (("gilt", compiler, "--version"), ("z3", os.getenv("GILT_Z3", "z3"), "-version"),
+    for name, tool, flag in (("gilt", compiler, "--version"), ("z3", solver or solver_path(), "-version"),
                              ("gcc", "gcc", "--version"), ("python", sys.executable, "--version")):
         found = shutil.which(str(tool))
         if not found:
@@ -295,7 +287,7 @@ def collect(compiler, gilt_root, cases, rounds):
                            "round": turn, "backend": "c"}
                 try:
                     with tempfile.TemporaryDirectory() as tmp:
-                        rows = sample(Path(tmp), compiler, case, context, caller, identity["gilt"])
+                        rows = sample(Path(tmp), compiler, case, context, caller, identity)
                     if turn:
                         samples.extend(rows)
                 except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:

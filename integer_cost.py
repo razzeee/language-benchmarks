@@ -37,11 +37,21 @@ def validate(workload, rows, compiler_hash):
                 raise ValueError(f"{workload.name} {phase}: wrong {key}")
 
 
+def solver_path():
+    if "PROOF_PROFILE" in os.environ or ("PROOF_Z3" in os.environ and "GILT_Z3" not in os.environ):
+        raise ValueError("unset PROOF_PROFILE and set GILT_Z3 explicitly for a custom solver")
+    tool = os.environ.get("GILT_Z3", "z3")
+    found = shutil.which(tool)
+    if not found:
+        raise FileNotFoundError(f"missing executable: {tool}")
+    return Path(found).absolute()
+
+
 @contextmanager
-def solver_probe(root):
+def solver_probe(root, solver):
     previous = os.environ.get("GILT_Z3")
     probe = root / "probe"
-    probe.write_text(f"#!{sys.executable}\nsolver = {previous or 'z3'!r}\n" + """
+    probe.write_text(f"#!{sys.executable}\nsolver = {str(solver)!r}\n" + """
 import json, os, resource, subprocess, sys, time
 args = sys.argv[1:]
 if args != ["-in", "-smt2"]:
@@ -68,7 +78,27 @@ sys.exit(status)
             os.environ["GILT_Z3"] = previous
 
 
+def check_phase(root, workload, row, mode):
+    phase = row["phase"]
+    source = workload.edited if phase == "edit" else workload.clean
+    proof = json.loads((root / f"{phase}.json").read_bytes())["source_proof"]
+    check_proof(proof, source, workload.baseline)
+    if mode == "timed":
+        program = root / phase / "out" / "program"
+        start = time.perf_counter_ns()
+        output = subprocess.check_output([program], input=workload.inputs, timeout=10)
+        row["execution_ns"] = time.perf_counter_ns() - start
+        answers = workload.edited_answers if phase == "edit" else workload.original_answers
+        check_answers(workload.inputs, answers, output)
+    elif mode == "profile":
+        log = root / f"{phase}-profiles" / "queries"
+        processes = list(map(json.loads, log.read_text().splitlines())) if log.exists() else []
+        row["solver_queries"] = proof.get("solver_queries")
+        row["solver"] = solver_metrics(processes, row["solver_queries"])
+
+
 def collect(compiler, workloads, rounds):
+    solver = solver_path()
     identity = digest(compiler.read_bytes())
     samples = []
     for turn in range(rounds + 1):
@@ -78,26 +108,11 @@ def collect(compiler, workloads, rounds):
                            "pass": mode, "round": turn, "backend": "c"}
                 with tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp)
-                    with solver_probe(root) if mode == "profile" else nullcontext():
+                    with solver_probe(root, solver) if mode == "profile" else nullcontext():
                         rows = sequence(root, compiler, "c", workload, context)
                     validate(workload, rows, identity)
                     for row in rows:
-                        phase = row["phase"]
-                        source = workload.edited if phase == "edit" else workload.clean
-                        proof = json.loads((root / f"{phase}.json").read_bytes())["source_proof"]
-                        check_proof(proof, source, workload.baseline)
-                        if mode == "timed":
-                            program = root / phase / "out" / "program"
-                            start = time.perf_counter_ns()
-                            output = subprocess.check_output([program], input=workload.inputs, timeout=10)
-                            row["execution_ns"] = time.perf_counter_ns() - start
-                            answers = workload.edited_answers if phase == "edit" else workload.original_answers
-                            check_answers(workload.inputs, answers, output)
-                        elif mode == "profile":
-                            log = root / f"{phase}-profiles" / "queries"
-                            processes = list(map(json.loads, log.read_text().splitlines())) if log.exists() else []
-                            row["solver_queries"] = proof.get("solver_queries")
-                            row["solver"] = solver_metrics(processes, row["solver_queries"])
+                        check_phase(root, workload, row, mode)
                     if turn:
                         samples.extend(rows)
     return samples
@@ -111,7 +126,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("use at least one round")
-    solver = Path(shutil.which(os.environ.get("GILT_Z3", "z3")))
+    solver = solver_path()
     controls = [graph(), transfer(args.gilt_root)]
     receipt = dict(host=platform.platform(), rounds=args.rounds, native_cache_bytes=CACHE_BYTES,
                    solver_sha256=digest(solver.read_bytes()),
