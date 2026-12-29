@@ -7,6 +7,22 @@ from search_modes import compare, run, validate
 
 
 class SearchModes(unittest.TestCase):
+    def test_bad_profile_second_pair_blocks_all_samples(self):
+        programs = {name: name for name in ("sequential", "cooperative", "parallel")}
+        profiles = {name: name + "-profile" for name in programs}
+        def replay(args, **kwargs):
+            output = b"7\n3\n" if args[2] == "7" or args[0] == "parallel-profile" else b"17\n29\n"
+            if args[1] == "cancel":
+                output = b"42\n"
+            depth = 0 if args[0].startswith("sequential") else 2
+            metrics = f"{depth} 4 0 1\n".encode() if args[0] in profiles.values() else b""
+            return subprocess.CompletedProcess(args, 0, output, metrics)
+
+        with patch("search_modes.subprocess.run", replay), patch("search_modes.perf_counter_ns") as clock:
+            with self.assertRaisesRegex(ValueError, "parallel-profile"):
+                compare(programs, profiles)
+            clock.assert_not_called()
+
     @unittest.skipUnless(os.environ.get("GILT_BIN"), "requires a native gilt compiler")
     def test_both_inputs_are_released_even_when_cancelled_before_dispatch(self):
         report = run()
@@ -28,7 +44,8 @@ class SearchModes(unittest.TestCase):
 
         with patch("search_modes.subprocess.run", replay), patch("search_modes.perf_counter_ns") as clock:
             with self.assertRaises(ValueError):
-                compare({"sequential": "plain", "cooperative": "one", "parallel": "two"})
+                programs = {"sequential": "plain", "cooperative": "one", "parallel": "two"}
+                compare(programs, {mode: name + "-profile" for mode, name in programs.items()})
             clock.assert_not_called()
 
     def test_only_the_ordered_pair_can_replace_the_prior_result(self):

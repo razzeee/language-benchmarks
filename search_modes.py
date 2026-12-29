@@ -5,9 +5,22 @@ from pathlib import Path
 import subprocess
 import tempfile
 from time import perf_counter_ns
+from typing import NamedTuple
 
 
-MODES = {"sequential": 0, "cooperative": 1, "parallel": 2}
+class Mode(NamedTuple):
+    source: str
+    workers: int
+    depth: int
+
+
+MODES = {
+    "sequential": Mode("sequential", 1, 0),
+    "cooperative": Mode("tasks", 1, 2),
+    "parallel": Mode("tasks", 2, 2),
+}
+PAIRS = [(("7", "3"), b"7\n3\n"), (("17", "29"), b"17\n29\n")]
+BUDGET = 4
 
 
 def validate(run, cancel, pair=b"7\n3\n"):
@@ -23,13 +36,17 @@ def execute(program, cancel, inputs=("7", "3")):
     )
 
 
-def compare(programs):
-    if set(programs) != MODES.keys():
+def compare(programs, profiles):
+    if set(programs) != MODES.keys() or set(profiles) != MODES.keys():
         raise ValueError("all three modes are required")
-    for program in programs.values():
-        for cancel in (False, True):
-            validate(execute(program, cancel), cancel)
-            validate(execute(program, cancel, ("17", "29")), cancel, b"17\n29\n")
+    for mode, program in programs.items():
+        for inputs, expected in PAIRS:
+            for cancel in (False, True):
+                validate(execute(program, cancel, inputs), cancel, expected)
+    for mode, program in profiles.items():
+        for inputs, expected in PAIRS:
+            for cancel in (False, True):
+                profile(program, cancel, MODES[mode].depth, inputs, expected)
     elapsed = {}
     for mode, program in programs.items():
         start = perf_counter_ns()
@@ -52,22 +69,22 @@ static size_t depth, admitted;
     count = """
     for(size_t i=0;i<task_count;i++) depth+=tasks[i].state==PENDING;
 """ if tasks else ""
-    return probe + source.replace(start, count + """
-    admitted=4-remaining;
+    return probe + source.replace(start, count + f"""
+    admitted={BUDGET}-remaining;
     if(clock_gettime(CLOCK_MONOTONIC,&begin)) abort();
-""").replace(end, r"""
+""").replace(end, rf"""
     if(clock_gettime(CLOCK_MONOTONIC,&finish)) abort();
-    fprintf(stderr,"%zu %zu %zu %lld\n",depth,admitted,(size_t)(4-remaining),
+    fprintf(stderr,"%zu %zu %zu %lld\n",depth,admitted,(size_t)({BUDGET}-remaining),
         (finish.tv_sec-begin.tv_sec)*1000000000LL+finish.tv_nsec-begin.tv_nsec);
 """)
 
 
-def profile(program, cancel, expected_depth):
-    result = execute(program, cancel)
+def profile(program, cancel, expected_depth, inputs=PAIRS[0][0], expected=PAIRS[0][1]):
+    result = execute(program, cancel, inputs)
     depth, admitted, retained, ns = map(int, result.stderr.split())
     result.stderr = b""
-    validate(result, cancel)
-    if depth != expected_depth or ns < 0 or admitted != 4 or retained != 0:
+    validate(result, cancel, expected)
+    if depth != expected_depth or ns < 0 or admitted != BUDGET or retained != 0:
         raise ValueError(f"{program}: unexpected depth, time or buffer counts: "
                          f"{depth}, {ns}, {admitted}, {retained}")
     return dict(queue_depth=depth, admitted_bytes=admitted, retained_bytes=retained), ns
@@ -89,21 +106,21 @@ def run():
             build = json.loads((base / name / "build.json").read_text())
             if build["compiler_sha256"] != report["compiler_sha256"]:
                 raise ValueError(f"{name}: compiler changed during the comparison")
-        for mode, workers in MODES.items():
-            path = base / ("tasks" if workers else "sequential") / "program.c"
+        for mode, config in MODES.items():
+            path = base / config.source / "program.c"
             measured = base / f"{mode}.c"
-            measured.write_text(instrument(path.read_text(), workers))
+            measured.write_text(instrument(path.read_text(), config.source == "tasks"))
             programs[mode] = base / f"{mode}-plain"
             profiles[mode] = base / f"{mode}-profile"
             for source, binary in [(path, programs[mode]), (measured, profiles[mode])]:
                 subprocess.run([
-                    "gcc", "-O0", "-pthread", f"-DGILT_TASK_WORKERS={workers or 1}",
-                    "-DGILT_TASK_LIMIT=2", "-DGILT_TASK_QUEUE=2", "-DGILT_TASK_BYTES=4",
+                    "gcc", "-O0", "-pthread", f"-DGILT_TASK_WORKERS={config.workers}",
+                    "-DGILT_TASK_LIMIT=2", "-DGILT_TASK_QUEUE=2", f"-DGILT_TASK_BYTES={BUDGET}",
                     source, "-o", binary,
                 ], check=True, timeout=30)
-        elapsed = compare(programs)
+        elapsed = compare(programs, profiles)
         for mode, binary in profiles.items():
-            depth = 2 if MODES[mode] else 0
+            depth = MODES[mode].depth
             search, _ = profile(binary, False, depth)
             cancel, latency = profile(binary, True, depth)
             report["samples"][mode] = dict(

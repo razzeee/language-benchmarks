@@ -9,21 +9,21 @@ program {
         right[1] = arg(3);
         if arg_is(1,"cancel") {
             scope {
-                spawn a(x = move(left)) { assert(0); return x[1]; }
-                spawn b(x = move(right)) { assert(0); return x[1]; }
+                spawn leftSource(x = move(left)) { assert(0); return x[1]; }
+                spawn rightSource(x = move(right)) { assert(0); return x[1]; }
                 let admitted = 0;
-                cancel(a);
-                cancel(b);
+                cancel(leftSource);
+                cancel(rightSource);
             }
         } else {
             scope {
-                spawn a(x = move(left)) { assert(x[0] == 1); yield; return x[1]; }
-                spawn b(x = move(right)) { assert(x[0] == 1); yield; return x[1]; }
+                spawn leftSource(x = move(left)) { assert(x[0] == 1); yield; return x[1]; }
+                spawn rightSource(x = move(right)) { assert(x[0] == 1); yield; return x[1]; }
                 let admitted = 0;
-                let l = join(a);
-                let r = join(b);
-                first = l;
-                second = r;
+                let leftValue = join(leftSource);
+                let rightValue = join(rightSource);
+                first = leftValue;
+                second = rightValue;
             }
         }
     } else { assert(0); } } else { assert(0); }
