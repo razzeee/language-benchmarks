@@ -1,4 +1,5 @@
 from hashlib import file_digest
+from typing import NamedTuple
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
@@ -10,39 +11,61 @@ import time
 from threading import Thread
 
 
+class Case(NamedTuple):
+    module: str | None
+    body: str
+    dependencies: tuple[str, ...] = ()
+    file_input: bytes | None = None
+
+
 CASES = {
-    "numeric": ([], ""),
-    "output": (["output"], "output.print(value);"),
-    "wall": (["output", "clock"], "let t=clock.wall_ns(); assert(t>0); output.print(t);"),
-    "monotonic": (["output", "clock"], "let a=clock.monotonic_ns(); let b=clock.monotonic_ns(); "
-                  "assert(b>=a); output.print(a); output.print(b);"),
-    "stdin": (["stream"], "let r=stream.read(data,0,1);"),
-    "stdout": (["stream"], "data[0]=value; let r=stream.write(data,0,1);"),
-    "stderr": (["stream"], "data[0]=value; let r=stream.write_error(data,0,1);"),
-    "file_read": (["file"], "let r=file.read(2,data,1);"),
-    "file_create": (["file"], "data[0]=value; let r=file.create(2,data,1);"),
-    "file_replace": (["file"], "data[0]=value; let r=file.replace(2,data,1);"),
-    "http": (["clock", "http"], "let end=clock.deadline_ns(3000000000); "
-             "let r=http.get(2,data,1,512,1000,end); assert(r.status==200);"),
+    "numeric": Case(None, ""),
+    "output": Case("output", "output.print(value);"),
+    "wall": Case("clock", "let t=clock.wall_ns(); assert(t>0); output.print(t);", ("output",)),
+    "monotonic": Case("clock", "let a=clock.monotonic_ns(); let b=clock.monotonic_ns(); "
+                      "assert(b>=a); output.print(a); output.print(b);", ("output",)),
+    "stdin": Case("stream", "let r=stream.read(data,0,1);"),
+    "stdout": Case("stream", "data[0]=value; let r=stream.write(data,0,1);"),
+    "stderr": Case("stream", "data[0]=value; let r=stream.write_error(data,0,1);"),
+    "file_read": Case("file", "let r=file.read(2,data,1);", file_input=b"*"),
+    "file_create": Case("file", "data[0]=value; let r=file.create(2,data,1);"),
+    "file_replace": Case("file", "data[0]=value; let r=file.replace(2,data,1);", file_input=b"old"),
+    "http": Case("http", "let end=clock.deadline_ns(3000000000); "
+                 "let r=http.get(2,data,1,512,1000,end); assert(r.status==200);", ("clock",)),
 }
 
 
 def source(name):
-    modules, body = CASES[name]
+    case = CASES[name]
+    body = case.body
+    modules = (*case.dependencies, case.module) if case.module else ()
     imports = "".join(f"import std.v1.{module}; " for module in modules)
-    if modules and modules[-1] in ("stream", "file", "http"):
+    if case.module in ("stream", "file", "http"):
         body = "bytes data[1]; " + body + " assert(r.ok && r.count==1 && data[0]==42);"
     return "program { " + imports + "let value=arg(1)+2; assert(value==42); " + body + " }\n"
 
 
-FIELDS = ("handles", "allocations", "pending_bytes", "transfers")
+class Reservations(NamedTuple):
+    handles: int = 0
+    allocations: int = 0
+    pending_bytes: int = 0
+    transfers: int = 0
+
+
+class Streams(NamedTuple):
+    acquired: int = 0
+    released: int = 0
+    peak: int = 0
+    retained: int = 0
+
+
+FIELDS = Reservations._fields
 PEAK = {
-    "file_read": (1, 0, 1, 1),
-    "file_create": (2, 1, 1, 1),
-    "file_replace": (2, 1, 1, 1),
-    "http": (1, 1, 513, 1),
+    "file_read": Reservations(handles=1, pending_bytes=1, transfers=1),
+    "file_create": Reservations(handles=2, allocations=1, pending_bytes=1, transfers=1),
+    "file_replace": Reservations(handles=2, allocations=1, pending_bytes=1, transfers=1),
+    "http": Reservations(handles=1, allocations=1, pending_bytes=513, transfers=1),
 }
-ZERO = (0, 0, 0, 0)
 
 
 def validate(run, name, profile, interval=None):
@@ -64,12 +87,18 @@ def validate(run, name, profile, interval=None):
             raise ValueError(f"{name}: unexpected stderr {run.stderr!r}")
         return
     counts = run.stderr[len(stderr):]
-    if not re.fullmatch(rb"profile( [0-9]+){8}\n", counts):
+    n = len(FIELDS)
+    if not re.fullmatch(rb"profile" + rb" [0-9]+" * (2*n + len(Streams._fields)) + rb"\n", counts):
         raise ValueError(f"{name}: missing or malformed profile {counts!r}")
     values = tuple(map(int, counts.split()[1:]))
-    if values != PEAK.get(name, ZERO) + ZERO:
+    if values[:2*n] != PEAK.get(name, Reservations()) + Reservations():
         raise ValueError(f"{name}: unexpected I/O reservations {values}")
-    return {"peak": dict(zip(FIELDS, values[:4])), "retained": dict(zip(FIELDS, values[4:]))}
+    streams = Streams(*values[2*n:])
+    expected = Streams(acquired=1, released=1, peak=1) if CASES[name].module == "stream" else Streams()
+    if streams != expected:
+        raise ValueError(f"{name}: unexpected stream descriptors {streams}")
+    return {"peak": dict(zip(FIELDS, values[:n])), "retained": dict(zip(FIELDS, values[n:2*n])),
+            "stream_descriptors": streams._asdict()}
 
 
 def dependencies(program, name):
@@ -102,8 +131,8 @@ def dependencies(program, name):
 def instrument(directory, name):
     text = (directory / "program.c").read_text()
     for marker, replacement in [
-        ("static int reserve_io(", "static void observe(U current[4]);\nstatic int reserve_io("),
-        ("io_available.bytes-=cost.bytes;", "io_available.bytes-=cost.bytes; observe((U[4]){0});"),
+        ("static int reserve_io(", "static void sample(void);\nstatic int reserve_io("),
+        ("io_available.bytes-=cost.bytes;", "io_available.bytes-=cost.bytes; sample();"),
         ("int main(", "static int run_program("),
     ]:
         if text.count(marker) != 1:
@@ -112,6 +141,8 @@ def instrument(directory, name):
     path = directory / "profile.c"
     path.write_text(text + "\n" + Path(__file__).with_suffix(".c").read_text())
     flags = ["-pthread", "-lcurl"] if name == "http" else []
+    if CASES[name].module == "stream":
+        flags.extend(["-DOBSERVE_STREAMS", "-Wl,--wrap=fcntl,--wrap=close"])
     subprocess.run(["gcc", "-std=c11", "-O2", "-pipe", "-s", path, "-o", directory / "profile",
                     *flags], check=True, timeout=20)
 
@@ -119,7 +150,22 @@ def instrument(directory, name):
 class Fixture(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.requests.append(self.path)
-        self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n*")
+        self.wfile.write(self.server.reply)
+
+
+def http_run(args, work, status, body):
+    with HTTPServer(("127.0.0.1", 0), Fixture) as server:
+        server.requests = []
+        server.timeout = 5
+        server.reply = b"HTTP/1.1 " + status + b"\r\nContent-Length: 1\r\n\r\n" + body
+        thread = Thread(target=server.handle_request, daemon=True)
+        thread.start()
+        url = f"http://127.0.0.1:{server.server_port}/sample"
+        run = subprocess.run([*args, url], cwd=work, capture_output=True, timeout=6)
+        thread.join(6)
+        if server.requests != ["/sample"]:
+            raise ValueError(f"http: unexpected requests {server.requests}")
+        return run
 
 
 def replay(program, name, profile):
@@ -138,25 +184,20 @@ def replay(program, name, profile):
                 result = validate(run, name, profile, (start, end))
                 previous = end
             return result
-        if name.startswith("file_"):
+        if CASES[name].module == "file":
             args.append(path)
-            if name != "file_create":
-                path.write_bytes(b"*" if name == "file_read" else b"old")
+            if CASES[name].file_input is not None:
+                path.write_bytes(CASES[name].file_input)
         if name == "http":
-            with HTTPServer(("127.0.0.1", 0), Fixture) as server:
-                server.requests = []
-                server.timeout = 5
-                thread = Thread(target=server.handle_request, daemon=True)
-                thread.start()
-                args.append(f"http://127.0.0.1:{server.server_port}/sample")
-                run = subprocess.run(args, cwd=work, capture_output=True, timeout=6)
-                thread.join(6)
-                if server.requests != ["/sample"]:
-                    raise ValueError(f"http: unexpected requests {server.requests}")
+            run = http_run(args, work, b"200 OK", b"*")
+            for status, body in [(b"201 Created", b"*"), (b"200 OK", b"!")]:
+                bad = http_run(args, work, status, body)
+                if (bad.returncode, bad.stdout, bad.stderr) != (2, b"", b"gilt: assertion failed\n"):
+                    raise ValueError(f"http: negative case failed {status!r} {body!r}: {bad}")
         else:
             run = subprocess.run(args, cwd=work, input=b"*", capture_output=True, timeout=5)
         result = validate(run, name, profile)
-        if name.startswith("file_") and (list(Path(work).iterdir()) != [path] or path.read_bytes() != b"*"):
+        if CASES[name].module == "file" and (list(Path(work).iterdir()) != [path] or path.read_bytes() != b"*"):
             raise ValueError(f"{name}: unexpected file contents or staging residue")
         if name in ("numeric", "stdin", "file_read"):
             if name == "numeric":
@@ -183,6 +224,33 @@ def rejection(command, out, route, module):
             or f"std.v1.{module}" not in diagnostic[0]):
         raise ValueError(f"unexpected {route} result {probe}")
     return diagnostic[0]
+
+
+def stream_cleanup(compiler, root):
+    src = root / "cleanup.gilt"
+    directory = root / "cleanup"
+    src.write_text("program { import std.v1.stream; bytes b[1]; return; "
+                   "let r=stream.read(b,0,1); let w=stream.write(b,0,1); }")
+    subprocess.run([compiler, "runtime", src, "--out", directory], check=True,
+                   capture_output=True, timeout=30)
+    instrument(directory, "stdin")
+    command = [directory / "profile"]
+    result = {}
+    for name, count, status, message in [
+        ("early_return", 2, 0, b""),
+        ("second_open_failure", 1, 2, b"gilt: cannot acquire standard stream\n"),
+    ]:
+        env = os.environ.copy()
+        if status:
+            env["SPLIT_FAIL_SECOND"] = "1"
+        run = subprocess.run(command, input=b"", capture_output=True, env=env, timeout=5)
+        expected = Streams(acquired=count, released=count, peak=count)
+        counts = Reservations() * 2 + expected
+        profile = b"profile " + " ".join(map(str, counts)).encode() + b"\n"
+        if (run.returncode, run.stdout, run.stderr) != (status, b"", message + profile):
+            raise ValueError(f"{name}: unexpected stream cleanup {run}")
+        result[name] = expected._asdict()
+    return result
 
 
 def compare(compiler):
@@ -212,14 +280,15 @@ def compare(compiler):
             rows[name]["source_sha256"] = manifest["source_sha256"]
             if name != "numeric":
                 for route in ("module", "sharedlib"):
-                    rows[name][route] = rejection(command, root / route, route, CASES[name][0][-1])
+                    rows[name][route] = rejection(command, root / route, route, CASES[name].module)
         for name, row in rows.items():
             program = root / name / "program"
             row.update(dependencies(program, name))
             row["bytes"] = program.stat().st_size
             row["delta_bytes"] = row["bytes"] - rows["numeric"]["bytes"]
         return {
-            "protocol": "runtime-services-v2",
+            "protocol": "runtime-services-v3",
+            "stream_cleanup": stream_cleanup(compiler, root),
             "compiler_sha256": compiler_hash,
             "abi": artifact["abi"],
             "gcc": subprocess.check_output(["gcc", "-dumpfullversion"], text=True).strip(),

@@ -10,6 +10,24 @@ import runtime_services as services
 
 
 class ServiceCosts(unittest.TestCase):
+    def test_http_rejects_clients_that_ignore_status_or_body(self):
+        with tempfile.TemporaryDirectory() as work:
+            program = Path(work) / "client"
+            for check in ("response.status == 200", "response.read() == b'*'"):
+                program.write_text(f"""#!/usr/bin/env python3
+import http.client, sys, urllib.parse
+url = urllib.parse.urlsplit(sys.argv[2])
+conn = http.client.HTTPConnection(url.hostname, url.port)
+conn.request('GET', url.path)
+response = conn.getresponse()
+if not ({check}):
+    print('gilt: assertion failed', file=sys.stderr)
+    sys.exit(2)
+""")
+                program.chmod(0o700)
+                with self.assertRaisesRegex(ValueError, "negative"):
+                    services.replay(program, "http", False)
+
     @unittest.skipUnless(os.getenv("GILT_BIN"), "requires a native gilt compiler")
     def test_native_constant_clocks_fail_before_comparison(self):
         with tempfile.TemporaryDirectory() as work:
@@ -33,7 +51,7 @@ class ServiceCosts(unittest.TestCase):
             program = Path(directory) / "clock"
             for name, output in (("wall", "105"), ("monotonic", "105\\n105")):
                 for profile in (False, True):
-                    counts = "echo 'profile 0 0 0 0 0 0 0 0' >&2" if profile else ""
+                    counts = "echo 'profile 0 0 0 0 0 0 0 0 0 0 0 0' >&2" if profile else ""
                     program.write_text(f"#!/bin/sh\nprintf '{output}\\n'\n{counts}\n")
                     program.chmod(0o700)
                     with self.subTest(name=name, profile=profile), patch.object(
@@ -57,6 +75,9 @@ class ServiceCosts(unittest.TestCase):
         self.assertEqual(rows["numeric"]["needed"], ["libc.so.6"])
         self.assertIn("curl_easy_perform", rows["http"]["imports"])
         self.assertEqual(rows["http"]["peak"]["pending_bytes"], 513)
+        for name in ("stdin", "stdout", "stderr"):
+            self.assertEqual(rows[name]["stream_descriptors"],
+                             dict(acquired=1, released=1, peak=1, retained=0))
         for name, row in rows.items():
             self.assertGreater(row["bytes"], 0)
             self.assertEqual(sum(row["retained"].values()), 0)
@@ -76,7 +97,7 @@ class ServiceCosts(unittest.TestCase):
                 services.validate(result, "output", profile)
 
     def test_rejects_missing_peak_or_retained_handle(self):
-        for counts in [b"0 0 0 0 0 0 0 0", b"1 0 1 1 1 0 0 0"]:
+        for counts in [b"0 0 0 0 0 0 0 0 0 0 0 0", b"1 0 1 1 1 0 0 0 0 0 0 0"]:
             result = subprocess.CompletedProcess([], 0, b"", b"profile " + counts + b"\n")
             with self.assertRaises(ValueError):
                 services.validate(result, "file_read", True)

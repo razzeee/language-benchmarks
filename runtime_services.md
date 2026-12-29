@@ -10,6 +10,17 @@ per executable with a debug compiler identified by its SHA-256. It checked
 only that wall time was positive and monotonic readings never decreased.
 It predates the independent clock checks in `runtime-services-v2`.
 
+[The v2 sample](results/runtime-services-v2.json) includes the clock
+checks below. It measured budget reservations only. Its stream rows
+exclude the descriptors duplicated at startup.
+
+Version 3 also replays HTTP status 201 with the correct byte and status
+200 with a wrong byte. Each executable must reject both responses.
+`stream_descriptors` counts successful descriptor duplications and closes
+in the instrumented executable. It records peak and retained copies
+separately from reservations. `stream_cleanup` checks an early return
+after two acquisitions and a failure during the second acquisition.
+
 Each program adds two to an argument and checks for 42. The service cases add
 one operation or a pair of monotonic reads. HTTP also needs a clock for
 its deadline. The transfer payload is one byte, `*`. File replacement
@@ -34,7 +45,7 @@ library sizes, transitive dependencies and runtime loading.
 reservations. `retained` records the outstanding reservations when the
 program returns. File and HTTP operations reserve handles, allocation
 slots, pending bytes and transfers. HTTP reserves 512 header bytes plus
-one body byte. Standard streams use inherited descriptors outside these
+one body byte. Standard streams duplicate inherited descriptors outside these
 budgets. The counters exclude process memory, stack buffers, OS descriptor
 counts and libcurl internals.
 
