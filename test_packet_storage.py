@@ -1,11 +1,29 @@
 import os
 import sys
 import unittest
+from unittest.mock import patch
+from subprocess import CompletedProcess
 
 import packet_storage
 
 
 class PacketStorage(unittest.TestCase):
+    def test_packet_diagnostic_is_versioned(self):
+        old = b"gilt: index out of range\n"
+        new = b"gilt: invalid byte 256 at offset 172\n"
+        for protocol, error in [("packet-storage-v1", old), ("packet-storage-v2", new)]:
+            with self.subTest(protocol=protocol), patch.object(packet_storage, "CASES", [
+                ((0, 17, 42, 91, 256, 0, 0), None),
+            ]), patch("subprocess.run") as run:
+                run.return_value = CompletedProcess([], 2, b"", error + b"profile 1 2 3 4 5 6\n")
+                self.assertEqual(packet_storage.replay(["reader"], profile=True, protocol=protocol), [
+                    dict(allocations=1, copies=2, copied_bytes=3, peak_bytes=4,
+                         live_at_output_bytes=5, retained_bytes=6)
+                ])
+                run.return_value = CompletedProcess([], 2, b"", new if error == old else old)
+                with self.assertRaisesRegex(ValueError, "stderr"):
+                    packet_storage.compare({"reader": ["reader"]}, {}, protocol=protocol)
+
     def test_bad_reply_stops_before_profiling_or_timing(self):
         for program, field in [
             ("import sys; sys.stdout.buffer.write(b'\\x08[\\x62')", "stdout"),

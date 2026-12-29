@@ -234,6 +234,12 @@ three-byte buffers and an eleven-byte budget. Choosing the left header
 releases the right buffer before growth. Each reader must match fixed
 reply bytes, diagnostics and exit codes before profiling or timing.
 
+The default `packet-storage-v2` checks that the invalid packet reports
+byte value `256` at source offset `172`, the assignment to `right[1]`.
+Use `python3 packet_storage.py --protocol packet-storage-v1` with the
+older compiler to check the original `index out of range` diagnostic.
+Both versions use the same eight packets.
+
 Each row covers one fresh process in packet order. Split hashes the compact
 JSON array of argument lists. Separate builds wrap `calloc`, `free`,
 `memcpy` and `fputc` with GCC builtins disabled. Counts cover successful
@@ -243,7 +249,7 @@ byte, or zero if there is no output. Retained bytes measure capacity still
 allocated at process exit before OS cleanup. The invalid byte traps with
 both inputs allocated. These counts exclude allocator overhead and I/O.
 
-`results/packet-storage.json` records a local run under contention. The
+`results/packet-storage.json` records a local v1 run under contention. The
 example came from gilt revision `e69681c1`. The existing compiler's source
 revision was unknown, so the report identifies the binary by SHA-256.
 Each elapsed sample includes process startup, pipe I/O and checks for all

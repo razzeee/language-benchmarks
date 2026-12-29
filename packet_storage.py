@@ -1,3 +1,4 @@
+import argparse
 from hashlib import sha256
 import json
 import os
@@ -25,7 +26,14 @@ COUNTERS = (
 )
 
 
-def replay(command, profile=False):
+CURRENT = "packet-storage-v2"
+DIAGNOSTICS = {
+    "packet-storage-v1": b"gilt: index out of range\n",
+    CURRENT: b"gilt: invalid byte 256 at offset 172\n",
+}
+
+
+def replay(command, profile=False, protocol=CURRENT):
     rows = []
     for args, reply in CASES:
         run = subprocess.run([*command, *map(str, args)], capture_output=True, timeout=5)
@@ -35,7 +43,7 @@ def replay(command, profile=False):
             if not marker:
                 raise ValueError(f"{command[0]} {args}: missing profile")
             rows.append(dict(zip(COUNTERS, map(int, counts.split()), strict=True)))
-        expected = (2, b"", b"gilt: index out of range\n") if reply is None else (0, reply, b"")
+        expected = (2, b"", DIAGNOSTICS[protocol]) if reply is None else (0, reply, b"")
         for field, actual, wanted in zip(
             ("status", "stdout", "stderr"), (run.returncode, run.stdout, stderr), expected
         ):
@@ -44,27 +52,27 @@ def replay(command, profile=False):
     return rows
 
 
-def compare(readers, profiles):
+def compare(readers, profiles, protocol=CURRENT):
     for command in readers.values():
-        replay(command)
+        replay(command, protocol=protocol)
     packets = [args for args, _ in CASES]
     digest = sha256(json.dumps(packets, separators=(",", ":")).encode()).hexdigest()
     report = {"packets": packets}
     for name in readers:
         report[name] = {
             "workload_sha256": digest,
-            "profile": replay(profiles[name], profile=True),
+            "profile": replay(profiles[name], profile=True, protocol=protocol),
             "elapsed_ns": [],
         }
     for order in (readers, reversed(readers)):
         for name in order:
             start = perf_counter_ns()
-            replay(readers[name])
+            replay(readers[name], protocol=protocol)
             report[name]["elapsed_ns"].append(perf_counter_ns() - start)
     return report
 
 
-def run():
+def run(protocol=CURRENT):
     root = Path(__file__).parent
     source = Path(os.environ["GILT_ROOT"]) / "examples/packet_reuse.gilt"
     with tempfile.TemporaryDirectory() as directory:
@@ -81,15 +89,17 @@ def run():
             readers[name] = [base / name]
             profiles[name] = [base / f"{name}-profile"]
             compile_reader = ["gcc", "-O2", "-fno-builtin", path]
+            if name == "copy" and protocol == "packet-storage-v1":
+                compile_reader.append("-DPACKET_STORAGE_V1")
             subprocess.run([*compile_reader, "-o", *readers[name]], check=True, timeout=30)
             subprocess.run([
                 *compile_reader, profiler,
                 "-Wl,--wrap=calloc,--wrap=free,--wrap=memcpy,--wrap=fputc",
                 "-o", *profiles[name],
             ], check=True, timeout=30)
-        report = compare(readers, profiles)
+        report = compare(readers, profiles, protocol)
         return {
-            "protocol": "packet-storage-v1",
+            "protocol": protocol,
             "compiler": manifest["compiler"],
             "compiler_sha256": manifest["compiler_sha256"],
             "source_sha256": manifest["source_sha256"],
@@ -103,4 +113,6 @@ def run():
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--protocol", choices=DIAGNOSTICS, default=CURRENT)
+    print(json.dumps(run(parser.parse_args().protocol), indent=2))

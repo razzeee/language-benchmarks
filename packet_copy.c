@@ -2,13 +2,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-static unsigned char *packet(char **fields) {
+static unsigned char *packet(char **fields, const unsigned offsets[2]) {
     unsigned char *bytes = calloc(3, 1);
     if (!bytes) abort();
     for (int i = 0; i < 2; i++) {
         unsigned long value = strtoul(fields[i], NULL, 10);
         if (value > 255) {
+#ifdef PACKET_STORAGE_V1
             fputs("gilt: index out of range\n", stderr);
+#else
+            fprintf(stderr, "gilt: invalid byte %lu at offset %u\n", value, offsets[i]);
+#endif
             exit(2);
         }
         bytes[i] = value;
@@ -18,8 +22,8 @@ static unsigned char *packet(char **fields) {
 
 int main(int argc, char **argv) {
     if (argc != 8) return 1;
-    unsigned char *left = packet(argv + 2);
-    unsigned char *right = packet(argv + 4);
+    unsigned char *left = packet(argv + 2, (unsigned[]){57, 83});
+    unsigned char *right = packet(argv + 4, (unsigned[]){141, 172});
     int first = atoi(argv[1]);
     if (first) {
         free(right);
