@@ -1,0 +1,95 @@
+from dataclasses import replace
+import os
+from pathlib import Path
+import unittest
+
+from type_cost import allocations, budget, collect, comparisons, floating, integer, shared, strings
+
+
+class TypeCost(unittest.TestCase):
+    def test_only_the_shared_graph_is_comparable(self):
+        control = integer("u8")
+        signed = integer("i8")
+        self.assertEqual(shared(control, signed), 3072)
+        self.assertEqual(signed.inputs.splitlines()[-1], b"23 127")
+        full = integer("i8", full=True)
+        self.assertEqual(full.inputs.splitlines()[0], b"0 -128")
+        self.assertEqual(len(full.inputs.splitlines()), 6144)
+        for variant in (full, replace(signed, baseline=full.baseline),
+                        replace(signed, inputs=signed.inputs[::-1]),
+                        replace(signed, edited_answers=signed.original_answers)):
+            with self.assertRaises(ValueError):
+                shared(control, variant)
+
+    def test_budget_requires_complete_pairs_and_both_allowances(self):
+        def artifact(control, variant):
+            return budget("artifact_bytes", control, variant)
+
+        self.assertIsNone(artifact([1] * 5, [None] * 5)["breach"])
+        self.assertFalse(artifact([100] * 5, [612] * 5)["breach"])
+        self.assertFalse(artifact([20000] * 5, [20999] * 5)["breach"])
+        self.assertTrue(artifact([100] * 5, [613] * 5)["breach"])
+        self.assertIsNone(artifact([100], [1000])["breach"])
+        with self.assertRaises(ValueError):
+            artifact([100] * 5, [1000] * 4)
+
+    def test_rounding_boundaries_are_precision_specific(self):
+        for ty, bits in (("f32", b"4b800001"), ("f64", b"4340000000000001")):
+            case = floating(ty)
+            self.assertIn(bits, case.inputs.splitlines()[1])
+            self.assertEqual(case.edited_answers, b"0\n1\n0\n0\n")
+            with self.assertRaises(ValueError):
+                shared(integer("u8"), case)
+
+    def test_release_must_free_every_byte_after_observed_allocations(self):
+        self.assertEqual(allocations(b"peak 36 bytes, retained 0 bytes\n"),
+                         dict(peak_bytes=36, retained_bytes=0, iterations=1000, peak_breach=False))
+        self.assertTrue(allocations(b"peak 37 bytes, retained 0 bytes\n")["peak_breach"])
+        for output in (b"", b"peak 0 bytes, retained 0 bytes\n", b"peak 36 bytes, retained 8 bytes\n"):
+            with self.assertRaises(ValueError):
+                allocations(output)
+
+    def test_only_the_edited_solver_exceeds_its_budget(self):
+        cases = [integer("u8"), integer("i8"), integer("u8", full=True)]
+        rows = []
+        for case in cases:
+            for phase in ("clean", "no-op", "edit"):
+                for turn in range(1, 6):
+                    context = dict(workload=case.name, phase=phase, round=turn)
+                    rows.append({**context, "pass": "timed", "cpu_seconds": .01, "elapsed_ns": 10,
+                                 "peak_rss_kib": 100, "execution_ns": 5, "artifact_bytes": 1000})
+                    large = case.name == "shared-i8" and phase == "edit"
+                    rows.append({**context, "pass": "profile",
+                                 "solver": dict(cpu_seconds=.01, elapsed_ns=10, peak_rss_kib=100,
+                                                query_bytes=1600 if large else 1000)})
+        result = comparisons(cases, rows, 5)
+        self.assertEqual(list(result), ["shared-i8"])
+        breaches = [(phase, mode, metric) for phase, passes in result["shared-i8"].items()
+                    for mode, metrics in passes.items() for metric, value in metrics.items()
+                    if value["breach"]]
+        self.assertEqual(breaches, [("edit", "profile", "query_bytes")])
+        with self.assertRaises(ValueError):
+            comparisons(cases, rows + rows[:1], 5)
+
+    @unittest.skipUnless(os.getenv("GILT_TYPE_COMPILER"), "requires rebuilt gilt and GILT_ROOT")
+    def test_native_round_validates_both_passes(self):
+        cases = [integer("u8"), integer("i8"), integer("i8", full=True),
+                 floating("f32"), floating("f64"), strings()]
+        result = collect(Path(os.environ["GILT_TYPE_COMPILER"]), Path(os.environ["GILT_ROOT"]), cases, 1)
+        self.assertEqual(result["failures"], [])
+        self.assertEqual(len(result["samples"]), 36)
+        self.assertEqual(list(result["comparisons"]), ["shared-i8"])
+        for row in result["samples"]:
+            self.assertEqual("execution_ns" in row, row["pass"] == "timed")
+            self.assertEqual("solver" in row, row["pass"] == "profile")
+            if row["workload"] == "full-string" and row["pass"] == "profile":
+                self.assertEqual(row["allocations"]["retained_bytes"], 0)
+
+    @unittest.skipUnless(os.getenv("GILT_TYPE_COMPILER"), "requires rebuilt gilt and GILT_ROOT")
+    def test_stale_graph_prevents_comparison(self):
+        case = integer("i8")
+        result = collect(Path(os.environ["GILT_TYPE_COMPILER"]), Path(os.environ["GILT_ROOT"]),
+                         [integer("u8"), replace(case, edited=case.clean)], 1)
+        self.assertIn("expected 7", result["failures"][0]["error"])
+        self.assertEqual(result["failures"][0]["pass"], "warmup")
+        self.assertFalse(result["comparisons"])
