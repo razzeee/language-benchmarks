@@ -1,0 +1,5 @@
+fn fee(n: u8, enabled: bool) -> u64
+    ensures (result == if (enabled && (n <= 127)) { 10 } else { 0 });
+{
+    0
+}
