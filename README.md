@@ -2,7 +2,7 @@
 
 [Compare the latest results on Split](https://razzeee.github.io/language-benchmarks/).
 
-Open [Split](results/index.html) in a browser to compare all measured targets for a workload. Scroll across the table for more measures. Choose Native or Web to narrow the publication policy results. Choose two targets at the top or select a chart row to set the baseline. The JSON download includes the current measure, filter and baseline. Split runs offline with embedded [IBM Plex Mono](Plex-OFL.txt) and [Barlow Condensed](Barlow-OFL.txt). The [tables](results/report.md) cover local compiler and runtime tests, archived agent trials and the targets published on [Blood's website](https://blood-lang.org/). The runner calls compiler executables and checks their output independently.
+Open [Split](results/index.html) in a browser to compare all measured targets for a workload. Scroll across the table for more measures. Choose Native or Web to narrow the publication policy results. Select a chart row to set the baseline. In Agent trials, open Compare two targets below the chart to choose a pair. The JSON download includes the current measure, filter and baseline. Split runs offline with embedded [Space Grotesk](SpaceGrotesk-OFL.txt), [Inter](Inter-OFL.txt) and [JetBrains Mono](JetBrainsMono-OFL.txt). The [tables](results/report.md) cover local compiler and runtime tests, archived agent trials and the targets published on [Blood's website](https://blood-lang.org/). The runner calls compiler executables and checks their output independently.
 
 ## Native backend decision
 

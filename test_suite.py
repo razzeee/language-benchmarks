@@ -13,8 +13,8 @@ import repair
 from agents import aggregate
 from bench import POLICY, ROOT, benchmark, measure, summarize
 from blood import LOG_HASH, LOG_ID, OUTPUT_HASH, PATTERN, make_log
-from calibrate import STUDY, protocol, select_model, trial_timer
-from dashboard import build
+from calibrate import STUDY, compiler_identity, protocol, select_model, trial_timer
+from dashboard import build, calibration_evaluator
 from efficiency import counters, joules, packages, paired_times
 from json_stream import oracle
 from loops import SOURCE, compare
@@ -263,6 +263,8 @@ class Benchmarks(unittest.TestCase):
             "STYLE_DATA",
             "RESULT_DATA",
             "FONT_DATA",
+            "BODY_DATA",
+            "BODY_LICENSE",
             "APP_DATA",
             "POLICY_DATA",
             "FONT_LICENSE",
@@ -277,7 +279,13 @@ class Benchmarks(unittest.TestCase):
         self.assertIn("runtime reverse.gilt --verify", page)
         self.assertNotIn("<script src=", page)
         self.assertIn("data:image/webp;base64,", page)
-        self.assertEqual(page.count("data:font/woff2;base64,"), 2)
+        self.assertEqual(page.count("data:font/woff2;base64,"), 3)
+
+    def test_calibration_evaluator_only_for_recorded_trials(self):
+        trials = json.loads((ROOT / "results/agents.json").read_text())["trials"]
+        self.assertEqual(calibration_evaluator(trials), "5d30cc4cf7dc0f8918a1718abc53d1fcf6efd96d")
+        next(t for t in trials if t["study"] == STUDY)["id"] = "replacement"
+        self.assertIsNone(calibration_evaluator(trials))
 
     @unittest.skipUnless(
         shutil.which("gilt")
@@ -409,6 +417,17 @@ def trial(*states):
 
 
 class Agents(unittest.TestCase):
+    def test_compiler_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tool = Path(tmp) / "compiler"
+            self.assertEqual(compiler_identity(tool), {})
+            tool.write_bytes(b"abc")
+            with patch("calibrate.subprocess.run", return_value=Mock(returncode=0, stdout="tool 1.2\n")):
+                self.assertEqual(compiler_identity(tool), {
+                    "version": "tool 1.2",
+                    "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                })
+
     def test_trial_timer_excludes_mutations_and_preserves_receipts(self):
         study = Mock()
         generate, assess = study.f.generate, study.f.assess

@@ -1,5 +1,6 @@
 import argparse
 import base64
+import hashlib
 import json
 from html import escape
 from pathlib import Path
@@ -55,6 +56,13 @@ def tables(sections, filters=None):
     yield '<a href="#">Back to Split</a></section>'
 
 
+def calibration_evaluator(trials):
+    rows = [t for t in trials if t["study"] == "clearing-calibration"]
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    if digest == "fd81c0df5ac006eb09b76e148775663cfc9be4374c2d409b3426253c34dae07c":
+        return "5d30cc4cf7dc0f8918a1718abc53d1fcf6efd96d"
+
+
 def build(directory):
     results = load_results(directory)
     filters = {}
@@ -78,6 +86,7 @@ def build(directory):
                     doc["excluded"].append(arm)
             doc["arms"] = eligible
     sections = results[0].pop("decision", [])
+    results[2]["calibrationEvaluator"] = calibration_evaluator(results[2]["trials"])
     data = json.dumps(results, separators=(",", ":"), allow_nan=False).replace(
         "<", "\\u003c"
     )
@@ -87,11 +96,13 @@ def build(directory):
 
     html = (ROOT / "dashboard.html").read_text()
     return (
-        html.replace("FONT_DATA", embed("barlow-condensed.woff2"))
-        .replace("MONO_DATA", embed("plex-mono.woff2"))
+        html.replace("FONT_DATA", embed("space-grotesk.woff2"))
+        .replace("BODY_DATA", embed("inter.woff2"))
+        .replace("MONO_DATA", embed("jetbrains-mono.woff2"))
         .replace("WATCH_DATA", embed("stopwatch.webp"))
-        .replace("MONO_LICENSE", (ROOT / "Plex-OFL.txt").read_text())
-        .replace("FONT_LICENSE", (ROOT / "Barlow-OFL.txt").read_text())
+        .replace("MONO_LICENSE", (ROOT / "JetBrainsMono-OFL.txt").read_text())
+        .replace("BODY_LICENSE", (ROOT / "Inter-OFL.txt").read_text())
+        .replace("FONT_LICENSE", (ROOT / "SpaceGrotesk-OFL.txt").read_text())
         .replace("STYLE_DATA", (ROOT / "dashboard.css").read_text())
         .replace("COMPILER_LINK", '<a href="#compiler">Native builds</a>' if sections else "")
         .replace("STUDY_TABLES", "\n".join(tables(studies, filters)))

@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Split | Language benchmarks</title>
 <style>
-@font-face{font-family:Barlow;src:url(data:font/woff2;base64,FONT_DATA) format("woff2");font-style:italic;font-weight:800;font-display:swap}
-@font-face{font-family:Plex;src:url(data:font/woff2;base64,MONO_DATA) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(data:font/woff2;base64,FONT_DATA) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,BODY_DATA) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(data:font/woff2;base64,MONO_DATA) format("woff2");font-display:swap}
 STYLE_DATA
 </style>
 </head>
@@ -22,6 +23,10 @@ COMPILER_LINK
 <h1><svg viewBox="0 0 128 90" aria-hidden="true"><path fill="currentColor" d="M42 3h83l-8 20H34zM28 34h80l-8 20H20zM15 65h78l-8 20H7z"/><path fill="var(--bg)" d="M64 2h20l-8 22H56zM70 33h20l-8 22H62zM37 64h20l-8 22H29z"/></svg>Split<span>Language <br>benchmarks</span></h1>
 <div id="lead">
 <p id="headline"></p>
+<div id="trialSummary" hidden>
+<p>Independent passes</p>
+<div id="outcomes"></div>
+</div>
 <div class="matchup" id="matchup">
 <div><select id="base" aria-label="Comparison baseline"></select> <mark id="baseValue"></mark></div>
 <span id="versus">vs.</span>
@@ -63,9 +68,14 @@ COMPILER_LINK
 <div id="matrix" tabindex="0" role="region" aria-labelledby="matrixTitle" aria-describedby="matrixKey">
 <table aria-labelledby="matrixTitle"></table>
 </div>
+<details id="environment" hidden>
+<summary>Test environment</summary>
+<div></div>
+</details>
 <div class="head"><h2 id="measure"></h2>
 <button id="order"></button></div>
 <div id="plot"></div>
+<details id="pair" hidden><summary>Compare two targets</summary></details>
 <details id="excluded"><summary></summary><p></p></details>
 </section>
 </main>
@@ -86,8 +96,9 @@ COMPILER_TABLES
 <h3>Blood results</h3>
 <p>These are published measurements on separate hardware. The runtime comparisons use time per pass. The original verdict also considers CPU cycles and confidence intervals. WebAssembly sizes use gzip.</p>
 <a id="source" target="_blank" rel="noopener">View the upstream receipts</a>
-<details><summary>Barlow Condensed font license</summary><pre>FONT_LICENSE</pre></details>
-<details><summary>IBM Plex Mono font license</summary><pre>MONO_LICENSE</pre></details>
+<details><summary>Space Grotesk font license</summary><pre>FONT_LICENSE</pre></details>
+<details><summary>Inter font license</summary><pre>BODY_LICENSE</pre></details>
+<details><summary>JetBrains Mono font license</summary><pre>MONO_LICENSE</pre></details>
 </dialog>
 <script id="data" type="application/json">RESULT_DATA</script>
 <script type="module">APP_DATA</script>

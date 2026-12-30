@@ -58,7 +58,7 @@ const timingNotes = {
   pass_seconds: "Median time from the first request through the final reference check for successful trials only. Includes repairs. Provider load and network latency vary.",
 };
 const agentMeasures = {
-  final_pass: "Final passes",
+  final_pass: "Independent passes",
   first_pass: "First-try passes",
   tokens_per_pass: "Tokens per pass",
   repair_requests: "Repair requests",
@@ -183,20 +183,78 @@ const currentStudy = ["clearing-default", "clearing-calibration", "clearing-auth
   .find(study => agents.summary.some(a => a.study === study && a.model.id === defaultModel));
 for (const a of agents.summary) {
   const key = JSON.stringify([a.study, a.task, a.model]);
-  const active = a.study === currentStudy && a.model.id === defaultModel;
-  const score = a.study === "clearing-calibration" && agents.calibration?.scores[a.model.id];
+  const calibration = a.study === "clearing-calibration";
+  const experiment = calibration ? "Clearing calibration" : title(a.task);
   trials[key] ??= {
     task: a.task,
-    model: a.model.id,
-    name: `${title(a.task)} / ${a.model.id ?? JSON.stringify(a.model)} / ${active ? "Current" : a.study === "clearing-compact" ? "Compact repairs" : "Archive: " + title(a.study)}`,
-    note: score
-      ? `Across four languages, ${score.public} of 8 trials passed public checks. ${score.hidden} of those failed independent checks.`
+    model: a.model,
+    study: a.study,
+    name: `${experiment} / ${a.model.id ?? JSON.stringify(a.model)} / ${calibration ? "Model selection" : title(a.study)}`,
+    note: calibration
+      ? "Two trials per language cannot establish a ranking."
       : a.task === "clearing"
       ? "Clearing tests simultaneous transfers and sequence rollover."
       : undefined,
     rows: {},
   };
   trials[key].rows[a.language] = a;
+}
+function environment(group) {
+  const panel = $("environment");
+  panel.hidden = view !== "agents";
+  if (panel.hidden) return;
+  const { model, study, rows } = group;
+  const records = agents.trials.filter(t => t.study === study && t.task === group.task &&
+    Object.keys({...model, ...t.model}).every(k => model[k] === t.model[k]));
+  const evaluator = study === "clearing-calibration" ? agents.calibrationEvaluator : null;
+  group.environment = {
+    study, model, evaluator, grade_file_date_utc: evaluator ? "2026-12-26" : null,
+    trials: records.map(t => ({id: t.id, language: t.language, ...t.environment})),
+  };
+  const fields = [];
+  if (evaluator) {
+    fields.push(["Grade files", `${group.environment.grade_file_date_utc} UTC`],
+      ["Evaluator", evaluator], ["Rust requested", "1.98.1"]);
+  }
+  const unknown = [];
+  for (const id of Object.keys(rows)) {
+    const receipts = records.filter(t => t.language === id).map(t => t.environment);
+    if (!receipts.some(Boolean)) {
+      unknown.push(title(id));
+      continue;
+    }
+    for (const r of receipts) {
+      fields.push([title(id), r?.started_utc ?? "Date unknown"],
+        ["Evaluator", r?.evaluator], ["Version", r?.version],
+        ["Commit", r?.commit], ["Binary SHA-256", r?.sha256]);
+    }
+  }
+  if (unknown.length) {
+    if (unknown.length !== Object.keys(rows).length) fields.push(["Missing data", unknown.join(", ")]);
+    if (!evaluator) fields.push(["Date / evaluator", null]);
+    fields.push(["Compiler builds", "Not recorded"]);
+  }
+  panel.querySelector("div").innerHTML = `<dl>${fields.map(([label, value]) => {
+    const display = evaluator && value === evaluator
+      ? `<a href="https://github.com/razzeee/gilt/commit/${evaluator}" title="${evaluator}">gilt ${evaluator.slice(0, 10)}</a>`
+      : text(value ?? "Unknown");
+    return `<dt>${text(label)}</dt><dd>${display}</dd>`;
+  }).join("")}</dl>`;
+  const counts = Object.values(rows).map(r => r.scheduled);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const each = new Set(counts).size === 1 && counts.length > 1 ? `, ${counts[0]} per target` : "";
+  $("headline").textContent = `${group.name.split(" / ")[0]}: ${total} trials${each}`;
+  $("subtitle").textContent = [model.providerID, model.id, model.variant].filter(Boolean).join(" / ");
+  $("outcomes").innerHTML = entries(rows).map(([id, r]) => {
+    const attempts = records.filter(t => t.language === id).map(t => {
+      const outcome = t.turns.at(-1).outcome;
+      const failed = outcome === "public-fail" || outcome === "hidden-fail";
+      const label = outcome === "pass" ? t.turns.length > 1 ? "Repaired" : "Passed"
+        : failed ? "Failed" : "No result";
+      return `<li${failed ? ' class="failure"' : ""}>${label}</li>`;
+    });
+    return `<div>${text(targetName(id))}<strong>${agentLabel(r, "final_pass")}</strong><ol>${attempts.join("")}</ol></div>`;
+  }).join("");
 }
 const targets = published.rows.map((r) => ({
   name: `${r.workload === "corpus_log_regex_1t_pipe" ? "50 MB log search" : title(r.workload.replaceAll("_", " "))} / ${r.rival}`,
@@ -241,7 +299,11 @@ function options(el, items, preferred) {
   if (items.some(([id]) => id === preferred)) el.value = preferred;
 }
 function switchView(next) {
+  if (next === "agents" || view === "agents") selected = comparison = undefined;
   view = next;
+  document.body.classList.toggle("trials", view === "agents");
+  $("pair").hidden = $("trialSummary").hidden = view !== "agents";
+  $(view === "agents" ? "pair" : "lead").append($("matchup"));
   for (const b of document.querySelectorAll("nav button"))
     b.setAttribute("aria-pressed", b.value === view);
   $("subtitle").textContent = {
@@ -264,6 +326,7 @@ function switchView(next) {
 }
 function switchTask() {
   current = groups[view][$("task").value];
+  environment(current);
   $("task").title = current.name;
   let items = [];
   if (view === "local") {
@@ -279,10 +342,6 @@ function switchTask() {
       }
     }
   } else if (view === "agents") {
-    const counts = Object.values(current.rows).map(r => r.scheduled);
-    $("subtitle").textContent = `${current.model}. ${
-      new Set(counts).size === 1 ? `${counts[0]} trials per target` : `${counts.reduce((a, b) => a + b)} trials`
-    } in this comparison. ${agents.trials.length} archived trials overall.`;
     items = entries(agentMeasures).filter(([id]) =>
       Object.values(current.rows).some(r => agentValue(r, id) != null),
     );
@@ -367,18 +426,18 @@ function switchMetric() {
   else if (view === "agents" && denominators[key])
     $("description").textContent = key === "missed_defects"
       ? "Missed defects are seeded changes that the agent's checks accepted. Bars show the share missed."
-      : "Final passes include successful repairs. A public failure can prompt a retry. A hidden failure ends the trial.";
+      : key === "first_pass" ? "Only first attempts count." : "Passes include successful repairs.";
   else if (view === "agents" && ["input", "total_tokens", "tokens_per_pass"].includes(key))
     render_effort($("description"), key === "tokens_per_pass", key === "total_tokens");
   else $("description").textContent = view === "agents" ? agentNotes[key] : current.note;
   if (view === "agents" && current.task === "clearing") {
-    $("description").append(" Blood and Rust also had to supply test cases.");
+    $("description").append(" Blood and Rust required extra test cases.");
     if (current.note) $("description").append(` ${current.note}`);
   }
   asc = !["first_pass", "final_pass"].includes(metric);
   selected =
     rows.find((r) => r.id === selected)?.id ??
-    rows.find((r) => r.id.startsWith("gilt"))?.id ??
+    (view === "agents" ? rows[0] : rows.find((r) => r.id.startsWith("gilt")))?.id ??
     rows[0]?.id;
   render();
 }
@@ -456,7 +515,7 @@ function highlight(row) {
     .replace("ram", "RAM")
     .replace("cpu", "CPU");
   const description = metric === "execute" ? "runtime" : measurement;
-  $("headline").textContent =
+  if (view !== "agents") $("headline").textContent =
     view === "local" || metric in timingNotes
       ? `${name}: median ${description}`
       : `${name}: ${measurement}`;
@@ -511,9 +570,8 @@ function compare(targets) {
     view === "local" ? "Local medians" : "Trial outcomes";
   $("matrixKey").textContent = view === "local"
     ? "Select a heading to sort. Each bar shows the value relative to its column maximum."
-    : "Passes are out of all scheduled trials. Tokens per pass include failed attempts and repairs."
-      + (targets.some(([, r]) => r.defects) ? " Only passing solutions enter the defect audit." : "")
-      + " Select a heading to sort.";
+    : "Tokens per pass include failures and repairs."
+      + (targets.some(([, r]) => r.defects) ? " Only passes enter the defect audit." : "");
   const rank = (id) =>
     id.startsWith("gilt")
       ? 0
@@ -526,14 +584,20 @@ function compare(targets) {
       ([a, x], [b, y]) =>
         Number(!!y.summary?.execute) - Number(!!x.summary?.execute) ||
         Number(webTargets.has(a)) - Number(webTargets.has(b)) ||
-        rank(a) - rank(b),
+        (view === "agents" ? a.localeCompare(b) : rank(a) - rank(b)),
     );
   const headers = ["Target"];
   const lines = participants.map(
-    ([id]) => `<th scope="row">${text(targetName(id))}</th>`,
+    ([id]) => {
+      const builds = current.environment?.trials.filter(t => t.language === id)
+        .map(t => t.version || t.commit?.slice(0, 10) || t.sha256?.slice(0, 10));
+      const version = builds?.some(Boolean)
+        ? [...new Set(builds.map(v => v || "Unknown"))].join(", ") : "";
+      return `<th scope="row">${text(targetName(id))}${version ? `<small>${text(version)}</small>` : ""}</th>`;
+    },
   );
   const sortKeys = new Map();
-  function column(label, values, unit = "", numbers = values, fraction = false) {
+  function column(label, values, unit = "", numbers = values, fraction = false, failure = false) {
     if (values.every((v) => v == null)) return;
     const numeric = numbers.filter(Number.isFinite);
     const maximum = fraction ? 1 : Math.max(...numeric);
@@ -541,11 +605,11 @@ function compare(targets) {
     if (numeric.length > 1) sortKeys.set(headers.length, numbers);
     headers.push(numeric.length > 1 ? `<button>${heading}</button>` : heading);
     values.forEach((v, i) => {
-      const meter = Number.isFinite(numbers[i])
+      const meter = view !== "agents" && Number.isFinite(numbers[i])
         ? `<div class="meter" aria-hidden="true"><i style="width:${maximum > 0 ? (100 * numbers[i]) / maximum : 0}%"></i></div>`
         : "";
       lines[i] +=
-        `<td>${v == null ? "<span>N/A</span>" : Number.isFinite(v) ? fmt(v) : text(v)}${meter}</td>`;
+        `<td${failure && numbers[i] > 0 ? ' class="failure"' : ""}>${v == null ? "<span>N/A</span>" : Number.isFinite(v) ? fmt(v) : text(v)}${meter}</td>`;
     });
   }
   if (view === "local") {
@@ -599,14 +663,15 @@ function compare(targets) {
         ),
       );
   } else {
-    const first = ["first_pass", "final_pass", "tokens_per_pass", metric];
+    const first = ["final_pass", "first_pass", "tokens_per_pass", "repair_requests", metric];
     const labels = { ...agentMeasures, scheduled: "Scheduled", first_pass: "First try",
-      final_pass: "Final", repair_requests: "Repairs" };
+      final_pass: "Independent", repair_requests: "Repairs" };
     for (const key of new Set([...first, ...Object.keys(labels)])) {
       const numbers = participants.map(([, r]) => agentScore(r, key));
       if ((key === "missed_defects" || key in timingNotes) && numbers.every(n => n == null)) continue;
       column(labels[key], participants.map(([, r]) => agentLabel(r, key)),
-        key in timingNotes ? "median, s" : "", numbers, !!denominators[key]);
+        key in timingNotes ? "median, s" : "", numbers, !!denominators[key],
+        ["hidden_fail", "rejected", "missed_defects"].includes(key));
     }
   }
   const table = $("matrix").querySelector("table");
@@ -700,9 +765,7 @@ function detail() {
       if (key !== metric)
         facts.push([agentMeasures[key], `${fmt(timing.median)} s, n=${timing.samples}`]);
     }
-    caption = r.model.id
-      ? `${r.model.id} ${r.model.variant ?? ""}`
-      : JSON.stringify(r.model);
+    caption = "Select a chart row to change the baseline.";
   } else {
     const other = rows.find((x) => x !== row);
     if (other) facts.push(
@@ -712,7 +775,7 @@ function detail() {
     caption = row.id;
   }
   $("details").innerHTML =
-    `<h2>${text(row.label)}</h2><div class="value">${display(row)} <small>${unit}</small></div>${graph}<dl>${facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl><code>${text(caption)}</code>`;
+    `<h2>${view === "agents" ? "Baseline: " : ""}${text(row.label)}</h2><div class="value">${display(row)} <small>${unit}</small></div>${graph}<dl>${facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join("")}</dl><code>${text(caption)}</code>`;
 }
 for (const b of document.querySelectorAll("nav button"))
   b.onclick = () => switchView(b.value);
@@ -753,6 +816,7 @@ $("download").onclick = () => {
           {
             collection: view,
             workload: current.name,
+            environment: current.environment,
             platform: $("targets").hidden ? undefined : platform,
             metric,
             unit,

@@ -144,6 +144,8 @@ def historical(root, selected_study=None):
         }
         if (d / "timing.json").is_file():
             trial["timing"] = load(d / "timing.json")
+        if (d / "environment.json").is_file():
+            trial["environment"] = load(d / "environment.json")
         usage = "transport" if study == "frontend-search-matrix" else "usage"
         for n in (1, 2):
             grade = d / f"grade-{n}.json"

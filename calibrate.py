@@ -2,11 +2,13 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 import repair
@@ -174,6 +176,21 @@ def trial_timer(study):
         study.f.generate, study.f.assess = generate, assess
 
 
+def compiler_identity(path):
+    if not path.is_file():
+        return {}
+    identity = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    try:
+        version = subprocess.run(
+            [str(path.resolve()), "--version"], capture_output=True, text=True, timeout=10
+        )
+        if version.returncode == 0 and version.stdout.strip():
+            identity["version"] = version.stdout.strip().splitlines()[0]
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return identity
+
+
 def run(compiler, evidence, compare, compact=False):
     if not os.getenv("AUTHOR_WORK") or not os.getenv("AUTHOR_GILT"):
         raise ValueError("set AUTHOR_WORK and AUTHOR_GILT")
@@ -201,11 +218,29 @@ def run(compiler, evidence, compare, compact=False):
     else:
         study.f.save(freeze, study.config)
 
+    revision = subprocess.run(
+        ["git", "-C", str(compiler), "rev-parse", "HEAD"], capture_output=True, text=True
+    )
+    tools = {
+        "gilt": compiler_identity(Path(os.environ["AUTHOR_GILT"])),
+        "rust": compiler_identity(study.f.RUST / "bin/rustc"),
+        "verus": compiler_identity(study.f.VERUS / "rust_verify"),
+    }
+
     def trial(row):
+        folder = study.OUT / "-".join(map(str, row))
+        fresh = not folder.exists()
+        started = datetime.now(timezone.utc).isoformat()
         if compact:
             repair.trial(study, row)
         else:
             study.trial(row)
+        if fresh and folder.is_dir():
+            study.f.save(folder / "environment.json", {
+                "started_utc": started,
+                "evaluator": revision.stdout.strip() if revision.returncode == 0 else None,
+                **tools.get(row[1], {}),
+            })
 
     def trials(language):
         for row in study.config["schedule"]:
